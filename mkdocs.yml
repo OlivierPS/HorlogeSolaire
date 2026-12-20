@@ -10,6 +10,8 @@ theme:
 
 nav:
   - Home: index.md
+  - Dials: dials.md
+  - Interface: interface.md
 
 markdown_extensions:
   - toc:
