@@ -1,6 +1,6 @@
 # Dials ⬩ Seven ways to read the time
 !!! info "About the screenshots"
-    All the screenshots in this guide were taken on an iPad mini, using the Place and Time exploration features. The place shown is Paris, France.
+    Most of the screenshots in this guide were taken on an iPad mini, using the Place and Time exploration features. Generally, the place shown is Paris, France.
 
 Analog Solar Clock has seven dials, in three families: two solar time dials, the legal time dial and four Latin hours dials. This page explains what each one shows and how to read it. To change dial, see [Interface](interface.md).
 

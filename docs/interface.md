@@ -54,13 +54,13 @@ The name of the dial appears for two seconds when you change dial or tap the dia
 
 The **Details** and **Settings** panels open beside the clock when the window is wider than it is tall, and below it otherwise. Only one panel is open at a time, except when you explore another place or a fixed date and time: then **Details** stays above **Settings**, so that you can see the offsets while you change them. Opening a panel brings the controls back; closing it hides them at once.
 
-![The Settings panel beside the clock on a Mac](assets/interface-wide.png){ width="600" }
+![The Settings panel beside the clock on an iPad Mini in landscape orientation](assets/interface-wide.png){ width="600" }
 /// caption
 On a wide window, the panel opens beside the clock.
 ///
 
 
-![The Settings panel below the clock on an iPhone](assets/interface-narrow.png){ width="300" }
+![The Settings panel below the clock on an iPad Mini in portrait orientation](assets/interface-narrow.png){ width="300" }
 /// caption
 On a narrow screen, the panel opens below the clock.
 ///
@@ -75,12 +75,12 @@ While you explore another place or time, Details stays above Settings.
 
 On a Mac, you can do everything from the keyboard:
 
-| Action | Shortcut | Menu |
-| --- | --- | --- |
-| Next dial | → or ⌥⌘→ | Dial → Next Dial |
-| Previous dial | ← or ⌥⌘← | Dial → Previous Dial |
-| Settings | ⌘, | App menu → Settings… |
-| Details | ⌘I | View → Show Details / Hide Details |
+| Action        | Shortcut | Menu                               |
+|---------------|----------|------------------------------------|
+| Next dial     | → or ⌥⌘→ | Dial → Next Dial                   |
+| Previous dial | ← or ⌥⌘← | Dial → Previous Dial               |
+| Settings      | ⌘,       | App menu → Settings…               |
+| Details       | ⌘I       | View → Show Details / Hide Details |
 
 The plain arrow keys change the dial without showing the controls. They are left to the text field when you are typing in one. On iPad, the same menu commands are available from the menu bar.
 
