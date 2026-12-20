@@ -94,7 +94,7 @@
         "ENABLE_USER_SELECTED_FILES": "",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "HorlogeSolaire/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "Analog Solar Clock",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Solar Clock",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
         "INFOPLIST_KEY_NSLocationUsageDescription": "Uses your current location, only when you press My location, to fill in the coordinates and time zone.",
