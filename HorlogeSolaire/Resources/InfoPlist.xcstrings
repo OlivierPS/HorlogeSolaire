@@ -1,74 +1,74 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analog Solar Clock"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solar Clock"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horloge solaire analogique"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horloge solaire"
           }
         }
       }
     },
-    "CFBundleName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analog Solar Clock"
+    "CFBundleName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analog Solar Clock"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horloge solaire analogique"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horloge solaire analogique"
           }
         }
       }
     },
-    "NSLocationUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses your current location, only when you press My location, to fill in the coordinates and time zone."
+    "NSLocationUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses your current location, only when you press My location, to fill in the coordinates and time zone."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilise votre position actuelle, uniquement lorsque vous appuyez sur « Ma position », pour renseigner les coordonnées et le fuseau horaire."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise votre position actuelle, uniquement lorsque vous appuyez sur « Ma position », pour renseigner les coordonnées et le fuseau horaire."
           }
         }
       }
     },
-    "NSLocationWhenInUseUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses your current location, only when you press My location, to fill in the coordinates and time zone."
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses your current location, only when you press My location, to fill in the coordinates and time zone."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilise votre position actuelle, uniquement lorsque vous appuyez sur « Ma position », pour renseigner les coordonnées et le fuseau horaire."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise votre position actuelle, uniquement lorsque vous appuyez sur « Ma position », pour renseigner les coordonnées et le fuseau horaire."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
