@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Xcode : réglages et caches propres à l’utilisateur
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/configuration/registries.json
+.netrc
+build/
+build/
+site/

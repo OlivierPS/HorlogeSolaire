@@ -1,0 +1,3063 @@
+{
+ "meta": {
+  "name": "heure-solaire — heures latines (référence)",
+  "generated": "2026-12-13",
+  "source": "heure-solaire-analogique-Vers.-16.html : latinHour, latinTau, latinToTrue",
+  "units": {
+   "H0": "degrés",
+   "trueMin": "minutes solaires vraies",
+   "tau": "heures latines décimales 0 à 24"
+  },
+  "tolerance_abs": 1e-9
+ },
+ "latinTau": [
+  {
+   "H0": -1,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 723.999999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 724,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 724.000001,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 715.999999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 716,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 716.000001,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 719.999999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 720.000001,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1,
+   "expected": 18.008356545961007
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 180,
+   "expected": 19.504178272980504
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 359.999,
+   "expected": 21.008348189415045
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 717.999999,
+   "expected": 23.999999991643456
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 718,
+   "expected": 0
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 718.000001,
+   "expected": 0.000002999999651365215
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 721.999999,
+   "expected": 11.999997000000349
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 722,
+   "expected": 12
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 722.000001,
+   "expected": 12.000000008356544
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1200,
+   "expected": 15.994428969359333
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1439.999,
+   "expected": 17.999991643454038
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 0.5,
+   "trueMin": -30,
+   "expected": 17.749303621169915
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1500,
+   "expected": 18.50139275766017
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 30,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 30,
+   "trueMin": 1,
+   "expected": 18.009999999999998
+  },
+  {
+   "H0": 30,
+   "trueMin": 180,
+   "expected": 19.799999999999997
+  },
+  {
+   "H0": 30,
+   "trueMin": 359.999,
+   "expected": 21.599990000000005
+  },
+  {
+   "H0": 30,
+   "trueMin": 599.999999,
+   "expected": 23.99999999
+  },
+  {
+   "H0": 30,
+   "trueMin": 600,
+   "expected": 0
+  },
+  {
+   "H0": 30,
+   "trueMin": 600.000001,
+   "expected": 4.9999994189420247e-8
+  },
+  {
+   "H0": 30,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 30,
+   "trueMin": 839.999999,
+   "expected": 11.999999950000007
+  },
+  {
+   "H0": 30,
+   "trueMin": 840,
+   "expected": 12
+  },
+  {
+   "H0": 30,
+   "trueMin": 840.000001,
+   "expected": 12.00000001
+  },
+  {
+   "H0": 30,
+   "trueMin": 1200,
+   "expected": 15.600000000000001
+  },
+  {
+   "H0": 30,
+   "trueMin": 1439.999,
+   "expected": 17.999989999999997
+  },
+  {
+   "H0": 30,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 30,
+   "trueMin": -30,
+   "expected": 17.700000000000003
+  },
+  {
+   "H0": 30,
+   "trueMin": 1500,
+   "expected": 18.6
+  },
+  {
+   "H0": 30,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 60,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 60,
+   "trueMin": 1,
+   "expected": 18.012500000000003
+  },
+  {
+   "H0": 60,
+   "trueMin": 180,
+   "expected": 20.25
+  },
+  {
+   "H0": 60,
+   "trueMin": 359.999,
+   "expected": 22.499987500000003
+  },
+  {
+   "H0": 60,
+   "trueMin": 479.999999,
+   "expected": 23.999999987500004
+  },
+  {
+   "H0": 60,
+   "trueMin": 480,
+   "expected": 0
+  },
+  {
+   "H0": 60,
+   "trueMin": 480.000001,
+   "expected": 2.4999997094710123e-8
+  },
+  {
+   "H0": 60,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 60,
+   "trueMin": 959.999999,
+   "expected": 11.999999975000003
+  },
+  {
+   "H0": 60,
+   "trueMin": 960,
+   "expected": 12
+  },
+  {
+   "H0": 60,
+   "trueMin": 960.000001,
+   "expected": 12.000000012499996
+  },
+  {
+   "H0": 60,
+   "trueMin": 1200,
+   "expected": 15
+  },
+  {
+   "H0": 60,
+   "trueMin": 1439.999,
+   "expected": 17.999987499999996
+  },
+  {
+   "H0": 60,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 60,
+   "trueMin": -30,
+   "expected": 17.625
+  },
+  {
+   "H0": 60,
+   "trueMin": 1500,
+   "expected": 18.75
+  },
+  {
+   "H0": 60,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1,
+   "expected": 18.01688560725495
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 180,
+   "expected": 21.0394093058911
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 359.999,
+   "expected": 0.07678438009311818
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322005257049,
+   "expected": 23.999999983114392
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322015257049,
+   "expected": 9.352635867268357e-16
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322025257049,
+   "expected": 1.6453330041462036e-8
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 720,
+   "expected": 6.000000000000001
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.667797474295,
+   "expected": 11.99999998354667
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.667798474295,
+   "expected": 12
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.6677994742952,
+   "expected": 12.000000016885608
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1200,
+   "expected": 13.94745425881186
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1439.999,
+   "expected": 17.99998311439274
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": -30,
+   "expected": 17.49343178235148
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1500,
+   "expected": 19.013136435297035
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 2160,
+   "expected": 6.000000000000001
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1,
+   "expected": 18.02450327158914
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 180,
+   "expected": 22.410588886045687
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 359.999,
+   "expected": 1.4539084937477664
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526028447997,
+   "expected": 23.999999975496728
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526128447997,
+   "expected": 0
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526228447997,
+   "expected": 1.2627996852160009e-8
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 720,
+   "expected": 5.999999999999999
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.13473771552,
+   "expected": 11.999999987371998
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.1347387155201,
+   "expected": 12
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.1347397155203,
+   "expected": 12.00000002450328
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1200,
+   "expected": 12.119214818605755
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1439.999,
+   "expected": 17.999975496728403
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": -30,
+   "expected": 17.26490185232572
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1500,
+   "expected": 19.470196295348558
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 2160,
+   "expected": 5.999999999999999
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1,
+   "expected": 18.012952304351273
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 180,
+   "expected": 20.33141478322908
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 359.999,
+   "expected": 22.66281661415381
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803273339115,
+   "expected": 23.9999999870477
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803373339115,
+   "expected": 0
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803473339115,
+   "expected": 2.3367944209074678e-8
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619652666089,
+   "expected": 11.999999976632056
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619662666089,
+   "expected": 12
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619672666088,
+   "expected": 12.000000012952299
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1200,
+   "expected": 14.891446955694562
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1439.999,
+   "expected": 17.999987047695647
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": -30,
+   "expected": 17.61143086946182
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1500,
+   "expected": 18.77713826107636
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 150,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 150,
+   "trueMin": 1,
+   "expected": 18.049999999999997
+  },
+  {
+   "H0": 150,
+   "trueMin": 180,
+   "expected": 0.6
+  },
+  {
+   "H0": 150,
+   "trueMin": 359.999,
+   "expected": 2.3999900000000003
+  },
+  {
+   "H0": 150,
+   "trueMin": 119.999999,
+   "expected": 23.999999950000003
+  },
+  {
+   "H0": 150,
+   "trueMin": 120,
+   "expected": 0
+  },
+  {
+   "H0": 150,
+   "trueMin": 120.000001,
+   "expected": 9.99999883788405e-9
+  },
+  {
+   "H0": 150,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 150,
+   "trueMin": 1319.999999,
+   "expected": 11.999999989999997
+  },
+  {
+   "H0": 150,
+   "trueMin": 1320,
+   "expected": 12
+  },
+  {
+   "H0": 150,
+   "trueMin": 1320.000001,
+   "expected": 12.000000050000018
+  },
+  {
+   "H0": 150,
+   "trueMin": 1200,
+   "expected": 10.8
+  },
+  {
+   "H0": 150,
+   "trueMin": 1439.999,
+   "expected": 17.99994999999999
+  },
+  {
+   "H0": 150,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 150,
+   "trueMin": -30,
+   "expected": 16.5
+  },
+  {
+   "H0": 150,
+   "trueMin": 1500,
+   "expected": 21
+  },
+  {
+   "H0": 150,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 0,
+   "expected": 18
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1,
+   "expected": 21
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 180,
+   "expected": 1.4874651810584958
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 359.999,
+   "expected": 2.9916350974930364
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1.999999,
+   "expected": 23.999996999999667
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2,
+   "expected": 0
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2.000001,
+   "expected": 8.35654688993382e-9
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 720,
+   "expected": 6
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1437.999999,
+   "expected": 11.99999999164345
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1438,
+   "expected": 12
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1438.000001,
+   "expected": 12.000003000001016
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1200,
+   "expected": 10.011142061281337
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1439.999,
+   "expected": 17.99699999999939
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1440,
+   "expected": 18
+  },
+  {
+   "H0": 179.5,
+   "trueMin": -30,
+   "expected": 11.766016713091922
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1500,
+   "expected": 0.48467966573816157
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2160,
+   "expected": 6
+  },
+  {
+   "H0": 180,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": -0.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 0.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1439.999999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1440.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -4.000001,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -4,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -3.999999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1443.999999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1444,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1444.000001,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 2160,
+   "expected": null
+  }
+ ],
+ "latinHour": [
+  {
+   "H0": -1,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 723.999999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 724,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 724.000001,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 715.999999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 716,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 716.000001,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": -1,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 719.999999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 720.000001,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 0,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 180,
+   "expected": {
+    "name": "octava",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "decima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 717.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 718,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 718.000001,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 721.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 722,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 722.000001,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1200,
+   "expected": {
+    "name": "quarta",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 1500,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 0.5,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 180,
+   "expected": {
+    "name": "octava",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "decima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 599.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 600,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 20
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 600.000001,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 20
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 20
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 839.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 20
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 840,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 840.000001,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 1200,
+   "expected": {
+    "name": "quarta",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 1500,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 100
+   }
+  },
+  {
+   "H0": 30,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 20
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 180,
+   "expected": {
+    "name": "nona",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "undecima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 479.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 480,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 40
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 480.000001,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 40
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 40
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 959.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 40
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 960,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 960.000001,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 1200,
+   "expected": {
+    "name": "quarta",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 1500,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 80
+   }
+  },
+  {
+   "H0": 60,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 40
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 180,
+   "expected": {
+    "name": "decima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322005257049,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322015257049,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 355.3322025257049,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.667797474295,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.667798474295,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1084.6677994742952,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1200,
+   "expected": {
+    "name": "secunda",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 1500,
+   "expected": {
+    "name": "octava",
+    "period": "noctis",
+    "length": 59.22203358761749
+   }
+  },
+  {
+   "H0": 91.16694961857378,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 60.77796641238251
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 0,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 180,
+   "expected": {
+    "name": "undecima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "secunda",
+    "period": "diei",
+    "length": 79.18912311925335
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526028447997,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526128447997,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 244.86526228447997,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 79.18912311925335
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 720,
+   "expected": {
+    "name": "sexta",
+    "period": "diei",
+    "length": 79.18912311925335
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.13473771552,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 79.18912311925335
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.1347387155201,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1195.1347397155203,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1200,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1440,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 1500,
+   "expected": {
+    "name": "octava",
+    "period": "noctis",
+    "length": 40.810876880746655
+   }
+  },
+  {
+   "H0": 118.78368467888001,
+   "trueMin": 2160,
+   "expected": {
+    "name": "sexta",
+    "period": "diei",
+    "length": 79.18912311925335
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 180,
+   "expected": {
+    "name": "nona",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "undecima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803273339115,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803373339115,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 42.793661044434806
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 463.23803473339115,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 42.793661044434806
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 42.793661044434806
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619652666089,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 42.793661044434806
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619662666089,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 976.7619672666088,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1200,
+   "expected": {
+    "name": "tertia",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": -30,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 1500,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 77.20633895556519
+   }
+  },
+  {
+   "H0": 64.19049156665221,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 42.793661044434806
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 180,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "tertia",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 119.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 120,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 120.000001,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1319.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1320,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1320.000001,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1200,
+   "expected": {
+    "name": "undecima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": -30,
+   "expected": {
+    "name": "quinta",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 1500,
+   "expected": {
+    "name": "decima",
+    "period": "noctis",
+    "length": 20
+   }
+  },
+  {
+   "H0": 150,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 100
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 0,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1,
+   "expected": {
+    "name": "decima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 180,
+   "expected": {
+    "name": "secunda",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 359.999,
+   "expected": {
+    "name": "tertia",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2.000001,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 720,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1437.999999,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1438,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1438.000001,
+   "expected": {
+    "name": "prima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1200,
+   "expected": {
+    "name": "undecima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1439.999,
+   "expected": {
+    "name": "sexta",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1440,
+   "expected": {
+    "name": "septima",
+    "period": "noctis",
+    "length": 0.3333333333333333
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": -30,
+   "expected": {
+    "name": "duodecima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 1500,
+   "expected": {
+    "name": "prima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 179.5,
+   "trueMin": 2160,
+   "expected": {
+    "name": "septima",
+    "period": "diei",
+    "length": 119.66666666666667
+   }
+  },
+  {
+   "H0": 180,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": -0.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 0.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1439.999999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1440.000001,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 180,
+   "trueMin": 2160,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 0,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 180,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 359.999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -4.000001,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -4,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -3.999999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 720,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1443.999999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1444,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1444.000001,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1200,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1439.999,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1440,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": -30,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 1500,
+   "expected": null
+  },
+  {
+   "H0": 181,
+   "trueMin": 2160,
+   "expected": null
+  }
+ ],
+ "latinToTrue": [
+  {
+   "H0": 0.5,
+   "tau": 0,
+   "expected": 718
+  },
+  {
+   "H0": 0.5,
+   "tau": 0.001,
+   "expected": 718.0003333333333
+  },
+  {
+   "H0": 0.5,
+   "tau": 3,
+   "expected": 719
+  },
+  {
+   "H0": 0.5,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 0.5,
+   "tau": 11.999,
+   "expected": 721.9996666666667
+  },
+  {
+   "H0": 0.5,
+   "tau": 12,
+   "expected": 722
+  },
+  {
+   "H0": 0.5,
+   "tau": 15,
+   "expected": 1081
+  },
+  {
+   "H0": 0.5,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 0.5,
+   "tau": 23.999,
+   "expected": 717.8803333333326
+  },
+  {
+   "H0": 0.5,
+   "tau": 24,
+   "expected": 718
+  },
+  {
+   "H0": 0.5,
+   "tau": -1,
+   "expected": 598.3333333333333
+  },
+  {
+   "H0": 0.5,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 0.5,
+   "tau": 36,
+   "expected": 722
+  },
+  {
+   "H0": 30,
+   "tau": 0,
+   "expected": 600
+  },
+  {
+   "H0": 30,
+   "tau": 0.001,
+   "expected": 600.02
+  },
+  {
+   "H0": 30,
+   "tau": 3,
+   "expected": 660
+  },
+  {
+   "H0": 30,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 30,
+   "tau": 11.999,
+   "expected": 839.98
+  },
+  {
+   "H0": 30,
+   "tau": 12,
+   "expected": 840
+  },
+  {
+   "H0": 30,
+   "tau": 15,
+   "expected": 1140
+  },
+  {
+   "H0": 30,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 30,
+   "tau": 23.999,
+   "expected": 599.8999999999994
+  },
+  {
+   "H0": 30,
+   "tau": 24,
+   "expected": 600
+  },
+  {
+   "H0": 30,
+   "tau": -1,
+   "expected": 500
+  },
+  {
+   "H0": 30,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 30,
+   "tau": 36,
+   "expected": 840
+  },
+  {
+   "H0": 60,
+   "tau": 0,
+   "expected": 480
+  },
+  {
+   "H0": 60,
+   "tau": 0.001,
+   "expected": 480.0400000000001
+  },
+  {
+   "H0": 60,
+   "tau": 3,
+   "expected": 600
+  },
+  {
+   "H0": 60,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 60,
+   "tau": 11.999,
+   "expected": 959.96
+  },
+  {
+   "H0": 60,
+   "tau": 12,
+   "expected": 960
+  },
+  {
+   "H0": 60,
+   "tau": 15,
+   "expected": 1200
+  },
+  {
+   "H0": 60,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 60,
+   "tau": 23.999,
+   "expected": 479.9199999999996
+  },
+  {
+   "H0": 60,
+   "tau": 24,
+   "expected": 480
+  },
+  {
+   "H0": 60,
+   "tau": -1,
+   "expected": 400
+  },
+  {
+   "H0": 60,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 60,
+   "tau": 36,
+   "expected": 960
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 0,
+   "expected": 355.3322015257049
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 0.001,
+   "expected": 355.3929794921173
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 3,
+   "expected": 537.6661007628525
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 11.999,
+   "expected": 1084.607020507883
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 12,
+   "expected": 1084.667798474295
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 15,
+   "expected": 1262.3338992371473
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 23.999,
+   "expected": 355.272979492117
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 24,
+   "expected": 355.3322015257049
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": -1,
+   "expected": 296.11016793808744
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 91.16694961857378,
+   "tau": 36,
+   "expected": 1084.667798474295
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 0,
+   "expected": 244.86526128447997
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 0.001,
+   "expected": 244.94445040759933
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 3,
+   "expected": 482.43263064224004
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 11.999,
+   "expected": 1195.0555495924011
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 12,
+   "expected": 1195.1347387155201
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 15,
+   "expected": 1317.56736935776
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 23.999,
+   "expected": 244.824450407599
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 24,
+   "expected": 244.86526128447997
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": -1,
+   "expected": 204.05438440373337
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 118.78368467888001,
+   "tau": 36,
+   "expected": 1195.1347387155201
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 0,
+   "expected": 463.23803373339115
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 0.001,
+   "expected": 463.2808273944356
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 3,
+   "expected": 591.6190168666956
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 11.999,
+   "expected": 976.7191726055645
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 12,
+   "expected": 976.7619662666089
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 15,
+   "expected": 1208.3809831333047
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 23.999,
+   "expected": 463.1608273944353
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 24,
+   "expected": 463.23803373339115
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": -1,
+   "expected": 386.03169477782603
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 64.19049156665221,
+   "tau": 36,
+   "expected": 976.7619662666089
+  },
+  {
+   "H0": 150,
+   "tau": 0,
+   "expected": 120
+  },
+  {
+   "H0": 150,
+   "tau": 0.001,
+   "expected": 120.10000000000012
+  },
+  {
+   "H0": 150,
+   "tau": 3,
+   "expected": 420
+  },
+  {
+   "H0": 150,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 150,
+   "tau": 11.999,
+   "expected": 1319.9000000000003
+  },
+  {
+   "H0": 150,
+   "tau": 12,
+   "expected": 1320
+  },
+  {
+   "H0": 150,
+   "tau": 15,
+   "expected": 1380
+  },
+  {
+   "H0": 150,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 150,
+   "tau": 23.999,
+   "expected": 119.98000000000002
+  },
+  {
+   "H0": 150,
+   "tau": 24,
+   "expected": 120
+  },
+  {
+   "H0": 150,
+   "tau": -1,
+   "expected": 100
+  },
+  {
+   "H0": 150,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 150,
+   "tau": 36,
+   "expected": 1320
+  },
+  {
+   "H0": 179.5,
+   "tau": 0,
+   "expected": 2
+  },
+  {
+   "H0": 179.5,
+   "tau": 0.001,
+   "expected": 2.119666666666813
+  },
+  {
+   "H0": 179.5,
+   "tau": 3,
+   "expected": 361
+  },
+  {
+   "H0": 179.5,
+   "tau": 6,
+   "expected": 720
+  },
+  {
+   "H0": 179.5,
+   "tau": 11.999,
+   "expected": 1437.8803333333337
+  },
+  {
+   "H0": 179.5,
+   "tau": 12,
+   "expected": 1438
+  },
+  {
+   "H0": 179.5,
+   "tau": 15,
+   "expected": 1439
+  },
+  {
+   "H0": 179.5,
+   "tau": 18,
+   "expected": 0
+  },
+  {
+   "H0": 179.5,
+   "tau": 23.999,
+   "expected": 1.9996666666665988
+  },
+  {
+   "H0": 179.5,
+   "tau": 24,
+   "expected": 2
+  },
+  {
+   "H0": 179.5,
+   "tau": -1,
+   "expected": 1.6666666666667425
+  },
+  {
+   "H0": 179.5,
+   "tau": 30,
+   "expected": 720
+  },
+  {
+   "H0": 179.5,
+   "tau": 36,
+   "expected": 1438
+  }
+ ]
+}

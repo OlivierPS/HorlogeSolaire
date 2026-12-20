@@ -1,0 +1,81 @@
+# Analog Solar Clock
+
+An analog clock for iPhone, iPad and Mac that shows **solar time** instead of civil time, computed for the place you choose. It also offers dials for the Roman **Latin hours**, which divide the daylight into twelve equal sectors.
+
+The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar Clock* (*Horloge solaire* in French). The interface is available in English and French.
+
+## Features
+
+- **Seven dials**, switched with the arrow buttons or a horizontal swipe:
+  - true solar time
+  - mean solar time
+  - legal (civil) time
+  - Latin hours with a single hand, with the origin of the dial at the bottom or at the top
+  - Latin hours with two hands, with the origin of the dial at the bottom or at the top
+- **Details panel**: civil time, deviation of mean solar time, equation of time, true solar minus civil time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
+- **Settings panel** with four tabs: Look, Place, Time and Display.
+- **Place**: any city from a bundled list, remembered places, and an exploration mode to look at another location without changing your own.
+- **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.
+- **Optional displays, set separately for each dial**: dial name, numeric readout, legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The four Latin-hours dials share one set of options. The twilight and golden hour label is never shown by day or by night.
+- **Twilight thresholds**: civil (−6°), nautical (−12°) or astronomical (−18°).
+- **Keep screen on**: an optional setting that prevents the display from going to sleep while the app is in the foreground.
+
+
+## Latin hours
+
+- The time between sunrise and sunset is divided into 12 sectors, called Latin hours. The night is divided in the same way.
+- Their real duration, in minutes, changes with the season and the latitude. It is shown in the Details panel.
+- On the dials, Latin hours are read either with a single hand or with two hands.
+- You can choose whether the origin of the dial is at the bottom or at the top.
+
+## Requirements
+
+| Platform | Minimum |
+| --- | --- |
+| iOS and iPadOS | 18 |
+| macOS | 15 |
+
+The `SolarCore` package declares `swift-tools-version: 6.4`, so a recent Xcode with a matching Swift toolchain is needed.
+
+## Repository layout
+
+| Path | Content |
+| --- | --- |
+| `HorlogeSolaire/` | The app: `Clock` (screens and panels), `Dial` (drawing), `Settings` (preferences), `Theme` |
+| `SolarCore/` | Swift package with all calculations, free of any UI code |
+| `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas |
+| `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
+
+`SolarCore` is organized into `Calculation`, `Color`, `Formatting`, `Model` and `Time`.
+
+## Building and testing
+
+1. Open `HorlogeSolaire.xcodeproj` in Xcode and run the `HorlogeSolaire` scheme on an iPhone, an iPad or My Mac.
+2. To test the calculations only, run from the command line:
+
+   ```bash
+   cd SolarCore && swift test
+   ```
+
+## How the time is computed
+
+- The position of the Sun uses the low-precision algorithm of Jean Meeus, *Astronomical Algorithms*, chapter 25, with the equation of time from chapter 28. ΔT is a constant 69 s.
+- Sunrise, sunset and twilight use the NOAA hour-angle method. The horizon is set at −0.833°, and golden hour extends up to 6° of altitude.
+- Mean solar time depends only on longitude. True solar time adds the equation of time.
+- Latin hours are temporal: sunrise is hour 0, noon is 6, sunset is 12 and midnight is 18. When the Sun does not rise or set (polar day or night), there are no Latin hours.
+
+The unit tests compare the implementation with Meeus example 25.a and with reference values for several latitudes: Lausanne, Reykjavik, Tromsø, Quito, Sydney and Tokyo.
+
+## Data and credits
+
+- City data: [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Algorithms: Jean Meeus, *Astronomical Algorithms*; NOAA solar calculator equations.
+
+## License
+
+The repository is split in two parts with different terms.
+
+- **`SolarCore/`** (solar calculations, models, formatting and tests) is open source under the MIT License. See `SolarCore/LICENSE`.
+- **Everything else** (the `HorlogeSolaire/` app, including its dials, panels, theme and artwork, as well as the name and icon of *Analog Solar Clock*) is copyright Olivier Spinnler, all rights reserved. See `LICENSE`. The source is visible for reference, but it may not be copied, modified or redistributed without written permission.
+
+City data remains under the terms of its own license (GeoNames, CC BY 4.0), as stated above.

@@ -1,0 +1,150 @@
+//
+//  SettingsPanel.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 15.12.2026.
+//
+
+
+import SwiftUI
+import SolarCore
+
+enum SettingsTab: String, CaseIterable {
+    case appearance
+    case display
+    case place
+    case time
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .appearance: "Look"
+        case .display: "Display"
+        case .place: "Place"
+        case .time: "Time"
+        }
+    }
+}
+
+/// Réglages, répartis en onglets.
+struct SettingsPanel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var memory: PlaceMemory
+    @Binding var exploration: PlaceRecord?
+    @Binding var timeExploration: TimeExploration?
+    let timeZone: TimeZone
+    var onClose: (() -> Void)? = nil
+    @State private var tab: SettingsTab = .appearance
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                tabSelector
+                if let onClose { PanelCloseButton(action: onClose) }
+            }
+            ViewThatFits(in: .vertical) {
+                tabContent
+                ScrollView { tabContent }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+        .panelStyle()
+        // Le panneau a une largeur de 300 pt en écran large : on limite la croissance du texte.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Onglets : sélecteur segmenté, ou menu quand le texte est très grand (les segments se tronqueraient).
+    @ViewBuilder
+    private var tabSelector: some View {
+        let picker = Picker("Settings section", selection: $tab) {
+            ForEach(SettingsTab.allCases, id: \.self) { Text($0.title).tag($0) }
+        }
+        .labelsHidden()
+        if typeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
+        }
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch tab {
+        case .appearance: AppearanceSettings()
+        case .place: PlaceSettings(memory: $memory, exploration: $exploration)
+        case .time: TimeSettings(timeExploration: $timeExploration, timeZone: timeZone)
+        case .display: DisplaySettings()
+        }
+    }
+}
+
+/// Affichages complémentaires optionnels, propres au cadran affiché.
+struct DisplaySettings: View {
+    @AppStorage(PrefKey.dial) private var dialRawValue = ""
+
+    var body: some View {
+        let dial = DialKind(rawValue: dialRawValue) ?? .trueSolar
+        DialDisplayEditor(dial: dial)
+            .id(DialDisplay.key(for: dial))
+    }
+}
+
+private struct DialDisplayEditor: View {
+    let dial: DialKind
+    @AppStorage private var options: DialDisplay
+    @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
+
+    init(dial: DialKind) {
+        self.dial = dial
+        _options = AppStorage(wrappedValue: .stored(for: dial), DialDisplay.key(for: dial))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("Dial name", isOn: $options.flag(.description))
+            Toggle("Time readout", isOn: $options.flag(.readout))
+            Toggle("Date", isOn: $options.absent(.dateHidden))
+          if dial != .legal {
+                Toggle("Legal time", isOn: $options.flag(.legalTime))
+            }
+            Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
+            Toggle("Place", isOn: $options.flag(.place))
+            Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
+            if dial == .legal {
+                Toggle("Second hand", isOn: $options.flag(.secondHand))
+            }
+            Divider()
+            Toggle("Keep screen on", isOn: $keepAwake)
+        }
+        .toggleStyle(.trailingSwitch)
+        .tint(Palette.gold)
+    }
+}
+
+private extension Binding where Value == DialDisplay {
+    /// Expose une option de l’`OptionSet` comme un Bool pour un `Toggle`.
+    func flag(_ option: DialDisplay) -> Binding<Bool> {
+        Binding<Bool>(
+            get: { wrappedValue.contains(option) },
+            set: { on in
+                if on { wrappedValue.insert(option) } else { wrappedValue.remove(option) }
+            })
+    }
+    /// Variante inversée de `flag` : vrai quand l’option est absente.
+    func absent(_ option: DialDisplay) -> Binding<Bool> {
+        Binding<Bool>(
+            get: { !wrappedValue.contains(option) },
+            set: { on in
+                if on { wrappedValue.remove(option) } else { wrappedValue.insert(option) }
+            })
+    }
+}
+
+#Preview {
+    SettingsPanel(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
+                  exploration: .constant(nil),
+                  timeExploration: .constant(nil),
+                  timeZone: .current)
+        .frame(width: 300)
+        .padding()
+        .background(Palette.pageBackground)
+}

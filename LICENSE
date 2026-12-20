@@ -1,0 +1,14 @@
+Copyright (c) 2026 Olivier Spinnler. All rights reserved.
+
+This repository contains the source code of "Analog Solar Clock" (Swift module
+HorlogeSolaire). Except for the SolarCore directory described below, no
+license is granted: the source code, the design of the dials and panels, the
+artwork, the name and the icon may not be copied, modified, published or
+distributed, in whole or in part, without the prior written permission of the
+copyright holder. The source is made visible for reference only.
+
+Exception: the SolarCore directory is licensed under the MIT License. See
+SolarCore/LICENSE.
+
+Third-party data: the city list is derived from GeoNames (CC BY 4.0,
+https://www.geonames.org).

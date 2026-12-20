@@ -1,0 +1,364 @@
+//
+//  DialView.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 14.12.2026.
+//
+
+
+import SwiftUI
+import SolarCore
+
+struct DialView: View {
+    let state: ClockState
+    let ring: SkyRing
+    let dayNight: DayNightStyle
+    var background: DialBackground = .light
+    var handStyle: HandStyle = .dauphine
+    var secondHand: SecondHandMode = .hidden
+    var dayOfMonth: Int? = nil
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+
+    var body: some View {
+        // Le thème est résolu ici aussi : la trotteuse en reprend la couleur (acier bleui).
+        let theme = DialTheme.resolve(background: background, dayNight: dayNight,
+                                      isDaytime: state.isDaytime)
+        ZStack {
+            Canvas { context, size in
+                let scale = min(size.width, size.height) / 400
+                context.translateBy(x: size.width / 2, y: size.height / 2)
+                context.scaleBy(x: scale, y: scale)
+                DialPainter.draw(into: &context, state: state, ring: ring,
+                                 dayNight: dayNight, background: background,
+                                 dayOfMonth: dayOfMonth, handStyle: handStyle,
+                                 separators: differentiateWithoutColor)
+            }
+            switch secondHand {
+            case .hidden: EmptyView()
+            case .frozen: SecondHandView(date: nil, color: theme.secondHand)
+            case let .live(date): SecondHandView(date: date, color: theme.secondHand)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+private enum DialPainter {
+    static let roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+
+    static func draw(into context: inout GraphicsContext, state: ClockState,
+                     ring: SkyRing, dayNight: DayNightStyle, background: DialBackground,
+                     dayOfMonth: Int?, handStyle: HandStyle, separators: Bool) {
+        let theme = DialTheme.resolve(background: background, dayNight: dayNight,
+                                      isDaytime: state.isDaytime)
+        drawBezelAndFace(&context, theme: theme)
+        if let tint = theme.dayTint {
+            context.fill(circle(184), with: .color(tint))
+        }
+        context.stroke(circle(180), with: .color(theme.rule), lineWidth: 0.8)
+        context.stroke(circle(166), with: .color(theme.rule), lineWidth: 0.8)
+        drawRing(&context, ring: ring, theme: theme)
+        if separators { drawRingSeparators(&context, ring: ring) }
+        drawTicks(&context, style: state.effectiveStyle, ring: ring, theme: theme)
+        if state.effectiveStyle != .solar {
+            drawNumerals(&context, noon: state.latinNoon, theme: theme)
+        }
+        if let dayOfMonth {
+            drawDateWindow(&context, day: dayOfMonth, theme: theme)
+        }
+        if dayNight == .symbol, let isDay = state.isDaytime {
+            drawSymbol(&context, isDay: isDay, theme: theme)
+        }
+        let colors = state.isLegalTime ? theme.legalHands : theme.hands
+        HandPainter.draw(into: &context, hands: state.hands, colors: colors, style: handStyle)
+        drawPivot(&context, color: colors.pivot)
+    }
+
+    private static func circle(_ radius: Double) -> Path {
+        Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
+    }
+
+    private static func drawBezelAndFace(_ context: inout GraphicsContext, theme: DialTheme) {
+        context.fill(circle(192), with: .color(Palette.bezel))
+        context.stroke(circle(190), with: .color(Palette.gold), lineWidth: 2)
+        drawFace(&context, theme: theme)
+    }
+
+    /// Dégradé radial SVG à point focal : cercle de fin en (0, -0.15) de la boîte, rayon 1 ;
+    /// foyer en (0.5, 0.4). Boîte englobante = disque de rayon 184 (368 de côté).
+    private static func drawFace(_ context: inout GraphicsContext, theme: DialTheme) {
+        let hi = theme.faceHigh
+        let lo = theme.faceLow
+        let focus = CGPoint(x: 0, y: -184 + 0.4 * 368)
+        let edge = CGPoint(x: -184, y: -184 - 0.15 * 368)
+        let steps = 96
+        context.drawLayer { layer in
+            layer.clip(to: circle(184))
+            layer.fill(circle(184), with: .color(Color(srgb: lo)))
+            for i in 0..<steps {
+                let t = 1 - Double(i) / Double(steps)
+                let center = CGPoint(x: focus.x + t * (edge.x - focus.x),
+                                     y: focus.y + t * (edge.y - focus.y))
+                let radius = t * 368
+                let color = SRGBColor.mix(hi, lo, t)
+                let path = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
+                                                  width: 2 * radius, height: 2 * radius))
+                layer.fill(path, with: .color(Color(srgb: color)))
+            }
+        }
+    }
+
+    /// Dégradé radial SVG à point focal : cercle de fin en (0, -0.15) de la boîte, rayon 1 ;
+    /// foyer en (0.5, 0.4). Boîte englobante = disque de rayon 184 (368 de côté).
+    private static func drawFace(_ context: inout GraphicsContext) {
+        let hi = Palette.dialHighRGB
+        let lo = Palette.dialLowRGB
+        let focus = CGPoint(x: 0, y: -184 + 0.4 * 368)
+        let edge = CGPoint(x: -184, y: -184 - 0.15 * 368)
+        let steps = 96
+        context.drawLayer { layer in
+            layer.clip(to: circle(184))
+            layer.fill(circle(184), with: .color(Color(srgb: lo)))
+            for i in 0..<steps {
+                let t = 1 - Double(i) / Double(steps)
+                let center = CGPoint(x: focus.x + t * (edge.x - focus.x),
+                                     y: focus.y + t * (edge.y - focus.y))
+                let radius = t * 368
+                let color = SRGBColor.mix(hi, lo, t)
+                let path = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
+                                                  width: 2 * radius, height: 2 * radius))
+                layer.fill(path, with: .color(Color(srgb: color)))
+            }
+        }
+    }
+
+    private static func drawRing(_ context: inout GraphicsContext, ring: SkyRing, theme: DialTheme) {
+        let radius = 173.0
+        let style = StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round)
+        for arc in ring.arcs {
+            let span = arc.endDeg - arc.startDeg
+            var path = Path()
+            if span >= 359.9 {
+                path = circle(radius)
+            } else {
+                let steps = max(1, Int(span.rounded(.up)))
+                for s in 0...steps {
+                    let a = (arc.startDeg + span * Double(s) / Double(steps)) * .pi / 180
+                    let p = CGPoint(x: radius * sin(a), y: -radius * cos(a))
+                    if s == 0 { path.move(to: p) } else { path.addLine(to: p) }
+                }
+            }
+            if let underlay = theme.ringUnderlay, arc.zone != .day {
+                context.stroke(path, with: .color(underlay), style: style)
+            }
+            context.stroke(path, with: .color(Palette.zoneColor(arc.zone)), style: style)
+        }
+    }
+
+    /// « Differentiate Without Color » : un trait à chaque frontière entre deux zones de l’anneau.
+    /// Un liseré sombre sous un trait ivoire reste visible sur toutes les couleurs.
+    private static func drawRingSeparators(_ context: inout GraphicsContext, ring: SkyRing) {
+        var path = Path()
+        for a in ring.arcs {
+            for b in ring.arcs where a.zone != b.zone {
+                let gap = (b.startDeg - a.endDeg).truncatingRemainder(dividingBy: 360)
+                guard abs(gap) < 0.01 || abs(abs(gap) - 360) < 0.01 else { continue }
+                let angle = a.endDeg * .pi / 180
+                path.move(to: CGPoint(x: 167 * sin(angle), y: -167 * cos(angle)))
+                path.addLine(to: CGPoint(x: 179 * sin(angle), y: -179 * cos(angle)))
+            }
+        }
+        context.stroke(path, with: .color(Palette.dialLow),
+                       style: StrokeStyle(lineWidth: 2.4, lineCap: .butt))
+        context.stroke(path, with: .color(Palette.ivory),
+                       style: StrokeStyle(lineWidth: 1, lineCap: .butt))
+    }
+
+    private static func drawTicks(_ context: inout GraphicsContext, style: DialStyle,
+                                  ring: SkyRing, theme: DialTheme) {
+        let count = style == .latinIndex ? 120 : 60
+        let perHour = count / 12
+        var hourPath = Path(), plainPath = Path(), dayPath = Path()
+        var lightPath = Path(), darkPath = Path()
+        for i in 0..<count {
+            let isHour = i % perHour == 0
+            let isHalf = count == 120 && i % perHour == perHour / 2
+            let inner: Double = isHour ? 148 : (isHalf ? 161 : 168)
+            let angle = Double(i) * 2 * .pi / Double(count)
+            var segment = Path()
+            segment.move(to: CGPoint(x: 178 * sin(angle), y: -178 * cos(angle)))
+            segment.addLine(to: CGPoint(x: inner * sin(angle), y: -inner * cos(angle)))
+            if isHour {
+                hourPath.addPath(segment)
+            } else if let zone = ring.tickZone(index: i, count: count) {
+                if zone == .day {
+                    dayPath.addPath(segment)
+                } else if Palette.isLightZone(zone) {
+                    lightPath.addPath(segment)
+                } else {
+                    darkPath.addPath(segment)
+                }
+            } else {
+                plainPath.addPath(segment)
+            }
+        }
+        let thin = StrokeStyle(lineWidth: 1.2, lineCap: .butt)
+        context.stroke(plainPath, with: .color(theme.tickMinute), style: thin)
+        context.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
+        context.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
+        context.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
+        context.stroke(hourPath, with: .color(theme.tickHour),
+                       style: StrokeStyle(lineWidth: 6, lineCap: .butt))
+    }
+
+    /// L’heure n occupe [n-1, n] de τ : son centre est à (n - 0,5) × 30°, décalé de 180° si midi est en haut.
+    private static func drawNumerals(_ context: inout GraphicsContext, noon: LatinNoon,
+                                     theme: DialTheme) {
+        let offset = noon == .top ? Double.pi : 0
+        for (i, numeral) in roman.enumerated() {
+            let a = (Double(i) + 0.5) * .pi / 6 + offset
+            let point = CGPoint(x: 126 * sin(a), y: -126 * cos(a))
+            context.draw(Text(numeral).font(.system(size: 19, design: .serif)).foregroundStyle(theme.tickHour),
+                         at: point, anchor: .center)
+        }
+    }
+
+    /// Quantième classique à 3 h : ouverture entre x = 100 et 140, centrée sur l’axe, à 8 unités
+    /// de l’index des heures (extrémité interne en 148). Pas de bord : seulement l’ombre de la
+    /// découpe. Dessinée avant les aiguilles.
+    private static func drawDateWindow(_ context: inout GraphicsContext, day: Int, theme: DialTheme) {
+        let style = theme.dateWindow
+        let rect = CGRect(x: 100, y: -13, width: 40, height: 26)
+        let window = Path(roundedRect: rect, cornerRadius: 2.5)
+        let topDepth = 7.0
+        let leftDepth = 5.0
+        let lip = 0.9
+        context.drawLayer { layer in
+            layer.clip(to: window)
+            layer.fill(window, with: .color(style.disc))
+            layer.draw(Text(String(day))
+                            .font(.system(size: 18, weight: .medium, design: .serif))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.tickHour),
+                       at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
+            layer.fill(Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: topDepth)),
+                       with: .linearGradient(shadowGradient(style, scale: 1),
+                                             startPoint: CGPoint(x: rect.midX, y: rect.minY),
+                                             endPoint: CGPoint(x: rect.midX, y: rect.minY + topDepth)))
+            layer.fill(Path(CGRect(x: rect.minX, y: rect.minY, width: leftDepth, height: rect.height)),
+                       with: .linearGradient(shadowGradient(style, scale: 0.7),
+                                             startPoint: CGPoint(x: rect.minX, y: rect.midY),
+                                             endPoint: CGPoint(x: rect.minX + leftDepth, y: rect.midY)))
+            let lipColor = GraphicsContext.Shading.color(style.lip.opacity(style.lipAlpha))
+            layer.fill(Path(CGRect(x: rect.minX, y: rect.maxY - lip, width: rect.width, height: lip)),
+                       with: lipColor)
+            layer.fill(Path(CGRect(x: rect.maxX - lip, y: rect.minY, width: lip, height: rect.height)),
+                       with: lipColor)
+        }
+    }
+
+    /// Ombre qui s’estompe depuis le bord de la découpe, avec une décroissance douce.
+    private static func shadowGradient(_ style: DateWindowStyle, scale: Double) -> Gradient {
+        let alpha = style.shadowAlpha * scale
+        return Gradient(stops: [
+            .init(color: style.shadow.opacity(alpha), location: 0),
+            .init(color: style.shadow.opacity(alpha * 0.35), location: 0.4),
+            .init(color: style.shadow.opacity(0), location: 1)
+        ])
+    }
+
+    private static func drawSymbol(_ context: inout GraphicsContext, isDay: Bool, theme: DialTheme) {
+        var c = context
+        c.translateBy(x: 0, y: 92)
+        if isDay {
+            c.fill(circle(5.5), with: .color(theme.sun))
+            var rays = Path()
+            for k in 0..<8 {
+                let a = Double(k) * .pi / 4
+                rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
+                rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
+            }
+            c.stroke(rays, with: .color(theme.sun),
+                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        } else {
+            c.fill(moonPath(), with: .color(theme.moon))
+        }
+    }
+
+    private static func drawSymbol(_ context: inout GraphicsContext, isDay: Bool) {
+        var c = context
+        c.translateBy(x: 0, y: 92)
+        if isDay {
+            c.fill(circle(5.5), with: .color(Palette.gold))
+            var rays = Path()
+            for k in 0..<8 {
+                let a = Double(k) * .pi / 4
+                rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
+                rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
+            }
+            c.stroke(rays, with: .color(Palette.gold),
+                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        } else {
+            c.fill(moonPath(), with: .color(Palette.symbolMoon))
+        }
+    }
+
+    /// SVG : M2 -9 A9 9 0 0 0 2 9 A12 12 0 0 1 2 -9 Z, reconstruit par points.
+    private static func moonPath() -> Path {
+        var path = Path()
+        let steps = 32
+        path.move(to: CGPoint(x: 2, y: -9))
+        for s in 1...steps {
+            let phi = -Double.pi / 2 - Double.pi * Double(s) / Double(steps)
+            path.addLine(to: CGPoint(x: 2 + 9 * cos(phi), y: 9 * sin(phi)))
+        }
+        let cx = 2 + (144.0 - 81.0).squareRoot()
+        let start = atan2(9.0, 2 - cx)
+        var end = atan2(-9.0, 2 - cx)
+        if end < start { end += 2 * .pi }
+        for s in 0...steps {
+            let phi = start + (end - start) * Double(s) / Double(steps)
+            path.addLine(to: CGPoint(x: cx + 12 * cos(phi), y: 12 * sin(phi)))
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    private static func drawPivot(_ context: inout GraphicsContext, color: Color) {
+        context.fill(circle(8), with: .color(color))
+        context.fill(circle(3), with: .color(Palette.dialLow))
+    }
+}
+
+private extension SRGBColor {
+    static func mix(_ a: SRGBColor, _ b: SRGBColor, _ t: Double) -> SRGBColor {
+        SRGBColor(red: a.red + t * (b.red - a.red),
+                  green: a.green + t * (b.green - a.green),
+                  blue: a.blue + t * (b.blue - a.blue))
+    }
+}
+
+#Preview("Dauphine, gold") {
+    previewDial(.trueSolar, hands: .dauphine)
+}
+
+#Preview("Breguet, gold") {
+    previewDial(.trueSolar, hands: .breguet)
+}
+
+#Preview("Breguet, silver (legal)") {
+    previewDial(.legal, hands: .breguet)
+}
+
+@MainActor
+private func previewDial(_ dial: DialKind, hands: HandStyle) -> some View {
+    let place = PlaceRecord.greenwich
+    let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
+                           timeZone: place.timeZone ?? .gmt, dial: dial)
+    let state = ClockCalculator.state(for: input)
+    let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
+    return DialView(state: state, ring: ring, dayNight: .symbol, handStyle: hands)
+        .padding(24)
+        .frame(width: 480, height: 480)
+        .background(Palette.pageBackground)
+}

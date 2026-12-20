@@ -1,0 +1,77 @@
+//
+//  PlaceMemoriesSection.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 16.12.2026.
+//
+
+
+import SwiftUI
+import SolarCore
+
+/// Les cinq mémoires de lieux : Load recopie la mémoire dans le lieu de travail, Save l'y enregistre.
+struct PlaceMemoriesSection: View {
+    @Binding var memory: PlaceMemory
+    let working: PlaceRecord?
+    let onLoad: (PlaceRecord) -> Void
+    /// Tailles qui suivent « Larger Text » (iOS, iPadOS) ; fixes sur Mac.
+
+    @ScaledMetric(relativeTo: .subheadline) private var nameSize = 15
+    /// Largeur de la colonne des titres de mémoire : elle grandit avec le texte.
+    @ScaledMetric(relativeTo: .footnote) private var slotTitleWidth = 100
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionTitle("Memories")
+            ForEach(PlaceSlot.allCases, id: \.self) { slotRow($0) }
+        }
+    }
+
+    private func slotRow(_ slot: PlaceSlot) -> some View {
+        let stored = memory[slot]
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                Text(slot.title)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.textDim)
+                    .frame(width: slotTitleWidth, alignment: .leading)
+                Button("Load") {
+                    if let stored { onLoad(stored) }
+                }
+                .disabled(stored == nil)
+                Button("Save") {
+                    if let working { memory.save(working, in: slot) }
+                }
+                .disabled(working == nil || working == stored)
+                Spacer(minLength: 0)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(Palette.gold)
+            if let stored {
+                Text(stored.label)
+                    .font(.system(size: nameSize))
+                    .foregroundStyle(Palette.ivory)
+                    .lineLimit(1)
+                Text(stored.timeZoneIdentifier)
+                    .font(.caption)
+                    .foregroundStyle(Palette.textDim)
+                    .lineLimit(1)
+            } else {
+                Text("Empty")
+                    .font(.system(size: nameSize))
+                    .italic()
+                    .foregroundStyle(Palette.textFaint)
+            }
+        }
+    }
+}
+
+#Preview {
+    PlaceMemoriesSection(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
+                         working: nil, onLoad: { _ in })
+        .padding(16)
+        .frame(width: 300)
+        .foregroundStyle(Palette.ivory)
+        .background(Palette.pageBackground)
+}
