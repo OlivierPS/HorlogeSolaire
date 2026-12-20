@@ -1,0 +1,22 @@
+site_name: Analog Solar Clock
+site_description: User Guide for Analog Solar Clock – an analog clock for iPhone, iPad and Mac showing true solar time, mean solar time, legal time and Latin hours.
+site_url: https://olivierps.github.io/HorlogeSolaire/
+
+repo_name: OlivierPS/HorlogeSolaire
+repo_url: https://github.com/OlivierPS/HorlogeSolaire
+
+theme:
+  name: material
+
+nav:
+  - Home: index.md
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - admonition
+  - footnotes
+  - def_list
+  - attr_list
+  - tables
+  - codehilite
