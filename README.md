@@ -2,7 +2,7 @@
 
 An analog clock for iPhone, iPad and Mac that shows **solar time** instead of civil time, computed for the place you choose. It also offers dials for the Roman **Latin hours**, which divide the daylight into twelve equal sectors.
 
-The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar Clock* (*Horloge solaire* in French). The interface is available in English and French.
+The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar Clock* (*Horloge solaire analogique* in French). The interface is available in English and French.
 
 ## Features
 
