@@ -15,33 +15,29 @@ This guide explains what each dial shows, how to read it, and how to set the app
 
 ### Solar time first, civil time alongside
 
-Three dials show times that differ by only a few minutes or by well over an hour, depending on where you are and what day it is:
+The three main dials show three different times. Depending on where you are and what day it is, they can differ by a few minutes or by well over an hour:
 
-The three main dials are :
+- the **true solar time** dial shows the time a simple sundial would read, correctly oriented for your location: it is 12:00 when the Sun is at its highest in the sky;
+- the **mean solar time** dial shows the same time smoothed out. Over the year, the real Sun runs early or late by up to about a quarter of an hour, because the Earth’s axis is tilted and its orbit is elliptical. This difference is called the *equation of time*, and the mean solar time removes it;
+- the **legal time** dial shows the official time of your time zone, which is generally the time of your device.
 
-- the **legal time** dial shows the official time of your time zone; generally, it’s the time of your device;
-- the **true solar time** dial shows the time you would read on a simple solar dial correctly oriented for your location;
-
-![Urban solar dial](assets/urban_solar_dial.jpeg)
+![Urban sundial](assets/urban_solar_dial.jpeg){ width="300" }
 /// caption
-Urban solar dial.
+A sundial reads the true solar time.
 ///
 
-- the **mean solar time** can be earlier or later by about a quarter of an hour, over the year, depending on the earth inclination and position along its eliptical path around the Sun ; this correction is mathematically described by the *Equation Of Time*.
-- adds a correction taking into account the variation of the day length along the year — the *true* solar noon may be up to one quarter of an hour earlier or later than the *mean* solar noon;
-
-The Details (*Information*) panel gives these offsets in numbers, so you can see exactly how far your wall clock is from the Sun and how everything is calculated.
+The Details panel gives these offsets in numbers, so you can see exactly how far your wall clock is from the Sun and how it is calculated.
 
 ### Latin hours, read as the Romans did
 
-The Roman Latin hours divide the daylight between Sunrise and Sunset into twelve equal parts, and the night into twelve more. Their length therefore changes with the season and the latitude: a Latin hour is longer in summer days and shorter in winter days.
+The Roman Latin hours divide the daylight between sunrise and sunset into twelve equal parts, and the night into twelve more. Their length therefore changes with the season and the latitude: a Latin hour is longer in summer days and shorter in winter days.
 
 ![Latin hours sample](assets/Latin_hours_sample.png){width="400"}
 /// caption
 Latin hours, day.
 ///
 
-On the dials, hour 0 is Sunrise, hour 6 is noon, hour 12 is Sunset and hour 18 is midnight. You can read them with a single hand or with two, and place the origin of the dial at the bottom or at the top. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
+On the dials, hour 0 is sunrise (or sunset), hour 6 is noon (or midnight), hour 12 is sunset (or sunrise). You can read them with a single hand or with two, and place the origin of the dial at the bottom or at the top. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
 
 ### Any place, any day
 You can look at another place without changing your own: the clock then shows that place at 12:00 legal time, and your Main location stays untouched. You can also freeze the clock at any legal date and time, for example a solstice, an equinox, or one of the extremes of the equation of time, using the presets.
@@ -63,21 +59,18 @@ ______________________________________________________________________
 ## Before you start
 The interface is available in English and French.
 
-You need:
+You need an iPhone or iPad with iOS or iPadOS 18 or later, or a Mac with macOS 15 or later.
 
-- an iPhone or iPad with iOS or iPadOS 18 or later, 
-- or a Mac with macOS 15 or later.
-
-The initial **Main location** is the Greenwich Observatory. To set your own location, you have three possibilities :
+The initial **Main location** is the Greenwich Observatory. To set your own location, you have three possibilities:
 
 ![Setting current location](assets/initial_location_entry.png){width="400"}
 /// caption
 Setting current location.
 ///
 
-* use the automatic location service of your device, just once ;
-* use the location of a nearby city from a list of more than 38,000 cities around the globe ;
-* enter any Latitude, Longitude and location name in the provided interface.
+* use the automatic location service of your device, just once;
+* use the location of a nearby city from a list of more than 38,000 cities around the globe;
+* enter any Latitude, Longitude and location name in the provided interface and set the Time zone.
 
 
 ______________________________________________________________________
@@ -111,15 +104,15 @@ Open the **Display** tab. The switches apply to the dial you are looking at:
 The four Latin hours dials share one set of options.
 
 ### 5. Adjust the look
-Open the **Look** tab. You have options similar to what you have in a wristwatch catalogue :
+Open the **Look** tab. You have options similar to what you have in a wristwatch catalogue:
 
 * two kinds of **Hands**: Dauphine or Breguet
 * two different **Dial backgrounds**: Light or Dark
-* wether you’d like to have a visual indication of the night or day : **Day/night indicator**  (OFF, Symbol or Background)
+* wether you’d like to have a visual indication of the night or day: **Day/night indicator**  (OFF, Symbol or Background)
 * if and when the **Twilight ring** is displayed : Off, Near twilight or Always
-* the instant you consider as the beginning or end of the night : **Night begins at** can be set at civil (−6°), nautical (−12°) or astronomical (−18°) twilight end/beginning
-* **Golden hour on dial**: wether you’d like the *golden hour* to be displayed on the *Twilight ring* along with the twilights sectors.
-* **Black background** : it’s the background behind the dials; black by default, it spares the battery on OLED devices; but you may prefer a slighly less dark background.
+* the instant you consider as the beginning or end of the night: **Night begins at** can be set at civil (−6°), nautical (−12°) or astronomical (−18°) twilight end/beginning
+* **Golden hour on dial**: whether you’d like the *golden hour* to be displayed on the *Twilight ring* along with the twilight sectors.
+* **Black background**: replaces the default background behind the dial with pure black, which saves battery on OLED screens.
 
 ### 6. Explore
 In the **Place** tab, switch on **Show on clock** to see another place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Civil time**.
