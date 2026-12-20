@@ -47,7 +47,7 @@ This is the quickest way to understand how the dials behave across the year and 
 ### Quiet by default, detailed on demand
 The dial is the main thing on the screen. The controls disappear after a few seconds, and everything around the dial is optional: dial name, time readout, date, legal time, twilight and golden hour label, place name, a 24-hour sky strip and, on the legal time dial, a second hand.
 
-The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion, and Differentiate Without Color, which adds a line at each boundary between two zones of the twilight visual cues.
+The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion and Differentiate Without Color. With the last one, thin lines mark the boundaries between the zones of the twilight ring and of the 24-hour sky strip, so that you do not have to rely on colour alone.
 
 ![All optional indications ON](assets/Initial_launch_all_indications_h=1000.png){width="400"}
 /// caption
