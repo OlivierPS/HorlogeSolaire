@@ -1,5 +1,10 @@
 # Analog Solar Clock ⬩ User Guide
 
+![Light dial showing true solar time at Greenwich](assets/Cadran_clair_Greenwich_2027-03-20@10-10.png){width="300"}
+/// caption
+Light dial showing true solar time at Greenwich, on March 20 at 10:10 legal time.
+///
+
 Analog Solar Clock is an analog clock for iPhone, iPad and Mac. Instead of the time on your wall clock, it shows the time the Sun keeps at the place you choose.
 
 It offers seven dials: true solar time, mean solar time, legal (civil) time, and the Roman Latin hours, read with one hand or with two. Everything is calculated on your device from your longitude, your latitude and the date, and the optional displays around the dial are set separately for each dial.
@@ -22,6 +27,10 @@ The Details panel gives these offsets in numbers, so you can see exactly how far
 
 The Roman Latin hours divide the daylight between sunrise and sunset into twelve equal parts, and the night into twelve more. Their length therefore changes with the season and the latitude: a Latin hour is longer in summer days and shorter in winter days.
 
+
+
+![Latin_hours_sample](assets/Latin_hours_sample.png)
+
 On the dials, hour 0 is sunrise, hour 6 is noon, hour 12 is sunset and hour 18 is midnight. You can read them with a single hand or with two, and place the origin of the dial at the bottom or at the top. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
 
 ### Any place, any day
@@ -36,6 +45,10 @@ The dial is the main thing on the screen. The controls disappear after a few sec
 
 The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion, and Differentiate Without Color, which adds a line at each boundary between two zones of the twilight ring.
 
+![](assets/Initial_launch_all_indications_h=1000.png)
+/// caption
+All optional indications displayed.
+///
 ______________________________________________________________________
 
 ## Before you start
