@@ -41,11 +41,11 @@ struct CitySearchView: View {
                     if let first = results.first { choose(first) }
                 }
             content
-            HStack(spacing: 4) {
-                Text("City data:")
-                Link("GeoNames", destination: URL(string: "https://www.geonames.org")!)
-                Text("(CC BY 4.0)")
-            }
+            Text("City data: [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered and reformatted for this app.")
+                .font(.caption)
+                .foregroundStyle(Palette.textFaint)
+                .tint(Palette.textDim)
+                .fixedSize(horizontal: false, vertical: true)
             .font(.caption)
             .foregroundStyle(Palette.textFaint)
         }

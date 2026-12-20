@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "(CC BY 4.0)" : {
-      "shouldTranslate" : false
-    },
     "%@ · %@ · %@" : {
       "localizations" : {
         "en" : {
@@ -178,12 +175,12 @@
         }
       }
     },
-    "City data:" : {
+    "City data: [GeoNames](https://www.geonames.org), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered and reformatted for this app." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Données des villes :"
+            "value" : "Données des villes : [GeoNames](https://www.geonames.org), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtrées et reformatées pour cette app."
           }
         }
       }
@@ -430,9 +427,6 @@
           }
         }
       }
-    },
-    "GeoNames" : {
-      "shouldTranslate" : false
     },
     "Global maximum" : {
       "localizations" : {
