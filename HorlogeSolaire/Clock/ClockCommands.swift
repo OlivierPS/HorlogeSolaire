@@ -29,6 +29,12 @@ struct ClockCommands: Commands {
     }
 
     var body: some Commands {
+        #if os(macOS)
+        // Menu de l’app : « About » avec l’attribution GeoNames dans les crédits.
+        CommandGroup(replacing: .appInfo) {
+            Button("About \(AboutInfo.appName)") { AboutInfo.showAboutPanel() }
+        }
+        #endif
         // Menu de l’app : « Settings… » (⌘,), comme les autres apps Mac.
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { actions?.toggleSettings() }

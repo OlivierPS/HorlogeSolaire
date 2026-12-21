@@ -42,8 +42,25 @@
         }
       }
     },
+    "About %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de %@"
+          }
+        }
+      }
+    },
     "Active dials" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadrans actifs"
+          }
+        }
+      }
     },
     "Always" : {
       "localizations" : {
@@ -632,16 +649,44 @@
       }
     },
     "Latin, index, 0:00 at bottom" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latines, une aiguille, 0:00 en bas"
+          }
+        }
+      }
     },
     "Latin, index, 0:00 at top" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latines, une aiguille, 0:00 en haut"
+          }
+        }
+      }
     },
     "Latin, two hands, 0:00 at bottom" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latines, deux aiguilles, 0:00 en bas"
+          }
+        }
+      }
     },
     "Latin, two hands, 0:00 at top" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latines, deux aiguilles, 0:00 en haut"
+          }
+        }
+      }
     },
     "Latitude (optional)" : {
       "localizations" : {
