@@ -10,10 +10,12 @@ import SwiftUI
 import SolarCore
 import CoreLocation
 
-/// Remplit le lieu de travail : Greenwich, position actuelle, ville de la base,
-/// et recherche du nom et du fuseau d'après les coordonnées.
+/// Remplit la zone de saisie : Greenwich (qui l’affiche aussi), position actuelle,
+/// ville de la base, et recherche du nom et du fuseau d’après les coordonnées.
 struct PlaceFillSection: View {
     @Binding var draft: PlaceDraft
+    /// Appelé par « Greenwich », qui remplit la saisie et affiche aussitôt le lieu.
+    let onGo: (PlaceRecord) -> Void
     @State private var showCities = false
     @State private var findResult: FindResult?
     @State private var isFinding = false
@@ -83,7 +85,10 @@ struct PlaceFillSection: View {
     // MARK: Boutons
 
     private var greenwichButton: some View {
-        Button("Greenwich") { draft.fill(.greenwich) }
+        Button("Greenwich") {
+            draft.fill(.greenwich)
+            onGo(.greenwich)
+        }
     }
 
     private var locationButton: some View {

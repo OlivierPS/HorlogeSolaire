@@ -429,6 +429,7 @@
       }
     },
     "Exploration: the clock shows this place at 12:00 legal time. Your Main location is unchanged." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -437,6 +438,9 @@
           }
         }
       }
+    },
+    "Exploration: the clock shows this place at the same local time as your Main location. Main location is unchanged." : {
+
     },
     "Fifth location" : {
       "localizations" : {
@@ -497,6 +501,9 @@
           }
         }
       }
+    },
+    "Go" : {
+
     },
     "Golden hour" : {
       "localizations" : {
@@ -729,6 +736,7 @@
       }
     },
     "Load" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1187,6 +1195,7 @@
       }
     },
     "Show on clock" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

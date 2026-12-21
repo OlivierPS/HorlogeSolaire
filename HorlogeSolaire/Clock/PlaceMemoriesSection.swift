@@ -9,11 +9,12 @@
 import SwiftUI
 import SolarCore
 
-/// Les cinq mémoires de lieux : Load recopie la mémoire dans le lieu de travail, Save l'y enregistre.
+/// Les cinq mémoires de lieux : Go recopie la mémoire dans la saisie et l’affiche sur l’horloge,
+/// Save y enregistre la zone de saisie.
 struct PlaceMemoriesSection: View {
     @Binding var memory: PlaceMemory
     let working: PlaceRecord?
-    let onLoad: (PlaceRecord) -> Void
+    let onGo: (PlaceRecord) -> Void
     /// Tailles qui suivent « Larger Text » (iOS, iPadOS) ; fixes sur Mac.
 
     @ScaledMetric(relativeTo: .subheadline) private var nameSize = 15
@@ -35,8 +36,8 @@ struct PlaceMemoriesSection: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.textDim)
                     .frame(width: slotTitleWidth, alignment: .leading)
-                Button("Load") {
-                    if let stored { onLoad(stored) }
+                Button("Go") {
+                    if let stored { onGo(stored) }
                 }
                 .disabled(stored == nil)
                 Button("Save") {
@@ -69,7 +70,7 @@ struct PlaceMemoriesSection: View {
 
 #Preview {
     PlaceMemoriesSection(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
-                         working: nil, onLoad: { _ in })
+                         working: nil, onGo: { _ in })
         .padding(16)
         .frame(width: 300)
         .foregroundStyle(Palette.ivory)

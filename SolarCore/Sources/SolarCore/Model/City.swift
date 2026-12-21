@@ -54,7 +54,7 @@ public struct City: Codable, Equatable, Sendable, Identifiable {
         alternateNames = try container.decodeIfPresent([String].self, forKey: .alternateNames) ?? []
     }
 
-    /// La ville sous forme de lieu complet, prête à remplir le lieu de travail.
+    /// La ville sous forme de lieu complet, prête à remplir la zone de saisie.
     public var placeRecord: PlaceRecord {
         PlaceRecord(name: name, latitudeDeg: latitudeDeg, longitudeDeg: longitudeDeg,
                     timeZoneIdentifier: timeZoneIdentifier)

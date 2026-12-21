@@ -9,7 +9,7 @@
 import Foundation
 import SolarCore
 
-/// Lieu de travail en cours de saisie : les quatre champs du panneau Place.
+/// Zone de saisie en cours de saisie : les quatre champs du panneau Place.
 struct PlaceDraft: Equatable {
     var name = ""
     var latitudeText = ""

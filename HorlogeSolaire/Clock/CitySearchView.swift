@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-/// Recherche d'une ville dans la base GeoNames. Choisir une ville remplit le lieu de travail.
+/// Recherche d'une ville dans la base GeoNames. Choisir une ville remplit la zone de saisie.
 struct CitySearchView: View {
     let onSelect: (PlaceRecord) -> Void
 

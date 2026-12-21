@@ -9,8 +9,9 @@
 import SwiftUI
 import SolarCore
 
-/// Panneau Place : lieu de travail, sources pour le remplir, cinq mémoires.
-/// Le lieu de travail n'agit sur l'horloge que lorsque « Show on clock » est activé (exploration).
+/// Panneau Place : zone de saisie, sources pour le remplir, cinq mémoires.
+/// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur « Go » : la saisie ne l’affiche pas en direct.
+/// Main location est le lieu de référence : s’y rendre met fin à l’exploration.
 struct PlaceSettings: View {
     @Binding var memory: PlaceMemory
     @Binding var exploration: PlaceRecord?
@@ -21,26 +22,20 @@ struct PlaceSettings: View {
 
     private var working: PlaceRecord? { draft.record }
 
-    private var showOnClock: Binding<Bool> {
-        Binding(
-            get: { exploration != nil },
-            set: { isOn in
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    exploration = isOn ? (working ?? memory.main) : nil
-                }
-            })
+    /// Lieu actuellement affiché : le lieu exploré, sinon le lieu de référence.
+    private var shown: PlaceRecord { exploration ?? memory.main }
+
+    /// Affiche ce lieu sur l’horloge. Le lieu de référence ne s’explore pas : on y revient.
+    private func go(to place: PlaceRecord) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            exploration = place == memory.main ? nil : place
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Toggle(isOn: showOnClock) {
-                Label("Show on clock", systemImage: "binoculars")
-            }
-            .toggleStyle(.switch)
-            .tint(Palette.gold)
-            .disabled(working == nil && !isExploring)
             if isExploring {
-                Text("Exploration: the clock shows this place at 12:00 legal time. Your Main location is unchanged.")
+                Text("Exploration: the clock shows this place at the same local time as your Main location. Main location is unchanged.")
                     .font(.caption)
                     .foregroundStyle(Palette.gold)
                     .fixedSize(horizontal: false, vertical: true)
@@ -52,13 +47,28 @@ struct PlaceSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             WorkingPlaceFields(draft: $draft)
-            PlaceFillSection(draft: $draft)
-            PlaceMemoriesSection(memory: $memory, working: working, onLoad: { draft.fill($0) })
+            PlaceFillSection(draft: $draft, onGo: go(to:))
+            goButton
+            PlaceMemoriesSection(memory: $memory, working: working,
+                                 onGo: { place in
+                                     draft.fill(place)
+                                     go(to: place)
+                                 })
         }
         .onAppear { draft.fill(exploration ?? memory.main) }
-        .onChange(of: working) { _, newValue in
-            if isExploring, let newValue { exploration = newValue }
+    }
+
+    /// Reporte la saisie sur l’horloge. Grisé si la saisie est invalide ou déjà affichée.
+    private var goButton: some View {
+        Button {
+            if let working { go(to: working) }
+        } label: {
+            Label("Go", systemImage: "binoculars")
         }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .tint(Palette.gold)
+        .disabled(working == nil || working == shown)
     }
 }
 

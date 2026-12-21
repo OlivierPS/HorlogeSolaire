@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-/// Les champs du lieu de travail : nom, latitude, longitude, fuseau.
+/// Les champs de la zone de saisie : nom, latitude, longitude, fuseau.
 struct WorkingPlaceFields: View {
     @Binding var draft: PlaceDraft
 
