@@ -22,6 +22,7 @@ struct AppearanceSettings: View {
 }
 
 private struct LookEditor: View {
+    let dial: DialKind
     @AppStorage private var handStyle: HandStyle
     @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
@@ -31,6 +32,7 @@ private struct LookEditor: View {
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
 
     init(dial: DialKind) {
+        self.dial = dial
         let look = DialLook.stored(for: dial)
         _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: dial))
         _dialBackground = AppStorage(wrappedValue: look.dialBackground,
@@ -43,6 +45,7 @@ private struct LookEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            SettingsSectionTitle(dial.lookTitle)
             pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
@@ -50,10 +53,13 @@ private struct LookEditor: View {
                       options: [.off, .symbol, .background]) { $0.title }
             pickerRow("Twilight ring", selection: $ringMode,
                       options: [.off, .near, .always]) { $0.title }
-            pickerRow("Night begins at", selection: $night, options: NightSetting.allCases) { $0.title }
             Toggle("Golden hour on dial", isOn: $showGoldenHour)
                 .toggleStyle(.switch)
                 .tint(Palette.gold)
+            Divider()
+                .overlay(Palette.rule)
+            SettingsSectionTitle("Whole app")
+            pickerRow("Night begins at", selection: $night, options: NightSetting.allCases) { $0.title }
             Toggle("Black background", isOn: $blackBackground)
                 .toggleStyle(.switch)
                 .tint(Palette.gold)
@@ -132,6 +138,20 @@ private extension NightSetting {
         }
     }
 }
+
+private extension DialKind {
+    /// Nom du cadran (ou du groupe de cadrans) auquel s’appliquent les réglages affichés.
+    var lookTitle: LocalizedStringKey {
+        switch self {
+        case .trueSolar: "True solar time"
+        case .meanSolar: "Mean solar time"
+        case .latinIndexZeroBottom, .latinIndexZeroTop,
+             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop: "Latin hours"
+        case .legal: "Legal time"
+        }
+    }
+}
+
 
 #Preview {
     AppearanceSettings()
