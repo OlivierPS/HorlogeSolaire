@@ -216,7 +216,7 @@ struct ClockScreen: View {
         // Les conditions « jour » et « nuit » ne méritent pas de texte : seules les autres sont affichées.
         let condition = SkyConditionCalculator.condition(for: state, input: input)
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
-        // Trotteuse : seulement sur l’heure légale ; figée si le temps ou le lieu est exploré.
+        // Trotteuse : seulement sur l’heure légale ; figée si l’heure est fixée à la main.
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand
             ? (isTimeFixed ? .frozen : .live(date))
             : .hidden
