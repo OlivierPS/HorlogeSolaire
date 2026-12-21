@@ -33,14 +33,14 @@ struct SettingsPanel: View {
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
     @State private var tab: SettingsTab = .appearance
+    /// Largeur de la marge du panneau où se place l’ascenseur quand le contenu défile.
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             tabSelector
             ViewThatFits(in: .vertical) {
                 tabContent
-                ScrollView { tabContent }
-                    .scrollBounceBehavior(.basedOnSize)
+                tabContent.panelScrolling()
             }
         }
         .panelStyle()

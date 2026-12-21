@@ -24,6 +24,14 @@ extension View {
             .font(.footnote.weight(.medium))
             .foregroundStyle(Palette.textDim)
     }
+
+    /// Contenu qui défile dans un panneau. L’ascenseur se place dans la marge du panneau (15 pt, la largeur
+    /// d’un rail macOS) et non par-dessus le contenu, qui garde la même largeur qu’en mode sans défilement.
+    func panelScrolling() -> some View {
+        ScrollView { self.padding(.trailing, 15) }
+            .scrollBounceBehavior(.basedOnSize)
+            .padding(.trailing, -15)
+    }
 }
 
 /// Croix de fermeture d'un panneau : 28 pt visibles, zone tactile de 44 pt.

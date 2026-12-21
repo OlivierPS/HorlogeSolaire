@@ -26,8 +26,7 @@ struct DetailsPanel: View {
             }
             ViewThatFits(in: .vertical) {
                 rows
-                ScrollView { rows }
-                    .scrollBounceBehavior(.basedOnSize)
+                rows.panelScrolling()
             }
         }
         .panelStyle()
