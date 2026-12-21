@@ -42,6 +42,16 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos"
+          }
+        }
+      }
+    },
     "About %@" : {
       "localizations" : {
         "fr" : {
@@ -1376,8 +1386,25 @@
         }
       }
     },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
     "Whole app" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute l’app"
+          }
+        }
+      }
     },
     "Zero" : {
       "localizations" : {

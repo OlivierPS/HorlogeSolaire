@@ -75,6 +75,9 @@ private struct LookEditor: View {
                 .toggleStyle(.switch)
                 .tint(Palette.gold)
             ActiveDialsList()
+            #if os(iOS)
+            AboutRow()
+            #endif
         }
     }
 

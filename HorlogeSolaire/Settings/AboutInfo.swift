@@ -27,6 +27,21 @@ enum AboutInfo {
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
             ?? "Analog Solar Clock"
     }
+    /// « 1.0 (23) » : version et numéro de build.
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
+
+    static var versionText: String { String(localized: "Version \(version)") }
+
+    /// Copyright de l’Info.plist (voir l’étape 8a), avec un texte de secours.
+    static var copyright: String {
+        Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
+            ?? "© 2026 Olivier Spinnler"
+    }
 }
 
 #if os(macOS)
