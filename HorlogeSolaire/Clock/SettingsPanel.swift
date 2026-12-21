@@ -32,15 +32,11 @@ struct SettingsPanel: View {
     @Binding var exploration: PlaceRecord?
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
-    var onClose: (() -> Void)? = nil
     @State private var tab: SettingsTab = .appearance
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                tabSelector
-                if let onClose { PanelCloseButton(action: onClose) }
-            }
+            tabSelector
             ViewThatFits(in: .vertical) {
                 tabContent
                 ScrollView { tabContent }

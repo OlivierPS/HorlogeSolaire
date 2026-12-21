@@ -11,10 +11,13 @@ import SwiftUI
 import AppKit
 #endif
 
-/// Flèches gauche et droite du clavier pour changer de cadran (macOS seulement pour l'instant).
-/// Les flèches sont laissées au champ de saisie lorsqu'un champ texte a le focus.
+/// Clavier de l'horloge (macOS seulement pour l'instant) :
+/// flèches gauche et droite pour changer de cadran, Esc pour fermer le panneau ouvert.
+/// Ces touches sont laissées au champ de saisie lorsqu'un champ texte a le focus.
 struct DialKeyboardNavigation: ViewModifier {
     let onStep: (Int) -> Void
+    /// Appelé par Esc. Renvoie vrai si la touche a servi (un panneau s'est fermé), faux sinon.
+    let onEscape: () -> Bool
     #if os(macOS)
     @FocusState private var hasFocus: Bool
     #endif
@@ -27,6 +30,7 @@ struct DialKeyboardNavigation: ViewModifier {
             .focusEffectDisabled()
             .onKeyPress(.leftArrow) { step(-1) }
             .onKeyPress(.rightArrow) { step(1) }
+            .onKeyPress(.escape) { escape() }
             .onAppear { hasFocus = true }
         #else
         content
@@ -40,11 +44,17 @@ struct DialKeyboardNavigation: ViewModifier {
         onStep(direction)
         return .handled
     }
+
+    private func escape() -> KeyPress.Result {
+        if NSApp.keyWindow?.firstResponder is NSText { return .ignored }
+        return onEscape() ? .handled : .ignored
+    }
     #endif
 }
 
 extension View {
-    func dialKeyboardNavigation(onStep: @escaping (Int) -> Void) -> some View {
-        modifier(DialKeyboardNavigation(onStep: onStep))
+    func dialKeyboardNavigation(onStep: @escaping (Int) -> Void,
+                                onEscape: @escaping () -> Bool) -> some View {
+        modifier(DialKeyboardNavigation(onStep: onStep, onEscape: onEscape))
     }
 }

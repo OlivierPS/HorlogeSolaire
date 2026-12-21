@@ -139,14 +139,14 @@ struct ClockScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .stableTopInset()
-        // Un tap n’importe où en dehors du cadran affiche l’interface. Le geste du cadran
-        // (plus interne) et ceux des boutons ont la priorité sur celui-ci.
+        // Un tap en dehors du cadran affiche l’interface, ou ferme le panneau ouvert s’il y en a un.
+        // Le geste du cadran (plus interne), ceux des boutons et celui des panneaux ont la priorité.
         .contentShape(Rectangle())
-        .onTapGesture { revealControls() }
+        .onTapGesture { tapOutside() }
         .background(blackBackground ? Palette.pageBlack : Palette.pageBackgroundDefault)
         .hidesStatusBar(!statusBarShown)
-        // Flèches gauche et droite (Mac, clavier externe) : changent de cadran, sans afficher l’interface.
-        .dialKeyboardNavigation { go($0) }
+        // Flèches gauche et droite (Mac, clavier externe) : changent de cadran; Esc : ferme le panneau ouvert.
+        .dialKeyboardNavigation(onStep: { go($0) }, onEscape: { closeOpenPanel() })
         .focusedSceneValue(\.clockActions, clockActions)
         .onChange(of: memory) { _, newMemory in
             PlaceStore.save(newMemory)
@@ -485,6 +485,22 @@ struct ClockScreen: View {
         showTitle()
     }
 
+    /// Tap en dehors du cadran et des panneaux : ferme le panneau ouvert, sinon affiche l’interface.
+    private func tapOutside() {
+        if let openPanel {
+            toggle(openPanel)
+        } else {
+            revealControls()
+        }
+    }
+
+    /// Touche Esc (Mac) : ferme le panneau ouvert. Renvoie faux s’il n’y en a pas.
+    private func closeOpenPanel() -> Bool {
+        guard let openPanel else { return false }
+        toggle(openPanel)
+        return true
+    }
+
     /// Balayage horizontal sur le disque. Il faut un geste net : plus de 60 pt, et nettement plus
     /// horizontal que vertical, pour ne pas confondre avec un tap ou un défilement.
     private var swipe: some Gesture {
@@ -518,15 +534,19 @@ struct ClockScreen: View {
         VStack(spacing: 12) {
             if panel == .details || (autoDetails && (isExploring || isTimeFixed)) {
                 DetailsPanel(details: details,
-                             onClose: panel == .details ? { toggle(.details) } : nil)
+                             onClose: nil)
             }
             if panel == .settings {
                 SettingsPanel(memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
-                              timeZone: memory.main.timeZone ?? .current,
-                              onClose: panel == .settings ? { toggle(.settings) } : nil)
+                              timeZone: memory.main.timeZone ?? .current)
             }
         }
+        // Un tap dans un panneau ne le ferme pas : il ne remonte pas au tap de l’écran.
+        .contentShape(Rectangle())
+        .onTapGesture {}
+        // VoiceOver (geste « Escape ») : ferme le panneau.
+        .accessibilityAction(.escape) { toggle(panel) }
     }
 
     /// step > 0 : cadran suivant (la vue entre par la droite) ; step < 0 : précédent.
