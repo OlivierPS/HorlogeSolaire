@@ -9,20 +9,22 @@
 import SwiftUI
 import SolarCore
 
-/// Exploration dans le temps : date et heure légales fixées à la main, ou instants remarquables.
-/// Modifier la date ou l’heure fige l’horloge ; « Back to now » la relance.
+/// Exploration dans le temps : date et heure choisies à la main, ou instants remarquables.
+/// Changer la date laisse l’horloge tourner ; changer l’heure la fige. « Back to now » remet tout à zéro.
+/// `timeZone` est le fuseau du lieu de référence : toutes les heures murales sont exprimées dans ce fuseau.
 struct TimeSettings: View {
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
 
-    /// Heure légale affichée par les sélecteurs : celle de l’exploration, sinon l’heure actuelle du lieu.
+    /// Date et heure murales affichées par les sélecteurs : celles de l’exploration, sinon l’heure actuelle.
     private var shown: TimeExploration {
-        timeExploration ?? .at(.now, in: timeZone)
+        (timeExploration ?? .current(in: timeZone)).displayed(reference: timeZone)
     }
 
-    /// Première modification : l’horloge se fige à l’instant présent, sauf la composante modifiée.
-    private func freeze(_ update: (TimeExploration) -> TimeExploration) {
-        let base = timeExploration ?? .at(.now, in: timeZone)
+    /// Modifie une composante à partir de l’état affiché. La date seule laisse l’horloge tourner ;
+    /// l’heure la fige (voir `settingTime(from:)`).
+    private func change(_ update: (TimeExploration) -> TimeExploration) {
+        let base = shown
         withAnimation(.easeInOut(duration: 0.3)) {
             timeExploration = update(base)
         }
@@ -31,16 +33,16 @@ struct TimeSettings: View {
     private var dateSelection: Binding<Date> {
         Binding(
             get: { shown.wall },
-            set: { picked in freeze { $0.settingDay(from: picked) } })
+            set: { picked in change { $0.settingDay(from: picked) } })
     }
 
     private var timeSelection: Binding<Date> {
         Binding(
             get: { shown.wall },
-            set: { picked in freeze { $0.settingTime(from: picked) } })
+            set: { picked in change { $0.settingTime(from: picked) } })
     }
 
-    /// Année des presets : celle de la date fixée, sinon l’année courante dans le fuseau du lieu.
+    /// Année des presets : celle de la date choisie, sinon l’année courante dans le fuseau du lieu.
     private var year: Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeExploration == nil ? timeZone : .gmt
@@ -60,11 +62,18 @@ struct TimeSettings: View {
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
-            if timeExploration != nil {
-                Text("The clock is frozen at this legal date and time, in the time zone of the place shown.")
-                    .font(.caption)
-                    .foregroundStyle(Palette.gold)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let timeExploration {
+                if timeExploration.timeFixed {
+                    Text("The clock is frozen at this legal date and time, in the time zone of the place shown.")
+                        .font(.caption)
+                        .foregroundStyle(Palette.gold)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("The clock keeps running on the chosen date.")
+                        .font(.caption)
+                        .foregroundStyle(Palette.gold)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(action: backToNow) {
                     Label("Back to now", systemImage: "clock.arrow.circlepath")
                 }
@@ -73,7 +82,7 @@ struct TimeSettings: View {
                 .tint(Palette.gold)
                 .fixedSize()
             } else {
-                Text("Changing the date or the time freezes the clock.")
+                Text("Changing the date keeps the clock running. Changing the time freezes it.")
                     .font(.caption)
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
@@ -108,18 +117,17 @@ struct TimeSettings: View {
         .fixedSize()
     }
 
+    /// Un solstice ou un équinoxe est un instant précis : la date et l’heure sont fixées.
     private func apply(_ season: Season) {
         withAnimation(.easeInOut(duration: 0.3)) {
             timeExploration = .at(season.instant(year: year), in: timeZone)
         }
     }
 
+    /// Un point de l’équation du temps est un jour : l’heure n’est pas touchée.
     private func apply(_ point: EotPoint) {
         guard let day = Self.parseDay(point.date) else { return }
-        withAnimation(.easeInOut(duration: 0.3)) {
-            let base = timeExploration ?? .today(in: timeZone)
-            timeExploration = base.settingDay(year: day.year, month: day.month, day: day.day)
-        }
+        change { $0.settingDay(year: day.year, month: day.month, day: day.day) }
     }
 
     private static let separator = "\u{00A0}• "

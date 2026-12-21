@@ -196,13 +196,13 @@ struct ClockScreen: View {
     /// 3. Dispose l’horloge et, s’il y en a un, le panneau ouvert (côte à côte en large, empilés en étroit).
     private func content(at liveDate: Date) -> some View {
         let date = ScreenshotClock.apply(liveDate)
+        let referenceZone = memory.main.timeZone ?? .current
+        let placeZone = activePlace.timeZone ?? .current
         let instant: Date
         if let timeExploration {
-            instant = timeExploration.instant(in: activePlace.timeZone ?? .current)
+            instant = timeExploration.instant(now: date, reference: referenceZone, in: placeZone)
         } else if isExploring {
-            instant = Self.wallClockInstant(from: date,
-                                            reference: memory.main.timeZone ?? .current,
-                                            in: activePlace.timeZone ?? .current)
+            instant = Self.wallClockInstant(from: date, reference: referenceZone, in: placeZone)
         } else {
             instant = date
         }
@@ -216,9 +216,9 @@ struct ClockScreen: View {
         // Les conditions « jour » et « nuit » ne méritent pas de texte : seules les autres sont affichées.
         let condition = SkyConditionCalculator.condition(for: state, input: input)
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
-        // Trotteuse : seulement sur l’heure légale ; figée si l’heure est fixée à la main.
+        // Trotteuse : seulement sur l’heure légale ; figée seulement si l’heure est fixée à la main.
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand
-            ? (isTimeFixed ? .frozen : .live(date))
+            ? ((timeExploration?.timeFixed ?? false) ? .frozen : .live(date))
             : .hidden
         // L’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
         let legalTime: String? = showLegalTime && !state.isLegalTime
@@ -366,7 +366,7 @@ struct ClockScreen: View {
         HStack(spacing: 4) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: iconSize))
-            Text(time.wall.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, timeZone: .gmt)))
+            Text(time.label)
         }
         .font(.system(size: labelSize))
         .foregroundStyle(Palette.gold)
@@ -507,7 +507,7 @@ struct ClockScreen: View {
             if panel == .settings {
                 SettingsPanel(memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
-                              timeZone: activePlace.timeZone ?? .current,
+                              timeZone: memory.main.timeZone ?? .current,
                               onClose: panel == .settings ? { toggle(.settings) } : nil)
             }
         }

@@ -135,12 +135,12 @@
     "Breguet" : {
       "shouldTranslate" : false
     },
-    "Changing the date or the time freezes the clock." : {
+    "Changing the date keeps the clock running. Changing the time freezes it." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changer la date ou l’heure fige l’horloge."
+            "value" : "Changer la date laisse tourner l’horloge. Changer l’heure la fige."
           }
         }
       }
@@ -1172,6 +1172,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’horloge est figée à cette date et cette heure légales, dans le fuseau horaire du lieu affiché."
+          }
+        }
+      }
+    },
+    "The clock keeps running on the chosen date." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’horloge continue de tourner à la date choisie."
           }
         }
       }
