@@ -191,7 +191,8 @@ struct ClockScreen: View {
     /// 1. Détermine l’instant à afficher : heure fixée à la main > exploration d’un lieu > heure réelle.
     /// 2. Calcule l’état de l’horloge et tout ce qui en découle (anneau, bande, détails, ciel).
     /// 3. Dispose l’horloge et, s’il y en a un, le panneau ouvert (côte à côte en large, empilés en étroit).
-    private func content(at date: Date) -> some View {
+    private func content(at liveDate: Date) -> some View {
+        let date = ScreenshotClock.apply(liveDate)
         let instant: Date
         if let timeExploration {
             instant = timeExploration.instant(in: activePlace.timeZone ?? .current)

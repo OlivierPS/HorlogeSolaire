@@ -33,7 +33,7 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      language = "fr"
+      language = "en"
       region = "CH"
       launchStyle = "0"
       useCustomWorkingDirectory = "NO"
@@ -51,6 +51,16 @@
             ReferencedContainer = "container:HorlogeSolaire.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+         <CommandLineArgument
+            argument = "-ScreenshotInstant 2026-08-10T13:30:05+02:00 "
+            isEnabled = "NO">
+         </CommandLineArgument>
+      </CommandLineArguments>
+      <LocationScenarioReference
+         identifier = "Paris, France"
+         referenceType = "1">
+      </LocationScenarioReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"
