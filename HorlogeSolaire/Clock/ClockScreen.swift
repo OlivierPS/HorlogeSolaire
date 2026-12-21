@@ -77,12 +77,17 @@ struct ClockScreen: View {
 
     // MARK: - Préférences enregistrées
 
-    @AppStorage(PrefKey.ringMode) private var ringMode: RingMode = .near
+    /// Apparence propre au cadran affiché (voir `DialLook`), relue quand le cadran ou les préférences changent.
+    @State private var look = DialLook.forSavedDial()
+
+    private var ringMode: RingMode { look.ringMode }
+    private var dayNight: DayNightStyle { look.dayNight }
+    private var showGoldenHour: Bool { look.showGoldenHour }
+    private var handStyle: HandStyle { look.handStyle }
+    private var dialBackground: DialBackground { look.dialBackground }
+
+    // Réglages valables pour toute l’app.
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
-    @AppStorage(PrefKey.dayNight) private var dayNight: DayNightStyle = PrefDefault.dayNight
-    @AppStorage(PrefKey.showGoldenHour) private var showGoldenHour = true
-    @AppStorage(PrefKey.handStyle) private var handStyle: HandStyle = .dauphine
-    @AppStorage(PrefKey.dialBackground) private var dialBackground: DialBackground = PrefDefault.dialBackground
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
@@ -124,10 +129,12 @@ struct ClockScreen: View {
         _options = State(initialValue: DialDisplay.stored(for: saved))
     }
 
-    /// Relit les éléments affichés quand les préférences changent (par exemple depuis un panneau).
+    /// Relit les éléments affichés et l’apparence quand les préférences changent (par exemple depuis un panneau).
     private func reloadOptions() {
         let new = DialDisplay.stored(for: dial)
         if new != options { options = new }
+        let newLook = DialLook.stored(for: dial)
+        if newLook != look { look = newLook }
     }
 
     // MARK: - Corps
@@ -153,6 +160,7 @@ struct ClockScreen: View {
         }
         .onChange(of: dial) { _, newDial in
             options = DialDisplay.stored(for: newDial)
+            look = DialLook.stored(for: newDial)
             UserDefaults.standard.set(newDial.rawValue, forKey: PrefKey.dial)
             showTitle()
             AccessibilityNotification.Announcement(String(localized: newDial.spokenTitle)).post()

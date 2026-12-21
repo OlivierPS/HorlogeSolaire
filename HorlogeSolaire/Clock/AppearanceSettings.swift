@@ -2,22 +2,44 @@
 //  AppearanceSettings.swift
 //  HorlogeSolaire
 //
-//  Created by Olivier Spinnler on 15.12.2026.
+//  Created by Olivier Spinnler on 15.12.2025.
 //
 
 
 import SwiftUI
 import SolarCore
 
-/// Apparence : aiguilles, indicateur jour/nuit, anneau et ciel.
+/// Apparence : aiguilles, indicateur jour/nuit, anneau et ciel. Propre au cadran affiché,
+/// sauf « Night begins at » et « Black background », qui valent pour toute l’app.
 struct AppearanceSettings: View {
-    @AppStorage(PrefKey.handStyle) private var handStyle: HandStyle = .dauphine
-    @AppStorage(PrefKey.dayNight) private var dayNight: DayNightStyle = PrefDefault.dayNight
-    @AppStorage(PrefKey.ringMode) private var ringMode: RingMode = .near
+    @AppStorage(PrefKey.dial) private var dialRawValue = ""
+
+    var body: some View {
+        let dial = DialKind(rawValue: dialRawValue) ?? .trueSolar
+        LookEditor(dial: dial)
+            .id(dial.settingsGroup)
+    }
+}
+
+private struct LookEditor: View {
+    @AppStorage private var handStyle: HandStyle
+    @AppStorage private var dialBackground: DialBackground
+    @AppStorage private var dayNight: DayNightStyle
+    @AppStorage private var ringMode: RingMode
+    @AppStorage private var showGoldenHour: Bool
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
-    @AppStorage(PrefKey.showGoldenHour) private var showGoldenHour = true
-    @AppStorage(PrefKey.dialBackground) private var dialBackground: DialBackground = PrefDefault.dialBackground
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
+
+    init(dial: DialKind) {
+        let look = DialLook.stored(for: dial)
+        _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: dial))
+        _dialBackground = AppStorage(wrappedValue: look.dialBackground,
+                                     DialLook.key(PrefKey.dialBackground, for: dial))
+        _dayNight = AppStorage(wrappedValue: look.dayNight, DialLook.key(PrefKey.dayNight, for: dial))
+        _ringMode = AppStorage(wrappedValue: look.ringMode, DialLook.key(PrefKey.ringMode, for: dial))
+        _showGoldenHour = AppStorage(wrappedValue: look.showGoldenHour,
+                                     DialLook.key(PrefKey.showGoldenHour, for: dial))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

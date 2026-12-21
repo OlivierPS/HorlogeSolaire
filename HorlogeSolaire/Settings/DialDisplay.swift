@@ -25,15 +25,7 @@ struct DialDisplay: OptionSet, Hashable {
 
     /// Clé UserDefaults propre au cadran. Les quatre variantes latines partagent le même jeu.
     static func key(for dial: DialKind) -> String {
-        let group: String
-        switch dial {
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
-            group = "latin"
-        default:
-            group = dial.rawValue
-        }
-        return "display.options.\(group)"
+        "display.options.\(dial.settingsGroup)"
     }
 
     /// Réglages d’un premier lancement (aucun réglage antérieur).

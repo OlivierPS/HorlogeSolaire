@@ -1,0 +1,81 @@
+//
+//  DialLook.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 21.12.2026.
+//
+
+
+//
+//  DialLook.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 21.12.2026.
+//
+
+
+import Foundation
+import SolarCore
+
+extension DialKind {
+    /// Groupe de réglages : les quatre cadrans latins partagent le même jeu.
+    var settingsGroup: String {
+        switch self {
+        case .latinIndexZeroBottom, .latinIndexZeroTop,
+             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
+            "latin"
+        default:
+            rawValue
+        }
+    }
+}
+
+/// Apparence propre à un cadran (un jeu par groupe de cadrans). « Night begins at » et
+/// « Black background » restent globaux (voir `PrefKey.night` et `PrefKey.blackBackground`).
+struct DialLook: Equatable {
+    var handStyle: HandStyle
+    var dialBackground: DialBackground
+    var dayNight: DayNightStyle
+    var ringMode: RingMode
+    var showGoldenHour: Bool
+
+    /// Clé UserDefaults d’un réglage pour ce cadran, par exemple « clock.handStyle.legal ».
+    static func key(_ base: String, for dial: DialKind) -> String {
+        "\(base).\(dial.settingsGroup)"
+    }
+
+    /// Réglages enregistrés pour ce cadran. À défaut, la valeur globale d’avant (anciennes clés),
+    /// sinon la valeur par défaut : aucun réglage existant n’est perdu.
+    static func stored(for dial: DialKind) -> DialLook {
+        DialLook(
+            handStyle: value(PrefKey.handStyle, for: dial, fallback: .dauphine),
+            dialBackground: value(PrefKey.dialBackground, for: dial, fallback: PrefDefault.dialBackground),
+            dayNight: value(PrefKey.dayNight, for: dial, fallback: PrefDefault.dayNight),
+            ringMode: value(PrefKey.ringMode, for: dial, fallback: .near),
+            showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true))
+    }
+
+    /// Réglages du dernier cadran affiché (au lancement).
+    static func forSavedDial() -> DialLook {
+        let saved = DialKind(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
+        return stored(for: saved)
+    }
+
+    private static func value<T: RawRepresentable>(_ base: String, for dial: DialKind, fallback: T) -> T {
+        let defaults = UserDefaults.standard
+        for candidate in [key(base, for: dial), base] {
+            if let raw = defaults.object(forKey: candidate) as? T.RawValue, let value = T(rawValue: raw) {
+                return value
+            }
+        }
+        return fallback
+    }
+
+    private static func flag(_ base: String, for dial: DialKind, fallback: Bool) -> Bool {
+        let defaults = UserDefaults.standard
+        for candidate in [key(base, for: dial), base] {
+            if let value = defaults.object(forKey: candidate) as? Bool { return value }
+        }
+        return fallback
+    }
+}
