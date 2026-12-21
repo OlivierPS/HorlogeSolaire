@@ -220,10 +220,18 @@ struct ClockScreen: View {
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand
             ? ((timeExploration?.timeFixed ?? false) ? .frozen : .live(date))
             : .hidden
-        // L’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
-        let legalTime: String? = showLegalTime && !state.isLegalTime
-            ? Self.legalTimeText(instant, in: activePlace.timeZone ?? .current)
-            : nil
+        // Hors exploration, l’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
+        // En exploration, `legalTime` devient la ligne complète « date, heure légale » : l’heure est omise
+        // seulement sur le cadran légal quand la lecture numérique la donne déjà.
+        let legalTime: String?
+        if isExploring || isTimeFixed {
+            legalTime = ExplorationText.line(instant, in: placeZone,
+                                             withTime: !state.isLegalTime || !showReadout)
+        } else if showLegalTime && !state.isLegalTime {
+            legalTime = Self.legalTimeText(instant, in: placeZone)
+        } else {
+            legalTime = nil
+        }
         let dayOfMonth: Int? = showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
 
         return VStack(spacing: 12) {
@@ -281,7 +289,7 @@ struct ClockScreen: View {
                 }
                 .transition(.opacity)
             }
-            if let legalTime {
+            if let legalTime, !(isExploring || isTimeFixed) {
                 Text(verbatim: legalTime)
                     .font(.system(size: infoSize))
                     .monospacedDigit()
@@ -308,9 +316,20 @@ struct ClockScreen: View {
                 placeLabel
                     .transition(.opacity)
             }
-            if let timeExploration {
-                timeLabel(timeExploration)
-                    .transition(.opacity)
+            // En exploration : date et heure légale, juste sous le lieu.
+            if let legalTime, isExploring || isTimeFixed {
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.system(size: iconSize))
+                        .accessibilityHidden(true)
+                    Text(verbatim: legalTime)
+                        .monospacedDigit()
+                }
+                .font(.system(size: labelSize))
+                .foregroundStyle(Palette.gold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .transition(.opacity)
             }
             if isExploring || isTimeFixed {
                 HStack(spacing: 8) {
@@ -357,19 +376,6 @@ struct ClockScreen: View {
         }
         .font(.system(size: labelSize))
         .foregroundStyle(isExploring ? Palette.gold : Palette.textDim)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    }
-
-    /// Date et heure fixées à la main (affichées sans conversion de fuseau : `wall` est une heure murale).
-    private func timeLabel(_ time: TimeExploration) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "calendar.badge.clock")
-                .font(.system(size: iconSize))
-            Text(time.label)
-        }
-        .font(.system(size: labelSize))
-        .foregroundStyle(Palette.gold)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
     }
