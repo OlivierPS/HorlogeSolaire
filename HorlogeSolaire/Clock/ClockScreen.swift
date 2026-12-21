@@ -101,6 +101,11 @@ struct ClockScreen: View {
     /// Hauteur réservée au nom du cadran : le cadran ne bouge pas quand il apparaît.
     @ScaledMetric(relativeTo: .subheadline) private var titleHeight = 26
 
+    /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
+    @ScaledMetric(relativeTo: .subheadline) private var minClockHeight = 420
+    /// Hauteur dont les panneaux ont besoin pour que Details accompagne Settings en exploration.
+    @ScaledMetric(relativeTo: .subheadline) private var panelsNeededHeight = 660
+
     // MARK: - Environnement
 
     @Environment(\.scenePhase) private var scenePhase
@@ -247,7 +252,11 @@ struct ClockScreen: View {
                                 strip: strip, condition: shownCondition, dayOfMonth: dayOfMonth,
                                 compact: short)
                     if let openPanel {
-                        panelColumn(openPanel, details: details)
+                        // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
+                        // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
+                        panelColumn(openPanel, details: details,
+                                    autoDetails: (wide ? geo.size.height
+                                                       : geo.size.height - minClockHeight - 12) >= panelsNeededHeight)
                             .id(openPanel)
                             .frame(width: wide ? 300 : nil)
                             .transition(reduceMotion
@@ -502,11 +511,12 @@ struct ClockScreen: View {
         }
     }
 
-    /// Colonne des panneaux. En exploration (lieu ou temps), Details accompagne Settings pour voir les écarts.
+    /// Colonne des panneaux. En exploration (lieu ou temps), Details accompagne Settings pour voir les écarts,
+    /// s’il y a assez de place (`autoDetails`). Sinon, le bouton ⓘ le montre à la place de Settings.
     @ViewBuilder
-    private func panelColumn(_ panel: SidePanel, details: TimeDetails) -> some View {
+    private func panelColumn(_ panel: SidePanel, details: TimeDetails, autoDetails: Bool) -> some View {
         VStack(spacing: 12) {
-            if panel == .details || isExploring || isTimeFixed {
+            if panel == .details || (autoDetails && (isExploring || isTimeFixed)) {
                 DetailsPanel(details: details,
                              onClose: panel == .details ? { toggle(.details) } : nil)
             }
