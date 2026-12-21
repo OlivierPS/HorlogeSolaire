@@ -60,7 +60,6 @@ struct TimeSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            presetMenu
             SettingsField("Date") {
                 DatePicker("Date", selection: dateSelection, displayedComponents: .date)
                     .labelsHidden()
@@ -71,7 +70,7 @@ struct TimeSettings: View {
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
-            resetButtons
+            actionButtons
             if let timeExploration {
                 if timeExploration.timeFixed {
                     Text("The clock is frozen at this legal date and time, in the time zone of the place shown.")
@@ -93,12 +92,19 @@ struct TimeSettings: View {
         }
     }
 
-    /// « Today » et « Current time » : chacun remet une seule composante à sa valeur réelle.
-    /// Désactivés quand ils ne changeraient rien. En très grand texte, ils passent l’un sous l’autre.
-    private var resetButtons: some View {
+    /// « Presets », « Today » et « Current time ». « Today » et « Current time » remettent chacun une seule
+    /// composante à sa valeur réelle ; ils sont désactivés quand ils ne changeraient rien.
+    /// Selon la largeur : trois boutons avec icônes, puis sans icônes, puis sur deux rangées, puis l’un sous l’autre.
+    private var actionButtons: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { todayButton; currentTimeButton }
-            VStack(alignment: .leading, spacing: 8) { todayButton; currentTimeButton }
+            HStack(spacing: 8) { presetMenu; todayButton; currentTimeButton }
+            HStack(spacing: 8) { presetMenu; todayButton; currentTimeButton }
+                .labelStyle(.titleOnly)
+            VStack(alignment: .leading, spacing: 8) {
+                presetMenu
+                HStack(spacing: 8) { todayButton; currentTimeButton }
+            }
+            VStack(alignment: .leading, spacing: 8) { presetMenu; todayButton; currentTimeButton }
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
@@ -134,11 +140,8 @@ struct TimeSettings: View {
                 }
             }
         } label: {
-            Label("Preset", systemImage: "sparkles")
+            Label("Presets", systemImage: "sparkles")
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-        .tint(Palette.gold)
         .fixedSize()
     }
 

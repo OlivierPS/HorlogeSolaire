@@ -1006,12 +1006,12 @@
         }
       }
     },
-    "Preset" : {
+    "Presets" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Préréglage"
+            "value" : "Préréglages"
           }
         }
       }
