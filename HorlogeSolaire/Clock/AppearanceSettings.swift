@@ -45,7 +45,18 @@ private struct LookEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SettingsSectionTitle(dial.lookTitle)
+            HStack(spacing: 4) {
+                Text("Dial:")
+                    .foregroundStyle(Palette.textDim)
+                Text(dial.lookTitle)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Palette.textMid)
+            }
+            .font(.footnote)
+            .lineLimit(1)
+            .padding(.top, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
