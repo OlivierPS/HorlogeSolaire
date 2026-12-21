@@ -178,11 +178,14 @@ struct ClockScreen: View {
         return formatter.string(from: instant)
     }
 
-    /// En exploration, l’horloge est figée à 12:00 heure légale du jour, dans le fuseau du lieu.
-    private static func explorationInstant(for place: PlaceRecord, now: Date) -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = place.timeZone ?? .current
-        return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: now) ?? now
+    /// Même heure murale (secondes comprises) que dans le fuseau de référence, relue dans le fuseau du lieu exploré.
+    private static func wallClockInstant(from now: Date, reference: TimeZone, in target: TimeZone) -> Date {
+        var source = Calendar(identifier: .gregorian)
+        source.timeZone = reference
+        let parts = source.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+        var destination = Calendar(identifier: .gregorian)
+        destination.timeZone = target
+        return destination.date(from: parts) ?? now
     }
 
     // MARK: - Contenu
@@ -196,8 +199,10 @@ struct ClockScreen: View {
         let instant: Date
         if let timeExploration {
             instant = timeExploration.instant(in: activePlace.timeZone ?? .current)
-        } else if let exploration {
-            instant = Self.explorationInstant(for: exploration, now: date)
+        } else if isExploring {
+            instant = Self.wallClockInstant(from: date,
+                                            reference: memory.main.timeZone ?? .current,
+                                            in: activePlace.timeZone ?? .current)
         } else {
             instant = date
         }
@@ -213,7 +218,7 @@ struct ClockScreen: View {
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
         // Trotteuse : seulement sur l’heure légale ; figée si le temps ou le lieu est exploré.
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand
-            ? ((isExploring || isTimeFixed) ? .frozen : .live(date))
+            ? (isTimeFixed ? .frozen : .live(date))
             : .hidden
         // L’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
         let legalTime: String? = showLegalTime && !state.isLegalTime
