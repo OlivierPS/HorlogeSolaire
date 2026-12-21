@@ -11,6 +11,8 @@ import SwiftUI
 struct DialControls: View {
     let isVisible: Bool
     let openPanel: SidePanel?
+    /// Faux quand un seul cadran est actif : il n’y a plus de cadran voisin.
+    var showsChevrons = true
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSettings: () -> Void
@@ -19,9 +21,11 @@ struct DialControls: View {
     var body: some View {
         ZStack {
             HStack {
-                controlButton("chevron.left", label: "Previous Dial", visible: isVisible, action: onPrevious)
+                controlButton("chevron.left", label: "Previous Dial",
+                              visible: isVisible && showsChevrons, action: onPrevious)
                 Spacer()
-                controlButton("chevron.right", label: "Next Dial", visible: isVisible, action: onNext)
+                controlButton("chevron.right", label: "Next Dial",
+                              visible: isVisible && showsChevrons, action: onNext)
             }
             VStack {
                 HStack {

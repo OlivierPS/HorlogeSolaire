@@ -130,11 +130,18 @@ struct ClockScreen: View {
     }
 
     /// Relit les éléments affichés et l’apparence quand les préférences changent (par exemple depuis un panneau).
+    /// Si le cadran affiché vient d’être désactivé, passe au cadran actif suivant.
     private func reloadOptions() {
         let new = DialDisplay.stored(for: dial)
         if new != options { options = new }
         let newLook = DialLook.stored(for: dial)
         if newLook != look { look = newLook }
+        if !EnabledDials.isEnabled(dial) {
+            slideEdge = .trailing
+            withAnimation(.easeInOut(duration: 0.35)) {
+                dial = EnabledDials.next(after: dial)
+            }
+        }
     }
 
     // MARK: - Corps
@@ -460,6 +467,7 @@ struct ClockScreen: View {
         .overlay {
             DialControls(isVisible: controlsShown,
                          openPanel: openPanel,
+                         showsChevrons: EnabledDials.enabledCount > 1,
                          onPrevious: { revealControls(); go(-1) },
                          onNext: { revealControls(); go(1) },
                          onSettings: { toggle(.settings) },
@@ -557,12 +565,14 @@ struct ClockScreen: View {
         .accessibilityAction(.escape) { toggle(panel) }
     }
 
-    /// step > 0 : cadran suivant (la vue entre par la droite) ; step < 0 : précédent.
+    /// step > 0 : cadran actif suivant (la vue entre par la droite) ; step < 0 : précédent.
+    /// Les cadrans désactivés sont sautés ; s’il n’y en a qu’un d’actif, rien ne se passe.
     /// N’affiche pas l’interface : le nom du cadran apparaît via `onChange(of: dial)`.
     /// Les chevrons appellent `revealControls()` avant, pour relancer le minuteur de l’interface.
     private func go(_ step: Int) {
+        let target = step > 0 ? EnabledDials.next(after: dial) : EnabledDials.previous(before: dial)
+        guard target != dial else { return }
         slideEdge = step > 0 ? .trailing : .leading
-        let target = step > 0 ? dial.next : dial.previous
         // Court délai : `slideEdge` doit être pris en compte avant le début de l’animation.
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(40))

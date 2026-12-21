@@ -74,6 +74,7 @@ private struct LookEditor: View {
             Toggle("Black background", isOn: $blackBackground)
                 .toggleStyle(.switch)
                 .tint(Palette.gold)
+            ActiveDialsList()
         }
     }
 

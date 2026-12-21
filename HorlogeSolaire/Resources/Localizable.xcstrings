@@ -42,6 +42,9 @@
         }
       }
     },
+    "Active dials" : {
+
+    },
     "Always" : {
       "localizations" : {
         "fr" : {
@@ -627,6 +630,18 @@
           }
         }
       }
+    },
+    "Latin, index, 0:00 at bottom" : {
+
+    },
+    "Latin, index, 0:00 at top" : {
+
+    },
+    "Latin, two hands, 0:00 at bottom" : {
+
+    },
+    "Latin, two hands, 0:00 at top" : {
+
     },
     "Latitude (optional)" : {
       "localizations" : {
