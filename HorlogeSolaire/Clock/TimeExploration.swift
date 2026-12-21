@@ -117,6 +117,30 @@ struct TimeExploration: Equatable {
         return TimeExploration(wall: calendar.date(from: parts) ?? wall, timeFixed: true)
     }
 
+    /// Vrai si le jour choisi est celui d’aujourd’hui dans le fuseau de référence.
+    func isToday(now: Date = .now, reference: TimeZone) -> Bool {
+        var source = Calendar(identifier: .gregorian)
+        source.timeZone = reference
+        let today = source.dateComponents([.year, .month, .day], from: now)
+        let chosen = Self.wallCalendar.dateComponents([.year, .month, .day], from: wall)
+        return today.year == chosen.year && today.month == chosen.month && today.day == chosen.day
+    }
+
+    /// Vrai si rien n’est à explorer : c’est aujourd’hui et l’horloge tourne.
+    func isDefault(now: Date = .now, reference: TimeZone) -> Bool {
+        !timeFixed && isToday(now: now, reference: reference)
+    }
+
+    /// Même heure (fixée ou non), mais le jour d’aujourd’hui dans le fuseau de référence.
+    func settingToday(now: Date = .now, reference: TimeZone) -> TimeExploration {
+        settingDay(from: Self.current(in: reference, now: now).wall)
+    }
+
+    /// Même jour, mais l’horloge repart : l’heure est de nouveau l’heure courante.
+    var resumingClock: TimeExploration {
+        TimeExploration(wall: wall, timeFixed: false)
+    }
+
     /// Texte de l’écran : la date seule tant que l’heure n’est pas fixée, sinon la date et l’heure.
     var label: String {
         wall.formatted(Date.FormatStyle(date: .abbreviated,

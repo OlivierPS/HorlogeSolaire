@@ -10,7 +10,8 @@ import SwiftUI
 import SolarCore
 
 /// Exploration dans le temps : date et heure choisies à la main, ou instants remarquables.
-/// Changer la date laisse l’horloge tourner ; changer l’heure la fige. « Back to now » remet tout à zéro.
+/// Changer la date laisse l’horloge tourner ; changer l’heure la fige.
+/// « Today » ramène la date à aujourd’hui ; « Current time » relance l’horloge, sans changer la date.
 /// `timeZone` est le fuseau du lieu de référence : toutes les heures murales sont exprimées dans ce fuseau.
 struct TimeSettings: View {
     @Binding var timeExploration: TimeExploration?
@@ -21,13 +22,21 @@ struct TimeSettings: View {
         (timeExploration ?? .current(in: timeZone)).displayed(reference: timeZone)
     }
 
+    private var isToday: Bool { timeExploration?.isToday(reference: timeZone) ?? true }
+    private var isTimeFixed: Bool { timeExploration?.timeFixed ?? false }
+
+    /// Enregistre l’exploration. Si tout est revenu à la valeur par défaut (aujourd’hui, horloge qui tourne),
+    /// il n’y a plus d’exploration.
+    private func store(_ new: TimeExploration) {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            timeExploration = new.isDefault(reference: timeZone) ? nil : new
+        }
+    }
+
     /// Modifie une composante à partir de l’état affiché. La date seule laisse l’horloge tourner ;
     /// l’heure la fige (voir `settingTime(from:)`).
     private func change(_ update: (TimeExploration) -> TimeExploration) {
-        let base = shown
-        withAnimation(.easeInOut(duration: 0.3)) {
-            timeExploration = update(base)
-        }
+        store(update(shown))
     }
 
     private var dateSelection: Binding<Date> {
@@ -62,6 +71,7 @@ struct TimeSettings: View {
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
+            resetButtons
             if let timeExploration {
                 if timeExploration.timeFixed {
                     Text("The clock is frozen at this legal date and time, in the time zone of the place shown.")
@@ -74,13 +84,6 @@ struct TimeSettings: View {
                         .foregroundStyle(Palette.gold)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Button(action: backToNow) {
-                    Label("Back to now", systemImage: "clock.arrow.circlepath")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .tint(Palette.gold)
-                .fixedSize()
             } else {
                 Text("Changing the date keeps the clock running. Changing the time freezes it.")
                     .font(.caption)
@@ -90,10 +93,32 @@ struct TimeSettings: View {
         }
     }
 
-    private func backToNow() {
-        withAnimation(.easeInOut(duration: 0.3)) {
-            timeExploration = nil
+    /// « Today » et « Current time » : chacun remet une seule composante à sa valeur réelle.
+    /// Désactivés quand ils ne changeraient rien. En très grand texte, ils passent l’un sous l’autre.
+    private var resetButtons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { todayButton; currentTimeButton }
+            VStack(alignment: .leading, spacing: 8) { todayButton; currentTimeButton }
         }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .tint(Palette.gold)
+    }
+
+    private var todayButton: some View {
+        Button { store(shown.settingToday(reference: timeZone)) } label: {
+            Label("Today", systemImage: "calendar")
+        }
+        .disabled(isToday)
+        .fixedSize()
+    }
+
+    private var currentTimeButton: some View {
+        Button { store(shown.resumingClock) } label: {
+            Label("Current time", systemImage: "clock")
+        }
+        .disabled(!isTimeFixed)
+        .fixedSize()
     }
 
     private var presetMenu: some View {
@@ -119,9 +144,7 @@ struct TimeSettings: View {
 
     /// Un solstice ou un équinoxe est un instant précis : la date et l’heure sont fixées.
     private func apply(_ season: Season) {
-        withAnimation(.easeInOut(duration: 0.3)) {
-            timeExploration = .at(season.instant(year: year), in: timeZone)
-        }
+        store(.at(season.instant(year: year), in: timeZone))
     }
 
     /// Un point de l’équation du temps est un jour : l’heure n’est pas touchée.

@@ -245,6 +245,16 @@
         }
       }
     },
+    "Current time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure actuelle"
+          }
+        }
+      }
+    },
     "Dark" : {
       "localizations" : {
         "fr" : {
@@ -1212,6 +1222,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuseau horaire"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         }
       }
