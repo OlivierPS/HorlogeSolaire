@@ -36,14 +36,14 @@ struct PlaceMemoriesSection: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.textDim)
                     .frame(width: slotTitleWidth, alignment: .leading)
-                Button("Go") {
-                    if let stored { onGo(stored) }
-                }
-                .disabled(stored == nil)
                 Button("Save") {
                     if let working { memory.save(working, in: slot) }
                 }
                 .disabled(working == nil || working == stored)
+                Button("Go") {
+                    if let stored { onGo(stored) }
+                }
+                .disabled(stored == nil)
                 Spacer(minLength: 0)
             }
             .buttonStyle(.bordered)

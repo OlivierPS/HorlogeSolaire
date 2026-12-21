@@ -358,6 +358,9 @@
         }
       }
     },
+    "Device" : {
+
+    },
     "Dial" : {
       "localizations" : {
         "fr" : {

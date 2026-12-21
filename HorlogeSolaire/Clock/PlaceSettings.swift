@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-/// Panneau Place : zone de saisie, sources pour le remplir, cinq mémoires.
+/// Panneau Place : zone de saisie (avec ses sources et « Go »), puis cinq mémoires.
 /// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur « Go » : la saisie ne l’affiche pas en direct.
 /// Main location est le lieu de référence : s’y rendre met fin à l’exploration.
 struct PlaceSettings: View {
@@ -46,9 +46,7 @@ struct PlaceSettings: View {
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            WorkingPlaceFields(draft: $draft)
-            PlaceFillSection(draft: $draft, onGo: go(to:))
-            goButton
+            PlaceEntryZone(draft: $draft, shown: shown, onGo: go(to:))
             PlaceMemoriesSection(memory: $memory, working: working,
                                  onGo: { place in
                                      draft.fill(place)
@@ -56,19 +54,6 @@ struct PlaceSettings: View {
                                  })
         }
         .onAppear { draft.fill(exploration ?? memory.main) }
-    }
-
-    /// Reporte la saisie sur l’horloge. Grisé si la saisie est invalide ou déjà affichée.
-    private var goButton: some View {
-        Button {
-            if let working { go(to: working) }
-        } label: {
-            Label("Go", systemImage: "binoculars")
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-        .tint(Palette.gold)
-        .disabled(working == nil || working == shown)
     }
 }
 
