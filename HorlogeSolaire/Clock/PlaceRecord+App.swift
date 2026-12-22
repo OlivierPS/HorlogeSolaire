@@ -31,8 +31,8 @@ extension PlaceSlot {
         case .main: "Main location"
         case .second: "Location 2"
         case .third: "Location 3"
-        case .fourth: "Fourth location"
-        case .fifth: "Fifth location"
+        case .fourth: "Location 4"
+        case .fifth: "Location 5"
         }
     }
 }

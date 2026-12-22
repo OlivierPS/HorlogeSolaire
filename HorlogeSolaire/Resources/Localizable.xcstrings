@@ -112,6 +112,9 @@
         }
       }
     },
+    "Back to main location" : {
+
+    },
     "Back to now" : {
       "localizations" : {
         "fr" : {
@@ -123,6 +126,7 @@
       }
     },
     "Back to reference place" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -446,6 +450,7 @@
 
     },
     "Fifth location" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -476,6 +481,7 @@
       }
     },
     "Fourth location" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -788,6 +794,12 @@
           }
         }
       }
+    },
+    "Location 4" : {
+
+    },
+    "Location 5" : {
+
     },
     "Location access is denied. Allow it in the system privacy settings." : {
       "localizations" : {

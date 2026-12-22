@@ -359,7 +359,7 @@ struct ClockScreen: View {
                 HStack(spacing: 8) {
                     if isExploring {
                         Button(action: endExploration) {
-                            Label("Back to reference place", systemImage: "arrow.uturn.backward")
+                            Label("Back to main location", systemImage: "arrow.uturn.backward")
                         }
                     }
                     if isTimeFixed {

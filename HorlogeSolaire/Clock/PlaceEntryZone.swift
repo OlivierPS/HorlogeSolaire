@@ -95,7 +95,7 @@ struct PlaceEntryZone: View {
             goButton
         }
         .padding(12)
-        .background(Palette.pageBackground.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+        .background(Palette.ivory.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.rule, lineWidth: 1))
         .onChange(of: draft.coordinateKey) { _, _ in clearResultIfCoordinatesChanged() }
         .onChange(of: draft.name) { _, newValue in
@@ -117,12 +117,13 @@ struct PlaceEntryZone: View {
     }
 
     /// Le sélecteur de fuseau ; à sa droite, « Use device time zone » quand il est proposé.
+    /// Le sélecteur de fuseau ; juste à sa droite, « Use device time zone » quand il est proposé.
     @ViewBuilder
     private var zoneRow: some View {
         if showsDeviceButton {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { zonePicker; Spacer(minLength: 0); deviceButton(short: false) }
-                HStack(spacing: 8) { zonePicker; Spacer(minLength: 0); deviceButton(short: true) }
+                HStack(spacing: 8) { zonePicker; deviceButton(short: false); Spacer(minLength: 0) }
+                HStack(spacing: 8) { zonePicker; deviceButton(short: true); Spacer(minLength: 0) }
                 VStack(alignment: .leading, spacing: 8) { zonePicker; deviceButton(short: false) }
             }
         } else {
