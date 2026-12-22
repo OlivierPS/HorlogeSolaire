@@ -22,6 +22,8 @@ struct DialDisplay: OptionSet, Hashable {
     static let secondHand  = DialDisplay(rawValue: 1 << 6)
     /// Bit inversé : absent = quantième affiché. Les jeux déjà enregistrés l’affichent donc sans migration.
     static let dateHidden  = DialDisplay(rawValue: 1 << 7)
+    /// Bit inversé : absent = nom de l’heure latine affiché. Les jeux déjà enregistrés le montrent donc sans migration.
+    static let latinNameHidden = DialDisplay(rawValue: 1 << 8)
 
     /// Clé UserDefaults propre au cadran. Les quatre variantes latines partagent le même jeu.
     static func key(for dial: DialKind) -> String {
@@ -74,5 +76,18 @@ struct DialDisplay: OptionSet, Hashable {
             return hasLegacySettings ? migrated() : firstLaunch(for: dial)
         }
         return DialDisplay(rawValue: UserDefaults.standard.integer(forKey: key))
+    }
+}
+
+extension DialKind {
+    /// Vrai pour les cadrans qui peuvent afficher une heure latine.
+    var isLatin: Bool {
+        switch self {
+        case .latinIndexZeroBottom, .latinIndexZeroTop,
+             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
+            true
+        default:
+            false
+        }
     }
 }

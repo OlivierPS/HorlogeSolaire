@@ -624,6 +624,9 @@
         }
       }
     },
+    "Latin hour name" : {
+
+    },
     "Latin hours" : {
       "localizations" : {
         "fr" : {

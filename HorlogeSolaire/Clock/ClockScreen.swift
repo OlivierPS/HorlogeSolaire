@@ -51,6 +51,7 @@ struct ClockScreen: View {
     private var showSkyStrip: Bool { options.contains(.skyStrip) }
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
+    private var showLatinName: Bool { !options.contains(.latinNameHidden) }
 
     // MARK: - État de l’interface
 
@@ -95,9 +96,10 @@ struct ClockScreen: View {
 
     /// Tailles de départ des textes de l’horloge. Elles suivent le réglage « Larger Text » (iOS, iPadOS).
     /// Sur Mac, SwiftUI n’a pas de Dynamic Type : elles restent fixes.
-    /// Lecture de l’heure (option « Time readout ») : l’heure et le nom de l’heure latine.
+    /// Lecture de l’heure (option « Time readout ») : l’heure, et le nom de l’heure latine, qui passe en titre
+    /// quand les deux sont affichés.
     @ScaledMetric(relativeTo: .largeTitle) private var readoutSize = 28
-    @ScaledMetric(relativeTo: .title3) private var latinHourSize = 18
+    @ScaledMetric(relativeTo: .title2) private var latinHourSize = 24
     /// Informations textuelles : nom du cadran, heure légale, condition du ciel.
     @ScaledMetric(relativeTo: .subheadline) private var infoSize = 16
     /// Informations secondaires : lieu, date explorée, boutons de retour.
@@ -288,19 +290,23 @@ struct ClockScreen: View {
         VStack(spacing: 8) {
             titleLabel
             dialArea(state: state, ring: ring, secondHand: secondHand, dayOfMonth: dayOfMonth)
-            if showReadout {
+            let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
+            let nameShown = showLatinName && latinName != nil
+            if showReadout || nameShown {
                 VStack(spacing: 2) {
-                    Text(state.displayText)
-                        .font(.system(size: readoutSize, weight: .light))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.gold)
-                    if state.effectiveStyle != .solar, let latinHour = state.latinHour {
-                        Text(latinHour.fullName)
+                    if nameShown, let latinName {
+                        Text(latinName)
                             .font(.system(size: latinHourSize, design: .serif))
                             .italic()
-                            .foregroundStyle(Palette.textMid)
+                            .foregroundStyle(Palette.gold)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
+                    }
+                    if showReadout {
+                        Text(state.displayText)
+                            .font(.system(size: nameShown ? infoSize : readoutSize, weight: .light))
+                            .monospacedDigit()
+                            .foregroundStyle(nameShown ? Palette.textMid : Palette.gold)
                     }
                 }
                 .transition(.opacity)
@@ -379,7 +385,8 @@ struct ClockScreen: View {
         .animation(.easeInOut(duration: 0.3), value: isTimeFixed)
         .animation(.easeInOut(duration: 0.3), value: showLegalTime)
         .animation(.easeInOut(duration: 0.3), value: condition != nil)
-    }
+        .animation(.easeInOut(duration: 0.3), value: showLatinName)
+}
 
     /// Nom du lieu ; jumelles et or quand le lieu est exploré.
     private var placeLabel: some View {

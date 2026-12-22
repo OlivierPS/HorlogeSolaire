@@ -111,9 +111,12 @@ private struct DialDisplayEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Dial name", isOn: $options.flag(.description))
+            if dial.isLatin {
+                Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
+            }
             Toggle("Time readout", isOn: $options.flag(.readout))
             Toggle("Date", isOn: $options.absent(.dateHidden))
-          if dial != .legal {
+            if dial != .legal {
                 Toggle("Legal time", isOn: $options.flag(.legalTime))
             }
             Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
