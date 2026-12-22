@@ -108,8 +108,10 @@ struct ClockScreen: View {
 
     /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
     @ScaledMetric(relativeTo: .subheadline) private var minClockHeight = 420
-    /// Hauteur dont les panneaux ont besoin pour que Details accompagne Settings en exploration.
-    @ScaledMetric(relativeTo: .subheadline) private var panelsNeededHeight = 660
+    /// Facteur de Dynamic Type appliqué aux hauteurs nécessaires aux panneaux (voir `SettingsTab.panelsNeededHeight`).
+    @ScaledMetric(relativeTo: .subheadline) private var panelsScale: CGFloat = 1
+    /// Onglet de Settings affiché : il détermine la hauteur dont Details a besoin pour l’accompagner.
+    @State private var settingsTab: SettingsTab = .appearance
 
     // MARK: - Environnement
 
@@ -260,7 +262,8 @@ struct ClockScreen: View {
                         // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
                         panelColumn(openPanel, details: details,
                                     autoDetails: (wide ? geo.size.height
-                                                       : geo.size.height - minClockHeight - 12) >= panelsNeededHeight)
+                                                       : geo.size.height - minClockHeight - 12)
+                                        >= settingsTab.panelsNeededHeight * panelsScale)
                             .id(openPanel)
                             .frame(width: wide ? 300 : nil)
                             .transition(reduceMotion
@@ -544,7 +547,8 @@ struct ClockScreen: View {
             if panel == .settings {
                 SettingsPanel(memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
-                              timeZone: activePlace.timeZone ?? .current)
+                              timeZone: activePlace.timeZone ?? .current,
+                              tab: $settingsTab)
             }
         }
         // Un tap dans un panneau ne le ferme pas : il ne remonte pas au tap de l’écran.

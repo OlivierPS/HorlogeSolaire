@@ -25,6 +25,20 @@ enum SettingsTab: String, CaseIterable {
     }
 }
 
+extension SettingsTab {
+    /// Hauteur dont les panneaux ont besoin pour que Details accompagne Settings en exploration :
+    /// Details (environ 340 pt) plus la hauteur utile de l’onglet. Un onglet plus long défile.
+    var panelsNeededHeight: CGFloat {
+        switch self {
+        case .time: 660
+        case .display: 760
+        case .appearance: 900
+        case .place: 980
+        }
+    }
+}
+
+
 /// Réglages, répartis en onglets.
 struct SettingsPanel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,9 +46,9 @@ struct SettingsPanel: View {
     @Binding var exploration: PlaceRecord?
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
-    @State private var tab: SettingsTab = .appearance
-    /// Largeur de la marge du panneau où se place l’ascenseur quand le contenu défile.
+    @Binding var tab: SettingsTab
 
+    /// Largeur de la marge du panneau où se place l’ascenseur quand le contenu défile.
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             tabSelector
@@ -139,7 +153,8 @@ private extension Binding where Value == DialDisplay {
     SettingsPanel(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
                   exploration: .constant(nil),
                   timeExploration: .constant(nil),
-                  timeZone: .current)
+                  timeZone: .current,
+                  tab: .constant(.appearance))
         .frame(width: 300)
         .padding()
         .background(Palette.pageBackground)
