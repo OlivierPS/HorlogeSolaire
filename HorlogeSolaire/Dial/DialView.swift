@@ -59,9 +59,9 @@ private enum DialPainter {
         context.stroke(circle(166), with: .color(theme.rule), lineWidth: 0.8)
         drawRing(&context, ring: ring, theme: theme)
         if separators { drawRingSeparators(&context, ring: ring) }
-        drawTicks(&context, style: state.effectiveStyle, ring: ring, theme: theme)
+        drawTicks(&context, state: state, ring: ring, theme: theme)
         if state.effectiveStyle != .solar {
-            drawNumerals(&context, originDeg: state.originDeg, theme: theme)
+            drawNumerals(&context, state: state, theme: theme)
         }
         if let dayOfMonth {
             drawDateWindow(&context, day: dayOfMonth, theme: theme)
@@ -174,15 +174,25 @@ private enum DialPainter {
                        style: StrokeStyle(lineWidth: 1, lineCap: .butt))
     }
 
-    private static func drawTicks(_ context: inout GraphicsContext, style: DialStyle,
+    /// Graduations par heure et durée d’un tour en heures.
+    /// 12 h : 5 par heure (solaire), 10 (latin). 24 h : 6 par heure (solaire, heures vraies), 4 (latin).
+    private static func tickScale(for state: ClockState) -> (perHour: Int, hours: Int) {
+        let isLatin = state.effectiveStyle != .solar
+        switch state.cycleHours {
+        case .twelve: return (isLatin ? 10 : 5, 12)
+        case .twentyFour: return (isLatin ? 4 : 6, 24)
+        }
+    }
+
+    private static func drawTicks(_ context: inout GraphicsContext, state: ClockState,
                                   ring: SkyRing, theme: DialTheme) {
-        let count = style == .latinIndex ? 120 : 60
-        let perHour = count / 12
+        let (perHour, hours) = tickScale(for: state)
+        let count = perHour * hours
         var hourPath = Path(), plainPath = Path(), dayPath = Path()
         var lightPath = Path(), darkPath = Path()
         for i in 0..<count {
             let isHour = i % perHour == 0
-            let isHalf = count == 120 && i % perHour == perHour / 2
+            let isHalf = perHour % 2 == 0 && i % perHour == perHour / 2
             let inner: Double = isHour ? 148 : (isHalf ? 161 : 168)
             let angle = Double(i) * 2 * .pi / Double(count)
             var segment = Path()
@@ -190,7 +200,7 @@ private enum DialPainter {
             segment.addLine(to: CGPoint(x: inner * sin(angle), y: -inner * cos(angle)))
             if isHour {
                 hourPath.addPath(segment)
-            } else if let zone = ring.tickZone(index: i, count: count) {
+            } else if let zone = ring.tickZone(index: i, count: count, hoursPerTurn: hours) {
                 if zone == .day {
                     dayPath.addPath(segment)
                 } else if Palette.isLightZone(zone) {
@@ -211,14 +221,22 @@ private enum DialPainter {
                        style: StrokeStyle(lineWidth: 6, lineCap: .butt))
     }
 
-    /// L’heure n occupe [n-1, n] de τ : son centre est à (n - 0,5) × 30°, décalé de 180° si midi est en haut.
-    private static func drawNumerals(_ context: inout GraphicsContext, originDeg: Double,
+    /// 12 h : l’heure n occupe [n-1, n] de τ ; son centre est à (n - 0,5) × 30° de l’origine de l’échelle.
+    /// 24 h : deux séries I–XII (jour, puis nuit), centrées à (n - 0,5) × 15° ;
+    /// la série de nuit est plus petite et plus discrète.
+    private static func drawNumerals(_ context: inout GraphicsContext, state: ClockState,
                                      theme: DialTheme) {
-        let offset = originDeg * .pi / 180
-        for (i, numeral) in roman.enumerated() {
-            let a = (Double(i) + 0.5) * .pi / 6 + offset
-            let point = CGPoint(x: 126 * sin(a), y: -126 * cos(a))
-            context.draw(Text(numeral).font(.system(size: 19, design: .serif)).foregroundStyle(theme.tickHour),
+        let offset = state.originDeg * .pi / 180
+        let count = state.cycleHours.rawValue
+        let is24 = state.cycleHours == .twentyFour
+        let radius = is24 ? 130.0 : 126.0
+        for i in 0..<count {
+            let a = (Double(i) + 0.5) * 2 * .pi / Double(count) + offset
+            let point = CGPoint(x: radius * sin(a), y: -radius * cos(a))
+            let isNight = i >= 12
+            let size = is24 ? (isNight ? 12.0 : 14.0) : 19.0
+            let color = isNight ? theme.tickMinute : theme.tickHour
+            context.draw(Text(roman[i % 12]).font(.system(size: size, design: .serif)).foregroundStyle(color),
                          at: point, anchor: .center)
         }
     }
