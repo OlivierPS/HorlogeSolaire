@@ -22,9 +22,15 @@ struct PlaceMemoriesSection: View {
     @ScaledMetric(relativeTo: .footnote) private var slotTitleWidth = 100
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             SettingsSectionTitle("Memories")
-            ForEach(PlaceSlot.allCases, id: \.self) { slotRow($0) }
+            ForEach(Array(PlaceSlot.allCases.enumerated()), id: \.offset) { index, slot in
+                if index > 0 {
+                    Divider()
+                        .overlay(Palette.rule)
+                }
+                slotRow(slot)
+            }
         }
     }
 
@@ -33,8 +39,8 @@ struct PlaceMemoriesSection: View {
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 Text(slot.title)
-                    .font(.footnote)
-                    .foregroundStyle(Palette.textDim)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Palette.ivory)
                     .frame(width: slotTitleWidth, alignment: .leading)
                 Button("Save") {
                     if let working { memory.save(working, in: slot) }
