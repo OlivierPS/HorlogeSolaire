@@ -6,19 +6,11 @@
 //
 
 
-//
-//  DialLook.swift
-//  HorlogeSolaire
-//
-//  Created by Olivier Spinnler on 21.12.2026.
-//
-
-
 import Foundation
 import SolarCore
 
 extension DialKind {
-    /// Groupe de réglages : les quatre cadrans latins partagent le même jeu.
+    /// Groupe de réglages. Chaque cadran a le sien ; le cadran latin a le sien (`latin`).
     var settingsGroup: String {
         switch self {
         case .latin:
@@ -37,6 +29,13 @@ struct DialLook: Equatable {
     var dayNight: DayNightStyle
     var ringMode: RingMode
     var showGoldenHour: Bool
+    /// Position de l’heure 0 du cadran latin de 12 h (Top ou Bottom).
+    var zeroPosition: ZeroPosition
+
+    /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
+    func layout(for dial: DialKind) -> DialLayout {
+        DialLayout(zeroPosition: dial == .latin ? zeroPosition : nil)
+    }
 
     /// Clé UserDefaults d’un réglage pour ce cadran, par exemple « clock.handStyle.legal ».
     static func key(_ base: String, for dial: DialKind) -> String {
@@ -51,7 +50,8 @@ struct DialLook: Equatable {
             dialBackground: value(PrefKey.dialBackground, for: dial, fallback: PrefDefault.dialBackground),
             dayNight: value(PrefKey.dayNight, for: dial, fallback: PrefDefault.dayNight),
             ringMode: value(PrefKey.ringMode, for: dial, fallback: .near),
-            showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true))
+            showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true),
+            zeroPosition: value(PrefKey.zeroPosition, for: dial, fallback: .bottom))
     }
 
     /// Réglages du dernier cadran affiché (au lancement).

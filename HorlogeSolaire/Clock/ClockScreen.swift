@@ -128,9 +128,11 @@ struct ClockScreen: View {
     // MARK: - Initialisation
 
     init() {
+        LegacyDialMigration.run()
         let saved = DialKind(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
         _dial = State(initialValue: saved)
         _options = State(initialValue: DialDisplay.stored(for: saved))
+        _look = State(initialValue: DialLook.stored(for: saved))
     }
 
     /// Relit les éléments affichés et l’apparence quand les préférences changent (par exemple depuis un panneau).
@@ -219,7 +221,7 @@ struct ClockScreen: View {
             // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
-        let input = activePlace.input(at: instant, dial: dial, night: night)
+        let input = activePlace.input(at: instant, dial: dial, night: night, layout: look.layout(for: dial))
         let state = ClockCalculator.state(for: input)
         let ring = SkyRingCalculator.ring(
             for: state, input: input, mode: ringMode, dateIsFixed: isTimeFixed,

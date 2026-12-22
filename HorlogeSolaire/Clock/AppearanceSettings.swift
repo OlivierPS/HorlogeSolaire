@@ -28,6 +28,7 @@ private struct LookEditor: View {
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var ringMode: RingMode
     @AppStorage private var showGoldenHour: Bool
+    @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
 
@@ -41,6 +42,8 @@ private struct LookEditor: View {
         _ringMode = AppStorage(wrappedValue: look.ringMode, DialLook.key(PrefKey.ringMode, for: dial))
         _showGoldenHour = AppStorage(wrappedValue: look.showGoldenHour,
                                      DialLook.key(PrefKey.showGoldenHour, for: dial))
+        _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
+                                   DialLook.key(PrefKey.zeroPosition, for: dial))
     }
 
     var body: some View {
@@ -57,6 +60,10 @@ private struct LookEditor: View {
             .padding(.top, 4)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+            if dial == .latin {
+                pickerRow("Zero position", selection: $zeroPosition,
+                          options: [.bottom, .top]) { $0.title }
+            }
             pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
@@ -102,6 +109,17 @@ private struct LookEditor: View {
                 Text(label)
                 picker
             }
+        }
+    }
+}
+
+private extension ZeroPosition {
+    var title: LocalizedStringKey {
+        switch self {
+        case .top: "Top"
+        case .right: "Right"
+        case .bottom: "Bottom"
+        case .left: "Left"
         }
     }
 }
