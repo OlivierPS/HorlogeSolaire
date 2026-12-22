@@ -2,14 +2,6 @@
 //  ClockCycleTests.swift
 //  SolarCore
 //
-//  Created by Olivier Spinnler on 22.12.2026.
-//
-
-
-//
-//  ClockCycleTests.swift
-//  SolarCore
-//
 
 import Foundation
 import Testing
@@ -40,23 +32,24 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
 
     private func state(_ instant: Date, lat: Double = ClockCycleTests.lat, style: DialStyle,
                        cycle: CycleHours = .twelve, zero: ZeroPosition? = nil,
-                       noon: LatinNoon = .bottom) -> ClockState {
+                       minuteHand: Bool = false) -> ClockState {
         ClockCalculator.state(for: ClockInput(
             instant: instant, longitudeDeg: 0, latitudeDeg: lat, timeZone: Self.london,
-            style: style, latinNoon: noon, cycleHours: cycle, zeroPosition: zero))
+            style: style, cycleHours: cycle, zeroPosition: zero, minuteHand: minuteHand))
     }
 
-    @Test func explicitZeroMatchesLegacyDials() {
+    @Test func dialInitMatchesExplicitInput() {
         let t = trueNoon().addingTimeInterval(1_234)
         for dial in DialKind.allCases {
-            let legacy = ClockCalculator.state(for: ClockInput(
+            let viaDial = ClockCalculator.state(for: ClockInput(
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, dial: dial))
-            let zero: ZeroPosition = dial.style == .solar ? .top : (dial.latinNoon == .top ? .bottom : .top)
             let explicit = ClockCalculator.state(for: ClockInput(
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
-                night: .civil, style: dial.style, solarMode: dial.solarMode, latinNoon: dial.latinNoon,
-                usesLegalTime: dial.usesLegalTime, cycleHours: .twelve, zeroPosition: zero))
-            #expect(legacy.hands == explicit.hands, "\(dial)")
+                night: .civil, style: dial.style, solarMode: dial.solarMode,
+                usesLegalTime: dial.usesLegalTime, cycleHours: .twelve,
+                zeroPosition: dial == .latin ? .bottom : .top))
+            #expect(viaDial.hands == explicit.hands, "\(dial)")
+            #expect(viaDial.originDeg == explicit.originDeg, "\(dial)")
         }
     }
 
@@ -79,6 +72,18 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
         #expect(angularDistance(angle(0, .top), 180) <= Self.tol, "00:00 en haut : midi en bas")
     }
 
+    @Test func solarTwentyFourHourWithMinuteHand() {
+        let noon = trueNoon()
+        let s = state(noon.addingTimeInterval(1_800), style: .solar, cycle: .twentyFour, minuteHand: true)
+        #expect(angularDistance(s.hands.hourDeg!, 7.5) <= Self.tol, "12:30, 00:00 en bas")
+        #expect(angularDistance(s.hands.minuteDeg, 180) <= Self.tol, "30 minutes")
+    }
+
+    @Test func latinNeverHasMinuteHand() {
+        let s = state(trueNoon(), style: .latinIndex, cycle: .twentyFour, minuteHand: true)
+        #expect(s.hands.hourDeg == nil)
+    }
+
     @Test func latinTwentyFourHourAngles() {
         let noon = trueNoon()
         let half = halfDay(lat: Self.lat)
@@ -94,6 +99,15 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
         #expect(angularDistance(angle(43_200), 180) <= Self.tol, "milieu de la nuit en bas")
     }
 
+    @Test func dialInitForcesLatinTwentyFourZeroToLeft() {
+        let t = trueNoon().addingTimeInterval(-halfDay(lat: Self.lat))
+        let input = ClockInput(instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
+                               dial: .latin, layout: DialLayout(cycleHours: .twentyFour, zeroPosition: .top))
+        let s = ClockCalculator.state(for: input)
+        #expect(s.originDeg == 270)
+        #expect(angularDistance(s.hands.minuteDeg, 270) <= Self.tol, "lever à gauche")
+    }
+
     @Test func polarFallbackKeepsNoonOnTop() {
         let noon = trueNoon()
         let s24 = state(noon, lat: Self.polarLat, style: .latinIndex, cycle: .twentyFour)
@@ -106,8 +120,8 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     }
 
     @Test func polarFallbackTwelveHourIsUnchanged() {
-        for noonSetting in [LatinNoon.top, .bottom] {
-            let s = state(trueNoon(), lat: Self.polarLat, style: .latinTwoHands, noon: noonSetting)
+        for zero in [ZeroPosition.top, .bottom] {
+            let s = state(trueNoon(), lat: Self.polarLat, style: .latinIndex, zero: zero)
             #expect(s.effectiveStyle == .solar)
             #expect(angularDistance(s.hands.hourDeg!, 0) <= Self.tol, "12 en haut, comme avant")
         }

@@ -638,6 +638,7 @@
       }
     },
     "Latin hours, index, 0:00 at bottom" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -648,6 +649,7 @@
       }
     },
     "Latin hours, index, 0:00 at top" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -658,6 +660,7 @@
       }
     },
     "Latin hours, two hands, 0:00 at bottom" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -668,6 +671,7 @@
       }
     },
     "Latin hours, two hands, 0:00 at top" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -678,6 +682,7 @@
       }
     },
     "Latin, index, 0:00 at bottom" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -688,6 +693,7 @@
       }
     },
     "Latin, index, 0:00 at top" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -698,6 +704,7 @@
       }
     },
     "Latin, two hands, 0:00 at bottom" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -708,6 +715,7 @@
       }
     },
     "Latin, two hands, 0:00 at top" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

@@ -656,8 +656,7 @@ private extension DialKind {
         switch self {
         case .trueSolar: "True solar time"
         case .meanSolar: "Mean solar time"
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop: "Latin hours"
+        case .latin: "Latin hours"
         case .legal: "Legal time"
         }
     }
@@ -667,10 +666,7 @@ private extension DialKind {
         switch self {
         case .trueSolar: "True solar time"
         case .meanSolar: "Mean solar time"
-        case .latinIndexZeroBottom: "Latin hours, index, 0:00 at bottom"
-        case .latinIndexZeroTop: "Latin hours, index, 0:00 at top"
-        case .latinTwoHandsZeroBottom: "Latin hours, two hands, 0:00 at bottom"
-        case .latinTwoHandsZeroTop: "Latin hours, two hands, 0:00 at top"
+        case .latin: "Latin hours"
         case .legal: "Legal time"
         }
     }

@@ -19,9 +19,10 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     static let lon = 0.0
     static let lat = 51.47722
 
-    private func state(_ instant: Date, _ dial: DialKind) -> ClockState {
+    private func state(_ instant: Date, _ dial: DialKind, zero: ZeroPosition? = nil) -> ClockState {
         ClockCalculator.state(for: ClockInput(instant: instant, longitudeDeg: Self.lon,
-                                              latitudeDeg: Self.lat, timeZone: Self.london, dial: dial))
+                                              latitudeDeg: Self.lat, timeZone: Self.london, dial: dial,
+                                              layout: DialLayout(zeroPosition: zero)))
     }
 
     private func trueNoon() -> Date {
@@ -39,20 +40,17 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     }
 
     @Test func dialKindMappingAndCycle() {
-        #expect(DialKind.allCases.count == 7)
+        #expect(DialKind.allCases.count == 4)
         #expect(DialKind.allCases.last == .legal)
-        #expect(DialKind.latinIndexZeroBottom.style == .latinIndex)
-        #expect(DialKind.latinIndexZeroBottom.latinNoon == .top)
-        #expect(DialKind.latinTwoHandsZeroTop.style == .latinTwoHands)
-        #expect(DialKind.latinTwoHandsZeroTop.latinNoon == .bottom)
+        #expect(DialKind.latin.style == .latinIndex)
         #expect(DialKind.meanSolar.solarMode == .meanTime)
         #expect(DialKind.legal.style == .solar)
         #expect(DialKind.legal.usesLegalTime)
         #expect(DialKind.meanSolar.usesLegalTime == false)
         #expect(DialKind.trueSolar.previous == .legal)
         #expect(DialKind.legal.next == .trueSolar)
-        #expect(DialKind.latinTwoHandsZeroTop.next == .legal)
-        #expect(DialKind.legal.previous == .latinTwoHandsZeroTop)
+        #expect(DialKind.latin.next == .legal)
+        #expect(DialKind.legal.previous == .latin)
         #expect(DialKind.trueSolar.next.previous == .trueSolar)
     }
 
@@ -66,28 +64,21 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
         #expect(abs(s.hands.minuteDeg - 34.0) <= 1e-9)
     }
 
-    @Test func latinHandsAtTrueNoon() {
+    @Test func latinHandAtTrueNoon() {
         let t = trueNoon()
         let tol = 2.0
-        let a = state(t, .latinTwoHandsZeroBottom)
-        #expect(angularDistance(a.hands.hourDeg!, 0) <= tol, "0:00 down: noon up")
-        #expect(angularDistance(a.hands.minuteDeg, 0) <= tol)
-        let b = state(t, .latinTwoHandsZeroTop)
-        #expect(angularDistance(b.hands.hourDeg!, 180) <= tol, "0:00 up: noon down")
-        let c = state(t, .latinIndexZeroBottom)
-        #expect(c.hands.hourDeg == nil)
-        #expect(angularDistance(c.hands.minuteDeg, 0) <= tol)
-        let d = state(t, .latinIndexZeroTop)
-        #expect(angularDistance(d.hands.minuteDeg, 180) <= tol)
+        let bottom = state(t, .latin)
+        #expect(bottom.hands.hourDeg == nil)
+        #expect(angularDistance(bottom.hands.minuteDeg, 0) <= tol, "0:00 down: noon up")
+        let top = state(t, .latin, zero: .top)
+        #expect(top.hands.hourDeg == nil)
+        #expect(angularDistance(top.hands.minuteDeg, 180) <= tol, "0:00 up: noon down")
     }
 
-    @Test func latinHandsAtSunrise() {
+    @Test func latinHandAtSunrise() {
         let t = sunrise()
         let tol = 2.0
-        #expect(angularDistance(state(t, .latinTwoHandsZeroBottom).hands.hourDeg!, 180) <= tol,
-                "0:00 down: sunrise down")
-        #expect(angularDistance(state(t, .latinTwoHandsZeroTop).hands.hourDeg!, 0) <= tol)
-        #expect(angularDistance(state(t, .latinIndexZeroBottom).hands.minuteDeg, 180) <= tol)
-        #expect(angularDistance(state(t, .latinIndexZeroTop).hands.minuteDeg, 0) <= tol)
+        #expect(angularDistance(state(t, .latin).hands.minuteDeg, 180) <= tol, "0:00 down: sunrise down")
+        #expect(angularDistance(state(t, .latin, zero: .top).hands.minuteDeg, 0) <= tol)
     }
 }

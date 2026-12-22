@@ -28,7 +28,7 @@ import Testing
     }
 
     @Test func latinArcsMatchReferenceSnapshot() {
-        let (_, ring) = make(.latinTwoHandsZeroBottom, instant: snapshotInstant, fixed: true)
+        let (_, ring) = make(.latin, instant: snapshotInstant, fixed: true)
         #expect(ring.zones.count == 360)
         #expect(ring.arcs == [
             RingArc(startDeg: 134, endDeg: 180, zone: .gold),
@@ -39,7 +39,7 @@ import Testing
     }
 
     @Test func tickZonesMatchReferenceSnapshot() {
-        let (_, ring) = make(.latinTwoHandsZeroBottom, instant: snapshotInstant, fixed: true)
+        let (_, ring) = make(.latin, instant: snapshotInstant, fixed: true)
         #expect(ring.tickZone(index: 22, count: 60) == nil)
         #expect(ring.tickZone(index: 23, count: 60) == .gold)
         #expect(ring.tickZone(index: 24, count: 60) == .gold)

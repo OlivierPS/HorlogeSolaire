@@ -70,8 +70,9 @@ public enum ClockCalculator {
             trueMinusCivilSec: trueMinusCivil,
             altitudeDeg: altitude, sunriseMin: sunrise, sunsetMin: sunset,
             dayLength: dayLength, latinHour: latinHour, currentZone: zone,
-            latinNoon: input.latinNoon,
-            hands: hands(style: style, tau: tau, t: t, cycle: input.cycleHours, originDeg: originDeg),
+            cycleHours: input.cycleHours, originDeg: originDeg,
+            hands: hands(style: style, tau: tau, t: t, cycle: input.cycleHours, originDeg: originDeg,
+                         minuteHand: input.minuteHand && input.style == .solar),
             isDaytime: daytime, isLegalTime: isLegal)
     }
 
@@ -95,21 +96,20 @@ public enum ClockCalculator {
         return input.cycleHours == .twentyFour ? floorMod(requested - 90, 360) : 0
     }
 
-    private static func hands(style: DialStyle, tau: Double?, t: Double,
-                              cycle: CycleHours, originDeg: Double) -> HandAngles {
+    private static func hands(style: DialStyle, tau: Double?, t: Double, cycle: CycleHours,
+                              originDeg: Double, minuteHand: Bool) -> HandAngles {
         guard style != .solar, let tau else {
             if cycle == .twentyFour {
-                return HandAngles(hourDeg: nil, minuteDeg: floorMod(t / 240 + originDeg, 360))
+                let hour = floorMod(t / 240 + originDeg, 360)
+                return minuteHand
+                    ? HandAngles(hourDeg: hour, minuteDeg: t.truncatingRemainder(dividingBy: 3600) / 10)
+                    : HandAngles(hourDeg: nil, minuteDeg: hour)
             }
             return HandAngles(hourDeg: floorMod(t.truncatingRemainder(dividingBy: 43_200) / 120 + originDeg, 360),
                               minuteDeg: t.truncatingRemainder(dividingBy: 3600) / 10)
         }
         let hours = Double(cycle.rawValue)
-        let hourAngle = floorMod(tau.truncatingRemainder(dividingBy: hours) * (360 / hours) + originDeg, 360)
-        if style == .latinIndex {
-            return HandAngles(hourDeg: nil, minuteDeg: hourAngle)
-        }
-        return HandAngles(hourDeg: hourAngle,
-                          minuteDeg: tau.truncatingRemainder(dividingBy: 1) * 360)
+        let angle = floorMod(tau.truncatingRemainder(dividingBy: hours) * (360 / hours) + originDeg, 360)
+        return HandAngles(hourDeg: nil, minuteDeg: angle)
     }
 }

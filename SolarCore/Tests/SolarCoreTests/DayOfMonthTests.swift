@@ -49,7 +49,7 @@ import Testing
 
     @Test func trueSolarDateChangesAtTrueMidnight() {
         let midnight = trueNoon.addingTimeInterval(-12 * 3600)
-        for dial in [DialKind.trueSolar, .latinTwoHandsZeroBottom, .latinIndexZeroTop] {
+        for dial in [DialKind.trueSolar, .latin, .latin] {
             #expect(day(midnight.addingTimeInterval(-120), dial) == 13, "\(dial) avant")
             #expect(day(midnight.addingTimeInterval(120), dial) == 14, "\(dial) après")
         }

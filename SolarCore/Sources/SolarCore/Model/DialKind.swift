@@ -11,18 +11,11 @@ import Foundation
 public enum DialKind: String, Sendable, CaseIterable {
     case trueSolar
     case meanSolar
-    case latinIndexZeroBottom
-    case latinIndexZeroTop
-    case latinTwoHandsZeroBottom
-    case latinTwoHandsZeroTop
+    case latin
     case legal
 
     public var style: DialStyle {
-        switch self {
-        case .trueSolar, .meanSolar, .legal: .solar
-        case .latinIndexZeroBottom, .latinIndexZeroTop: .latinIndex
-        case .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop: .latinTwoHands
-        }
+        self == .latin ? .latinIndex : .solar
     }
 
     public var solarMode: SolarMode {
@@ -31,13 +24,6 @@ public enum DialKind: String, Sendable, CaseIterable {
 
     public var usesLegalTime: Bool {
         self == .legal
-    }
-
-    public var latinNoon: LatinNoon {
-        switch self {
-        case .latinIndexZeroBottom, .latinTwoHandsZeroBottom: .top
-        default: .bottom
-        }
     }
 
     public var next: DialKind {
@@ -52,11 +38,20 @@ public enum DialKind: String, Sendable, CaseIterable {
 }
 
 extension ClockInput {
+    /// Entrée d’un cadran. Sans `layout`, le cadran est celui d’origine : 12 h, 12 en haut pour les solaires,
+    /// heure latine 0 en bas pour le latin.
     public init(instant: Date, longitudeDeg: Double, latitudeDeg: Double?, timeZone: TimeZone,
-                night: NightSetting = .civil, dial: DialKind) {
+                night: NightSetting = .civil, dial: DialKind, layout: DialLayout = DialLayout()) {
+        let zero: ZeroPosition?
+        if dial == .latin {
+            zero = layout.cycleHours == .twentyFour ? nil : (layout.zeroPosition ?? .bottom)
+        } else {
+            zero = layout.zeroPosition
+        }
         self.init(instant: instant, longitudeDeg: longitudeDeg, latitudeDeg: latitudeDeg,
                   timeZone: timeZone, night: night, style: dial.style,
-                  solarMode: dial.solarMode, latinNoon: dial.latinNoon,
-                  usesLegalTime: dial.usesLegalTime)
+                  solarMode: dial.solarMode, usesLegalTime: dial.usesLegalTime,
+                  cycleHours: layout.cycleHours, zeroPosition: zero,
+                  minuteHand: layout.minuteHand && dial.style == .solar)
     }
 }

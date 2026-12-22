@@ -61,7 +61,7 @@ private enum DialPainter {
         if separators { drawRingSeparators(&context, ring: ring) }
         drawTicks(&context, style: state.effectiveStyle, ring: ring, theme: theme)
         if state.effectiveStyle != .solar {
-            drawNumerals(&context, noon: state.latinNoon, theme: theme)
+            drawNumerals(&context, originDeg: state.originDeg, theme: theme)
         }
         if let dayOfMonth {
             drawDateWindow(&context, day: dayOfMonth, theme: theme)
@@ -212,9 +212,9 @@ private enum DialPainter {
     }
 
     /// L’heure n occupe [n-1, n] de τ : son centre est à (n - 0,5) × 30°, décalé de 180° si midi est en haut.
-    private static func drawNumerals(_ context: inout GraphicsContext, noon: LatinNoon,
+    private static func drawNumerals(_ context: inout GraphicsContext, originDeg: Double,
                                      theme: DialTheme) {
-        let offset = noon == .top ? Double.pi : 0
+        let offset = originDeg * .pi / 180
         for (i, numeral) in roman.enumerated() {
             let a = (Double(i) + 0.5) * .pi / 6 + offset
             let point = CGPoint(x: 126 * sin(a), y: -126 * cos(a))

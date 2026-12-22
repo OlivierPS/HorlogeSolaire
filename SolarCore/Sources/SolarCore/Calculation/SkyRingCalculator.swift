@@ -26,7 +26,8 @@ public enum SkyRingCalculator {
         } else {
             morning = shownMin < 720
         }
-        let rot = isLatin ? (input.latinNoon == .top ? 0 : 180) : 0
+        let originDeg = Int(state.originDeg)
+        let rot = isLatin ? (originDeg + 180) % 360 : originDeg
 
         // Mode « near ». Côté nuit, la limite est le réglage « Night begins at ». Côté jour,
         // le dernier indice est l’heure dorée (+6°) si elle est affichée, sinon l’horizon
@@ -47,11 +48,6 @@ public enum SkyRingCalculator {
         let active = candidates.first { trueNow >= $0.lo && trueNow <= $0.hi }
         guard ringMode == .always || active != nil else { return .empty }
         let window = active ?? candidates[0]
-
-        // Cadran de 24 h : même origine que l’aiguille (repli polaire compris).
-        let originDeg = is24
-            ? Int(ClockCalculator.handOriginDeg(for: input, effectiveStyle: state.effectiveStyle))
-            : 0
 
         var zones = [SkyZone?](repeating: nil, count: 360)
         for k in 0..<360 {

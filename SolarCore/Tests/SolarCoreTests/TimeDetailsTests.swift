@@ -44,7 +44,7 @@ import Testing
     }
 
     @Test func latinDialsUseTrueSolarTime() {
-        let (d, _) = make(.latinTwoHandsZeroBottom)
+        let (d, _) = make(.latin)
         #expect(d.reference == .trueSolar)
         #expect(make(.meanSolar).0.reference == .meanSolar)
     }

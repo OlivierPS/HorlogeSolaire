@@ -18,7 +18,7 @@ import Testing
     private func ring(_ options: RingOptions?) -> SkyRing {
         let instant = civilToInstant(year: 2026, month: 12, day: 13, hour: 20, minute: 0, timeZone: Self.london)
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                               timeZone: Self.london, night: .nautical, dial: .latinTwoHandsZeroBottom)
+                               timeZone: Self.london, night: .nautical, dial: .latin)
         let state = ClockCalculator.state(for: input)
         if let options {
             return SkyRingCalculator.ring(for: state, input: input, mode: .always,

@@ -36,8 +36,7 @@ struct DialDisplay: OptionSet, Hashable {
     static func firstLaunch(for dial: DialKind) -> DialDisplay {
         var options: DialDisplay = [.place, .legalTime, .condition, .secondHand]
         switch dial {
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
+        case .latin:
             options.insert(.readout)
         default:
             break
@@ -81,13 +80,5 @@ struct DialDisplay: OptionSet, Hashable {
 
 extension DialKind {
     /// Vrai pour les cadrans qui peuvent afficher une heure latine.
-    var isLatin: Bool {
-        switch self {
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
-            true
-        default:
-            false
-        }
-    }
+    var isLatin: Bool { self == .latin }
 }

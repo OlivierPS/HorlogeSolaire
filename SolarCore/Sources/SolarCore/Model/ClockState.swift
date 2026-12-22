@@ -32,7 +32,10 @@ public struct ClockState: Sendable, Equatable {
     public let dayLength: DayLength?
     public let latinHour: LatinHour?
     public let currentZone: SkyZone?
-    public let latinNoon: LatinNoon
+    /// Durée d'un tour de cadran.
+    public let cycleHours: CycleHours
+    /// Angle de l'origine de l'échelle (0 = haut, sens horaire), repli polaire compris.
+    public let originDeg: Double
     public let hands: HandAngles
     /// Le Soleil est au-dessus de l'horizon (heure vraie). Nil sans latitude.
     public let isDaytime: Bool?

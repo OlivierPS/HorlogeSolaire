@@ -53,10 +53,7 @@ private extension DialKind {
         case .trueSolar: "True solar time"
         case .meanSolar: "Mean solar time"
         case .legal: "Legal time"
-        case .latinIndexZeroBottom: "Latin, index, 0:00 at bottom"
-        case .latinIndexZeroTop: "Latin, index, 0:00 at top"
-        case .latinTwoHandsZeroBottom: "Latin, two hands, 0:00 at bottom"
-        case .latinTwoHandsZeroTop: "Latin, two hands, 0:00 at top"
+        case .latin: "Latin hours"
         }
     }
 }

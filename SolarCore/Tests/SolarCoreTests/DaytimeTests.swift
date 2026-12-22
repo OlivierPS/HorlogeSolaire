@@ -39,7 +39,7 @@ import Testing
 
     @Test func boundariesFollowTheSunNotTheDisplayedTime() {
         let k = keyInstants()
-        for dial in [DialKind.trueSolar, .meanSolar, .latinIndexZeroBottom, .latinTwoHandsZeroTop] {
+        for dial in [DialKind.trueSolar, .meanSolar, .latin, .latin] {
             #expect(state(dial, k.sunrise.addingTimeInterval(-120)).isDaytime == false, "before sunrise \(dial)")
             #expect(state(dial, k.sunrise.addingTimeInterval(120)).isDaytime == true, "after sunrise \(dial)")
             #expect(state(dial, k.sunset.addingTimeInterval(-120)).isDaytime == true, "before sunset \(dial)")
@@ -50,7 +50,7 @@ import Testing
     @Test func latinDialsAgreeWithTauBelowTwelve() {
         let k = keyInstants()
         for step in 0..<40 {
-            let s = state(.latinTwoHandsZeroBottom, k.noon.addingTimeInterval(Double(step) * 2147))
+            let s = state(.latin, k.noon.addingTimeInterval(Double(step) * 2147))
             guard let tau = s.tau else { continue }
             if abs(tau - 12) < 0.02 || tau < 0.02 || tau > 23.98 { continue }
             #expect(s.isDaytime == (tau < 12), "step \(step), tau \(tau)")

@@ -24,8 +24,8 @@ import Testing
     }
 
     @Test func matchesPrototypeSnapshot() throws {
-        let s = ClockCalculator.state(for: input(style: .latinTwoHands))
-        #expect(s.effectiveStyle == .latinTwoHands)
+        let s = ClockCalculator.state(for: input(style: .latinIndex))
+        #expect(s.effectiveStyle == .latinIndex)
         #expect(hms(Double(s.utcSeconds) + s.utcOffsetMin * 60) == "20:00:00")
         #expect(s.utcOffsetMin == 0)
         #expect(hms(s.meanSeconds) == "20:00:00")
@@ -58,7 +58,7 @@ import Testing
     }
 
     @Test func fallsBackToSolarWithoutSunEvents() {
-        let polar = ClockCalculator.state(for: input(style: .latinTwoHands, lat: 89, m: 6, d: 21))
+        let polar = ClockCalculator.state(for: input(style: .latinIndex, lat: 89, m: 6, d: 21))
         #expect(polar.effectiveStyle == .solar)
         #expect(polar.tau == nil)
         #expect(polar.dayLength == .polarDay)

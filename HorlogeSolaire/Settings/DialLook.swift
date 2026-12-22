@@ -21,8 +21,7 @@ extension DialKind {
     /// Groupe de réglages : les quatre cadrans latins partagent le même jeu.
     var settingsGroup: String {
         switch self {
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop:
+        case .latin:
             "latin"
         default:
             rawValue

@@ -160,8 +160,7 @@ private extension DialKind {
         switch self {
         case .trueSolar: "True solar time"
         case .meanSolar: "Mean solar time"
-        case .latinIndexZeroBottom, .latinIndexZeroTop,
-             .latinTwoHandsZeroBottom, .latinTwoHandsZeroTop: "Latin hours"
+        case .latin: "Latin hours"
         case .legal: "Legal time"
         }
     }
