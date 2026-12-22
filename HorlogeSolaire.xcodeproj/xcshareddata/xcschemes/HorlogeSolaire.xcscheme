@@ -58,7 +58,7 @@
          </CommandLineArgument>
       </CommandLineArguments>
       <LocationScenarioReference
-         identifier = "Paris, France"
+         identifier = "com.apple.dt.IDEFoundation.CurrentLocationScenarioIdentifier"
          referenceType = "1">
       </LocationScenarioReference>
    </LaunchAction>

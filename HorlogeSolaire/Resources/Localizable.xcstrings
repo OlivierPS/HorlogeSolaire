@@ -359,7 +359,14 @@
       }
     },
     "Device" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil"
+          }
+        }
+      }
     },
     "Dial" : {
       "localizations" : {
@@ -458,22 +465,24 @@
             "state" : "new",
             "value" : "Filled from %1$@, the nearest listed city, %2$lld km away."
           }
-        }
-      }
-    },
-    "Find name & time zone" : {
-      "extractionState" : "stale",
-      "localizations" : {
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déterminer le nom et le fuseau horaire"
+            "value" : "Renseigné d’après %@, la ville répertoriée la plus proche, à %lld km."
           }
         }
       }
     },
     "Find nearby city" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver une ville proche"
+          }
+        }
+      }
     },
     "Global maximum" : {
       "localizations" : {
@@ -955,40 +964,6 @@
         }
       }
     },
-    "Nearest listed city is %@, %lld km away. The time zone may be wrong." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nearest listed city is %1$@, %2$lld km away. The time zone may be wrong."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ville trouvée la plus proche est %@, à %lld km. Le fuseau horaire n’est pas forcément correct."
-          }
-        }
-      }
-    },
-    "Nearest listed city: %@, %lld km away. Time zone set from it: check it near borders." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Nearest listed city: %1$@, %2$lld km away. Time zone set from it: check it near borders."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ville listée la plus proche : %@, à %lld km. Fuseau horaire déduit de cette ville : à vérifier, si près d’une frontière."
-          }
-        }
-      }
-    },
     "Next Dial" : {
       "localizations" : {
         "fr" : {
@@ -1292,6 +1267,12 @@
             "state" : "new",
             "value" : "The nearest listed city, %1$@, is %2$lld km away: too far to be used."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ville répertoriée la plus proche, %@, est à %lld km : trop loin pour être utilisée."
+          }
         }
       }
     },
@@ -1385,19 +1366,15 @@
         }
       }
     },
-    "Use “%@” as name" : {
-      "extractionState" : "stale",
+    "Use device time zone" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser « %@ » comme nom"
+            "value" : "Utiliser le fuseau de l’appareil."
           }
         }
       }
-    },
-    "Use device time zone" : {
-
     },
     "Version %@" : {
       "localizations" : {

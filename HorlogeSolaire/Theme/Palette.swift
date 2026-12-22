@@ -85,7 +85,7 @@ enum Palette {
     static let zoneNautical = Color.oklch(0.64, 0.15, 255)
     static let zoneAstronomical = Color.oklch(0.47, 0.15, 265)
     static let zoneNight = Color.oklch(0.32, 0.09, 272)
-    static let stripDay = Color.oklch(0.854, 0.045, 93)
+    static let stripDay = Color.oklch(0.95, 0.02, 95)
     static let tickOnLight = dialLow
     static let tickOnDark = Color.oklch(0.865, 0.020, 88)
 
