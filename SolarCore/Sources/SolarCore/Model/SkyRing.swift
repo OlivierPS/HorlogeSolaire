@@ -44,9 +44,10 @@ public struct SkyRing: Sendable, Equatable {
     }
 
     /// Zone sous une graduation (nil pour les graduations d'heures et pour le jour).
-    public func tickZone(index: Int, count: Int) -> SkyZone? {
-        let perHour = count / 12
-        if index % perHour == 0 { return nil }
+    /// `hoursPerTurn` : 12 (cadran de 12 h) ou 24 ; `count` doit être un multiple de `hoursPerTurn`.
+    public func tickZone(index: Int, count: Int, hoursPerTurn: Int = 12) -> SkyZone? {
+        let perHour = count / hoursPerTurn
+        if perHour == 0 || index % perHour == 0 { return nil }
         let k = Int((Double(index) * 360 / Double(count)).rounded()) % 360
         return zones[k]
     }

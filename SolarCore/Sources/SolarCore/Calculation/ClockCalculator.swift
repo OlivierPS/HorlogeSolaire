@@ -89,7 +89,7 @@ public enum ClockCalculator {
 
     /// Angle de l’origine de l’échelle (0 = haut, sens horaire). Au repli polaire d’un cadran latin sur le solaire,
     /// le solaire de 24 h garde midi là où il était (origine du latin − 90°) ; celui de 12 h garde le 12 en haut.
-    private static func handOriginDeg(for input: ClockInput, effectiveStyle: DialStyle) -> Double {
+    static func handOriginDeg(for input: ClockInput, effectiveStyle: DialStyle) -> Double {
         let requested = input.resolvedZeroPosition.degrees
         guard effectiveStyle == .solar, input.style != .solar else { return requested }
         return input.cycleHours == .twentyFour ? floorMod(requested - 90, 360) : 0

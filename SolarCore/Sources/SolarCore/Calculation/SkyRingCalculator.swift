@@ -12,12 +12,14 @@ public enum SkyRingCalculator {
         guard ringMode != .off else { return .empty }
 
         let isLatin = state.effectiveStyle != .solar
+        let is24 = input.cycleHours == .twentyFour
         let decl = state.declRad
         let h0 = state.h0
         let shiftSeconds = floorMod(state.trueSeconds - state.shownSeconds + 43_200, 86_400) - 43_200
         let shift = isLatin ? 0 : shiftSeconds / 60
         let shownMin = state.shownSeconds / 60
 
+        // Cadran de 12 h : demi-jour affiché (matin ou soir) et rotation du latin.
         let morning: Bool
         if isLatin, let tau = state.tau {
             morning = tau >= 18 || tau < 6
@@ -30,30 +32,52 @@ public enum SkyRingCalculator {
         // le dernier indice est l’heure dorée (+6°) si elle est affichée, sinon l’horizon
         // (aube ou crépuscule civil). Matin : de 30 min avant la limite de nuit jusqu’au dernier
         // indice. Soir : de 30 min avant le premier indice jusqu’à la limite de nuit.
+        // Cadran de 24 h : les deux fenêtres existent ; seule celle où l’on se trouve est affichée.
         let nightEdgeDeg = input.night.thresholdDeg
         let dayEdgeDeg = options.showGoldenHour ? SolarConstants.goldenMaxDeg : SolarConstants.horizonDeg
         let hNight = SolarGeometry.hourAngleDeg(altDeg: nightEdgeDeg, latDeg: lat, declRad: decl)
         let hDay = SolarGeometry.hourAngleDeg(altDeg: dayEdgeDeg, latDeg: lat, declRad: decl)
-        let w0 = morning ? 720 - 4 * hNight - windowLeadMin : 720 + 4 * hDay - windowLeadMin
-        let w1 = morning ? 720 - 4 * hDay : 720 + 4 * hNight
+        func edges(morning: Bool) -> (lo: Double, hi: Double) {
+            morning
+                ? (720 - 4 * hNight - windowLeadMin, 720 - 4 * hDay)
+                : (720 + 4 * hDay - windowLeadMin, 720 + 4 * hNight)
+        }
         let trueNow = state.trueSeconds / 60
-        guard ringMode == .always || (trueNow >= w0 && trueNow <= w1) else { return .empty }
+        let candidates = is24 ? [edges(morning: true), edges(morning: false)] : [edges(morning: morning)]
+        let active = candidates.first { trueNow >= $0.lo && trueNow <= $0.hi }
+        guard ringMode == .always || active != nil else { return .empty }
+        let window = active ?? candidates[0]
+
+        // Cadran de 24 h : même origine que l’aiguille (repli polaire compris).
+        let originDeg = is24
+            ? Int(ClockCalculator.handOriginDeg(for: input, effectiveStyle: state.effectiveStyle))
+            : 0
 
         var zones = [SkyZone?](repeating: nil, count: 360)
         for k in 0..<360 {
             let tm: Double
-            if isLatin {
-                let tau = floorMod((morning ? 0 : 12) + (Double(k) + 0.5) / 30 - 6, 24)
-                tm = LatinHours.trueMin(tau: tau, h0: h0)
+            let slot: Int
+            if is24 {
+                // Un degré = 4 min d’échelle affichée (solaire) ou 1/15 d’heure latine.
+                tm = isLatin
+                    ? LatinHours.trueMin(tau: (Double(k) + 0.5) / 15, h0: h0)
+                    : 4 * Double(k) + 2 + shift
+                slot = (k + originDeg) % 360
             } else {
-                tm = (morning ? 0 : 720) + 2 * Double(k) + 1 + shift
+                if isLatin {
+                    let tau = floorMod((morning ? 0 : 12) + (Double(k) + 0.5) / 30 - 6, 24)
+                    tm = LatinHours.trueMin(tau: tau, h0: h0)
+                } else {
+                    tm = (morning ? 0 : 720) + 2 * Double(k) + 1 + shift
+                }
+                slot = (k + rot) % 360
             }
-            if ringMode == .always || (tm >= w0 && tm <= w1) {
+            if ringMode == .always || (tm >= window.lo && tm <= window.hi) {
                 let zone = SkyZones.zone(trueMin: tm, latDeg: lat, declRad: decl, night: input.night)
                 let hidden = zone == .day
                     || (zone == .night && !options.showNight)
                     || (zone == .gold && !options.showGoldenHour)
-                zones[(k + rot) % 360] = hidden ? nil : zone
+                zones[slot] = hidden ? nil : zone
             }
         }
         return SkyRing(zones: zones)
