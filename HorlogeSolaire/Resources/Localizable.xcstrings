@@ -113,7 +113,14 @@
       }
     },
     "Back to main location" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au lieu principal"
+          }
+        }
+      }
     },
     "Back to now" : {
       "localizations" : {
@@ -121,17 +128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retour à maintenant"
-          }
-        }
-      }
-    },
-    "Back to reference place" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retour au lieu de référence"
           }
         }
       }
@@ -362,6 +358,9 @@
         }
       }
     },
+    "Device" : {
+
+    },
     "Dial" : {
       "localizations" : {
         "fr" : {
@@ -452,7 +451,18 @@
         }
       }
     },
+    "Filled from %@, the nearest listed city, %lld km away." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Filled from %1$@, the nearest listed city, %2$lld km away."
+          }
+        }
+      }
+    },
     "Find name & time zone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -461,6 +471,9 @@
           }
         }
       }
+    },
+    "Find nearby city" : {
+
     },
     "Global maximum" : {
       "localizations" : {
@@ -943,6 +956,7 @@
       }
     },
     "Nearest listed city is %@, %lld km away. The time zone may be wrong." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -959,6 +973,7 @@
       }
     },
     "Nearest listed city: %@, %lld km away. Time zone set from it: check it near borders." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1270,6 +1285,16 @@
         }
       }
     },
+    "The nearest listed city, %@, is %lld km away: too far to be used." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The nearest listed city, %1$@, is %2$lld km away: too far to be used."
+          }
+        }
+      }
+    },
     "Time" : {
       "localizations" : {
         "fr" : {
@@ -1361,6 +1386,7 @@
       }
     },
     "Use “%@” as name" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1369,6 +1395,9 @@
           }
         }
       }
+    },
+    "Use device time zone" : {
+
     },
     "Version %@" : {
       "localizations" : {
