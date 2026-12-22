@@ -432,27 +432,12 @@
         }
       }
     },
-    "Exploration: the clock shows this place at 12:00 legal time. Your Main location is unchanged." : {
-      "extractionState" : "stale",
+    "Exploration: the clock shows this place in real time. Main location is unchanged." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exploration : l’horloge affiche ce lieu à 12:00, heure légale. Votre lieu principal reste inchangé."
-          }
-        }
-      }
-    },
-    "Exploration: the clock shows this place at the same local time as your Main location. Main location is unchanged." : {
-
-    },
-    "Fifth location" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cinquième lieu"
+            "value" : "Exploration : l’horloge affiche ce lieu en temps réel. Le lieu principal n’est pas modifié."
           }
         }
       }
@@ -473,17 +458,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déterminer le nom et le fuseau horaire"
-          }
-        }
-      }
-    },
-    "Fourth location" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quatrième lieu"
           }
         }
       }
@@ -509,7 +483,14 @@
       }
     },
     "Go" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aller là"
+          }
+        }
+      }
     },
     "Golden hour" : {
       "localizations" : {
@@ -741,17 +722,6 @@
         }
       }
     },
-    "Load" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charger"
-          }
-        }
-      }
-    },
     "Local maximum" : {
       "localizations" : {
         "fr" : {
@@ -793,10 +763,24 @@
       }
     },
     "Location 4" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieu 4"
+          }
+        }
+      }
     },
     "Location 5" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieur 5"
+          }
+        }
+      }
     },
     "Location access is denied. Allow it in the system privacy settings." : {
       "localizations" : {
@@ -1206,17 +1190,6 @@
         }
       }
     },
-    "Show on clock" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher sur l’horloge"
-          }
-        }
-      }
-    },
     "Solstices & equinoxes" : {
       "localizations" : {
         "fr" : {
@@ -1393,17 +1366,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser « %@ » comme nom"
-          }
-        }
-      }
-    },
-    "Use device time zone" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser le fuseau horaire de l’appareil"
           }
         }
       }

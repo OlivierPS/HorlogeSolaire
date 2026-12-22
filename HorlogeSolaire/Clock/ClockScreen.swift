@@ -198,38 +198,27 @@ struct ClockScreen: View {
         return formatter.string(from: instant)
     }
 
-    /// Même heure murale (secondes comprises) que dans le fuseau de référence, relue dans le fuseau du lieu exploré.
-    private static func wallClockInstant(from now: Date, reference: TimeZone, in target: TimeZone) -> Date {
-        var source = Calendar(identifier: .gregorian)
-        source.timeZone = reference
-        let parts = source.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
-        var destination = Calendar(identifier: .gregorian)
-        destination.timeZone = target
-        return destination.date(from: parts) ?? now
-    }
-
     // MARK: - Contenu
 
     /// Toute la mise en page pour l’instant `date` (fourni par le `TimelineView`, une fois par seconde).
-    /// 1. Détermine l’instant à afficher : heure fixée à la main > exploration d’un lieu > heure réelle.
+    /// 1. Détermine l’instant à afficher : heure ou date explorée, sinon l’heure réelle (dans le fuseau du lieu affiché).
     /// 2. Calcule l’état de l’horloge et tout ce qui en découle (anneau, bande, détails, ciel).
     /// 3. Dispose l’horloge et, s’il y en a un, le panneau ouvert (côte à côte en large, empilés en étroit).
     private func content(at liveDate: Date) -> some View {
         let date = ScreenshotClock.apply(liveDate)
-        let referenceZone = memory.main.timeZone ?? .current
         let placeZone = activePlace.timeZone ?? .current
         let instant: Date
         if let timeExploration {
-            instant = timeExploration.instant(now: date, reference: referenceZone, in: placeZone)
-        } else if isExploring {
-            instant = Self.wallClockInstant(from: date, reference: referenceZone, in: placeZone)
+            // Heure murale : fixée à la main, ou celle du lieu affiché (l’horloge tourne) avec la date choisie.
+            instant = timeExploration.instant(now: date, reference: placeZone, in: placeZone)
         } else {
+            // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
         let input = activePlace.input(at: instant, dial: dial, night: night)
         let state = ClockCalculator.state(for: input)
         let ring = SkyRingCalculator.ring(
-            for: state, input: input, mode: ringMode, dateIsFixed: isExploring || isTimeFixed,
+            for: state, input: input, mode: ringMode, dateIsFixed: isTimeFixed,
             options: RingOptions(showGoldenHour: showGoldenHour, showNight: false))
         let strip = SkyStripCalculator.strip(for: state, input: input)
         let details = TimeDetailsCalculator.details(for: state, input: input)
@@ -555,7 +544,7 @@ struct ClockScreen: View {
             if panel == .settings {
                 SettingsPanel(memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
-                              timeZone: memory.main.timeZone ?? .current)
+                              timeZone: activePlace.timeZone ?? .current)
             }
         }
         // Un tap dans un panneau ne le ferme pas : il ne remonte pas au tap de l’écran.

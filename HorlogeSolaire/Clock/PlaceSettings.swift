@@ -35,7 +35,7 @@ struct PlaceSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if isExploring {
-                Text("Exploration: the clock shows this place at the same local time as your Main location. Main location is unchanged.")
+                Text("Exploration: the clock shows this place in real time. Main location is unchanged.")
                     .font(.caption)
                     .foregroundStyle(Palette.gold)
                     .fixedSize(horizontal: false, vertical: true)
