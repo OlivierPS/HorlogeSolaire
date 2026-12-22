@@ -1409,6 +1409,9 @@
         }
       }
     },
+    "Weekday" : {
+
+    },
     "Whole app" : {
       "localizations" : {
         "fr" : {

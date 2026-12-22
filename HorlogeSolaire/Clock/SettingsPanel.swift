@@ -115,6 +115,7 @@ private struct DialDisplayEditor: View {
                 Toggle("Second hand", isOn: $options.flag(.secondHand))
             }
             Toggle("Date", isOn: $options.absent(.dateHidden))
+            Toggle("Weekday", isOn: $options.flag(.weekday))
             if dial.isLatin {
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
             }

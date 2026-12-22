@@ -52,6 +52,7 @@ struct ClockScreen: View {
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     private var showLatinName: Bool { !options.contains(.latinNameHidden) }
+    private var showWeekday: Bool { options.contains(.weekday) }
 
     // MARK: - État de l’interface
 
@@ -247,7 +248,13 @@ struct ClockScreen: View {
         } else {
             legalTime = nil
         }
-        let dayOfMonth: Int? = showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
+        // Cadran latin : la date se lit sous le cadran. Autres cadrans : fenêtres du quantième et du jour.
+        let dateInDial = !dial.isLatin
+        let shownDay: Int? = showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
+        let shownWeekday: Int? = showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
+        let dayOfMonth: Int? = dateInDial ? shownDay : nil
+        let weekday: Int? = dateInDial ? shownWeekday : nil
+        let dateLine: String? = dateInDial ? nil : DialDateText.line(weekday: shownWeekday, day: shownDay)
 
         return VStack(spacing: 12) {
             GeometryReader { geo in
@@ -260,7 +267,7 @@ struct ClockScreen: View {
                 layout {
                     clockColumn(state: state, ring: ring, secondHand: secondHand, legalTime: legalTime,
                                 strip: strip, condition: shownCondition, dayOfMonth: dayOfMonth,
-                                compact: short)
+                                weekday: weekday, dateLine: dateLine, compact: short)
                     if let openPanel {
                         // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
                         // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
@@ -288,10 +295,12 @@ struct ClockScreen: View {
     /// `compact` réduit la bande du ciel quand la hauteur manque.
     private func clockColumn(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
                              legalTime: String?, strip: SkyStrip?, condition: SkyCondition?,
-                             dayOfMonth: Int?, compact: Bool) -> some View {
+                             dayOfMonth: Int?, weekday: Int?, dateLine: String?,
+                             compact: Bool) -> some View {
         VStack(spacing: 8) {
             titleLabel
-            dialArea(state: state, ring: ring, secondHand: secondHand, dayOfMonth: dayOfMonth)
+            dialArea(state: state, ring: ring, secondHand: secondHand, dayOfMonth: dayOfMonth,
+                     weekday: weekday)
             let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
             let nameShown = showLatinName && latinName != nil
             if showReadout || nameShown {
@@ -312,6 +321,14 @@ struct ClockScreen: View {
                     }
                 }
                 .transition(.opacity)
+            }
+            if let dateLine {
+                Text(verbatim: dateLine)
+                    .font(.system(size: infoSize))
+                    .foregroundStyle(Palette.textMid)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .transition(.opacity)
             }
             if let legalTime, !(isExploring || isTimeFixed) {
                 Text(verbatim: legalTime)
@@ -388,6 +405,7 @@ struct ClockScreen: View {
         .animation(.easeInOut(duration: 0.3), value: showLegalTime)
         .animation(.easeInOut(duration: 0.3), value: condition != nil)
         .animation(.easeInOut(duration: 0.3), value: showLatinName)
+        .animation(.easeInOut(duration: 0.3), value: dateLine != nil)
 }
 
     /// Nom du lieu ; jumelles et or quand le lieu est exploré.
@@ -441,12 +459,13 @@ struct ClockScreen: View {
     /// - tout le reste, y compris les coins du carré, relève du tap de l’écran (voir `body`).
     /// Les boutons sont dans l’`overlay` de la zone entière : ils sont au-dessus du cadran quand ils sont visibles.
     private func dialArea(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
-                          dayOfMonth: Int?) -> some View {
+                          dayOfMonth: Int?, weekday: Int?) -> some View {
         GeometryReader { geo in
             let side = max(0, min(geo.size.width, geo.size.height))
             ZStack {
                 DialView(state: state, ring: ring, dayNight: dayNight, background: dialBackground,
-                         handStyle: handStyle, secondHand: secondHand, dayOfMonth: dayOfMonth)
+                         handStyle: handStyle, secondHand: secondHand, dayOfMonth: dayOfMonth,
+                         weekday: weekday)
                     .id(dial)
                     // Changement de cadran : glissement, ou simple fondu si Reduce Motion est actif.
                     .transition(reduceMotion ? .opacity : .push(from: slideEdge))

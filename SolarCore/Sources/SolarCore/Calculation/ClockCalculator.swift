@@ -76,16 +76,30 @@ public enum ClockCalculator {
             isDaytime: daytime, isLegalTime: isLegal)
     }
 
-    /// Jour du mois de l’heure affichée par le cadran : il change à minuit de l’échelle
+    /// Jour civil (minuit UTC) de l’heure affichée par le cadran : il change à minuit de l’échelle
     /// de temps affichée (légale, moyenne ou vraie ; les cadrans latins suivent l’heure vraie).
-    public static func dayOfMonth(for state: ClockState, input: ClockInput) -> Int {
+    private static func shownDay(for state: ClockState, input: ClockInput) -> Date {
         let whole = Int(floor(input.instant.timeIntervalSince1970))
         let delta = floorMod(state.shownSeconds - Double(state.utcSeconds) + 43_200, 86_400) - 43_200
         let shifted = Double(state.utcSeconds) + delta
         let days = (whole - state.utcSeconds) / 86_400 + Int(floor(shifted / 86_400))
+        return Date(timeIntervalSince1970: Double(days) * 86_400)
+    }
+
+    private static var utcCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
-        return calendar.component(.day, from: Date(timeIntervalSince1970: Double(days) * 86_400))
+        return calendar
+    }
+
+    /// Jour du mois de l’heure affichée par le cadran.
+    public static func dayOfMonth(for state: ClockState, input: ClockInput) -> Int {
+        utcCalendar.component(.day, from: shownDay(for: state, input: input))
+    }
+
+    /// Jour de la semaine de l’heure affichée : 1 = dimanche … 7 = samedi (calendrier grégorien).
+    public static func weekday(for state: ClockState, input: ClockInput) -> Int {
+        utcCalendar.component(.weekday, from: shownDay(for: state, input: input))
     }
 
     /// Angle de l’origine de l’échelle (0 = haut, sens horaire). Au repli polaire d’un cadran latin sur le solaire,

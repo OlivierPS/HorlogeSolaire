@@ -17,6 +17,7 @@ struct DialView: View {
     var handStyle: HandStyle = .dauphine
     var secondHand: SecondHandMode = .hidden
     var dayOfMonth: Int? = nil
+    var weekday: Int? = nil
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
@@ -30,7 +31,7 @@ struct DialView: View {
                 context.scaleBy(x: scale, y: scale)
                 DialPainter.draw(into: &context, state: state, ring: ring,
                                  dayNight: dayNight, background: background,
-                                 dayOfMonth: dayOfMonth, handStyle: handStyle,
+                                 dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
                                  separators: differentiateWithoutColor)
             }
             switch secondHand {
@@ -48,7 +49,7 @@ private enum DialPainter {
 
     static func draw(into context: inout GraphicsContext, state: ClockState,
                      ring: SkyRing, dayNight: DayNightStyle, background: DialBackground,
-                     dayOfMonth: Int?, handStyle: HandStyle, separators: Bool) {
+                     dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle, separators: Bool) {
         let theme = DialTheme.resolve(background: background, dayNight: dayNight,
                                       isDaytime: state.isDaytime)
         drawBezelAndFace(&context, theme: theme)
@@ -62,6 +63,9 @@ private enum DialPainter {
         drawTicks(&context, state: state, ring: ring, theme: theme)
         if state.effectiveStyle != .solar {
             drawNumerals(&context, state: state, theme: theme)
+        }
+        if let weekday {
+            drawWeekdayWindow(&context, weekday: weekday, theme: theme)
         }
         if let dayOfMonth {
             drawDateWindow(&context, day: dayOfMonth, theme: theme)
@@ -242,11 +246,27 @@ private enum DialPainter {
     }
 
     /// Quantième classique à 3 h : ouverture entre x = 100 et 140, centrée sur l’axe, à 8 unités
-    /// de l’index des heures (extrémité interne en 148). Pas de bord : seulement l’ombre de la
-    /// découpe. Dessinée avant les aiguilles.
+    /// de l’index des heures (extrémité interne en 148). Dessinée avant les aiguilles.
     private static func drawDateWindow(_ context: inout GraphicsContext, day: Int, theme: DialTheme) {
+        let label = Text(String(day))
+            .font(.system(size: 18, weight: .medium, design: .serif))
+            .monospacedDigit()
+            .foregroundStyle(theme.tickHour)
+        drawWindow(&context, rect: CGRect(x: 100, y: -13, width: 40, height: 26), label: label, theme: theme)
+    }
+
+    /// Jour de la semaine, à gauche du quantième : même fenêtre, de x = 50 à 96 (4 unités d’écart).
+    private static func drawWeekdayWindow(_ context: inout GraphicsContext, weekday: Int, theme: DialTheme) {
+        let label = Text(DialDateText.shortWeekday(weekday).uppercased())
+            .font(.system(size: 14, weight: .medium, design: .serif))
+            .foregroundStyle(theme.tickHour)
+        drawWindow(&context, rect: CGRect(x: 50, y: -13, width: 46, height: 26), label: label, theme: theme)
+    }
+
+    /// Fenêtre de montre : pas de bord, seulement l’ombre de la découpe.
+    private static func drawWindow(_ context: inout GraphicsContext, rect: CGRect, label: Text,
+                                   theme: DialTheme) {
         let style = theme.dateWindow
-        let rect = CGRect(x: 100, y: -13, width: 40, height: 26)
         let window = Path(roundedRect: rect, cornerRadius: 2.5)
         let topDepth = 7.0
         let leftDepth = 5.0
@@ -254,11 +274,7 @@ private enum DialPainter {
         context.drawLayer { layer in
             layer.clip(to: window)
             layer.fill(window, with: .color(style.disc))
-            layer.draw(Text(String(day))
-                            .font(.system(size: 18, weight: .medium, design: .serif))
-                            .monospacedDigit()
-                            .foregroundStyle(theme.tickHour),
-                       at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
+            layer.draw(label, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
             layer.fill(Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: topDepth)),
                        with: .linearGradient(shadowGradient(style, scale: 1),
                                              startPoint: CGPoint(x: rect.midX, y: rect.minY),
@@ -375,7 +391,9 @@ private func previewDial(_ dial: DialKind, hands: HandStyle) -> some View {
                            timeZone: place.timeZone ?? .gmt, dial: dial)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
-    return DialView(state: state, ring: ring, dayNight: .symbol, handStyle: hands)
+    return DialView(state: state, ring: ring, dayNight: .symbol, handStyle: hands,
+                    dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input),
+                    weekday: ClockCalculator.weekday(for: state, input: input))
         .padding(24)
         .frame(width: 480, height: 480)
         .background(Palette.pageBackground)

@@ -24,6 +24,8 @@ struct DialDisplay: OptionSet, Hashable {
     static let dateHidden  = DialDisplay(rawValue: 1 << 7)
     /// Bit inversé : absent = nom de l’heure latine affiché. Les jeux déjà enregistrés le montrent donc sans migration.
     static let latinNameHidden = DialDisplay(rawValue: 1 << 8)
+    /// Jour de la semaine : fenêtre à gauche du quantième (cadrans non latins), ou texte sous le cadran (latin).
+    static let weekday = DialDisplay(rawValue: 1 << 9)
 
     /// Clé UserDefaults propre au cadran. Les quatre variantes latines partagent le même jeu.
     static func key(for dial: DialKind) -> String {
