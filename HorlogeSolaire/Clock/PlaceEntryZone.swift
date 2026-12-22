@@ -11,8 +11,8 @@ import SolarCore
 import CoreLocation
 
 /// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton « Go ».
-/// « Find name & time zone » et « Use device time zone » n’apparaissent que lorsque les coordonnées
-/// ont été modifiées à la main depuis le dernier remplissage.
+/// « Find name & time zone » n’apparaît que lorsque les coordonnées ont été modifiées à la main
+/// depuis le dernier remplissage, et disparaît une fois la recherche aboutie.
 struct PlaceEntryZone: View {
     @Binding var draft: PlaceDraft
     /// Lieu actuellement affiché sur l’horloge : « Go » est grisé quand la saisie est déjà affichée.
@@ -49,12 +49,6 @@ struct PlaceEntryZone: View {
         CoordinateParser.parse(draft.longitudeText, axis: .longitude) == nil
     }
 
-    /// Le fuseau de l’appareil n’est proposé que si les coordonnées ont été changées à la main
-    /// et que le fuseau choisi n’est pas déjà celui de l’appareil.
-    private var showsDeviceButton: Bool {
-        draft.coordinatesEditedByHand && draft.timeZoneID != TimeZone.current.identifier
-    }
-
     /// La recherche du nom et du fuseau n’est proposée que si les coordonnées ont été changées à la main.
     private var showsFindButton: Bool {
         draft.coordinatesEditedByHand && working?.latitudeDeg != nil
@@ -88,7 +82,12 @@ struct PlaceEntryZone: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Palette.textDim)
             }
-            SettingsField("Time zone") { zoneRow }
+            SettingsField("Time zone") {
+                HStack {
+                    zonePicker
+                    Spacer(minLength: 0)
+                }
+            }
             if showsFindButton { findButton }
             findMessages
             fillRow
@@ -114,32 +113,6 @@ struct PlaceEntryZone: View {
         }
         .labelsHidden()
         .pickerStyle(.menu)
-    }
-
-    /// Le sélecteur de fuseau ; à sa droite, « Use device time zone » quand il est proposé.
-    /// Le sélecteur de fuseau ; juste à sa droite, « Use device time zone » quand il est proposé.
-    @ViewBuilder
-    private var zoneRow: some View {
-        if showsDeviceButton {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { zonePicker; deviceButton(short: false); Spacer(minLength: 0) }
-                HStack(spacing: 8) { zonePicker; deviceButton(short: true); Spacer(minLength: 0) }
-                VStack(alignment: .leading, spacing: 8) { zonePicker; deviceButton(short: false) }
-            }
-        } else {
-            HStack { zonePicker; Spacer(minLength: 0) }
-        }
-    }
-
-    private func deviceButton(short: Bool) -> some View {
-        Button {
-            draft.timeZoneID = TimeZone.current.identifier
-        } label: {
-            Label(short ? "Device" : "Use device time zone", systemImage: "globe")
-        }
-        .accessibilityLabel("Use device time zone")
-        .goldBordered()
-        .fixedSize()
     }
 
     private var findButton: some View {
@@ -249,9 +222,9 @@ struct PlaceEntryZone: View {
                     draft.name = city
                     suggestedName = nil
                 }
-                .buttonStyle(.borderless)
-                .font(.footnote)
-                .foregroundStyle(Palette.gold)
+                .goldBordered()
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -280,6 +253,7 @@ struct PlaceEntryZone: View {
     }
 
     /// Renseigne le fuseau d’après la ville de la base la plus proche, et le nom s’il est vide.
+    /// Une fois la recherche aboutie, le bouton disparaît (les coordonnées comptent comme remplies).
     private func findNameAndTimeZone() {
         guard let latitude = working?.latitudeDeg, let longitude = working?.longitudeDeg else { return }
         isFinding = true
@@ -291,6 +265,8 @@ struct PlaceEntryZone: View {
                 let km = Int(match.distanceKm.rounded())
                 findResult = km > 150 ? .far(city: match.city.name, km: km)
                                       : .found(city: match.city.name, km: km)
+                // Si les coordonnées ont changé pendant la recherche, le bouton reste proposé.
+                if draft.coordinateKey == findAnchor { draft.markCoordinatesFilled() }
             } else {
                 suggestedName = nil
                 findResult = .unavailable
