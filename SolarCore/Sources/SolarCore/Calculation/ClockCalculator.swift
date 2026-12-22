@@ -25,6 +25,7 @@ public enum ClockCalculator {
         let isLegal = !isLatin && input.usesLegalTime
         let shown = isLegal ? civil : (isMeanShown ? mean : trueSec)
         let t = floor(shown)
+        let originDeg = handOriginDeg(for: input, effectiveStyle: style)
 
         let tau = isLatin ? LatinHours.tau(trueMin: t / 60, h0: h0) : nil
         let text: String
@@ -70,7 +71,7 @@ public enum ClockCalculator {
             altitudeDeg: altitude, sunriseMin: sunrise, sunsetMin: sunset,
             dayLength: dayLength, latinHour: latinHour, currentZone: zone,
             latinNoon: input.latinNoon,
-            hands: hands(style: style, tau: tau, t: t, noon: input.latinNoon),
+            hands: hands(style: style, tau: tau, t: t, cycle: input.cycleHours, originDeg: originDeg),
             isDaytime: daytime, isLegalTime: isLegal)
     }
 
@@ -86,14 +87,25 @@ public enum ClockCalculator {
         return calendar.component(.day, from: Date(timeIntervalSince1970: Double(days) * 86_400))
     }
 
-    private static func hands(style: DialStyle, tau: Double?, t: Double, noon: LatinNoon) -> HandAngles {
-        let rot = noon == .top ? 180.0 : 0.0
+    /// Angle de l’origine de l’échelle (0 = haut, sens horaire). Au repli polaire d’un cadran latin sur le solaire,
+    /// le solaire de 24 h garde midi là où il était (origine du latin − 90°) ; celui de 12 h garde le 12 en haut.
+    private static func handOriginDeg(for input: ClockInput, effectiveStyle: DialStyle) -> Double {
+        let requested = input.resolvedZeroPosition.degrees
+        guard effectiveStyle == .solar, input.style != .solar else { return requested }
+        return input.cycleHours == .twentyFour ? floorMod(requested - 90, 360) : 0
+    }
+
+    private static func hands(style: DialStyle, tau: Double?, t: Double,
+                              cycle: CycleHours, originDeg: Double) -> HandAngles {
         guard style != .solar, let tau else {
-            return HandAngles(hourDeg: t.truncatingRemainder(dividingBy: 43_200) / 120,
+            if cycle == .twentyFour {
+                return HandAngles(hourDeg: nil, minuteDeg: floorMod(t / 240 + originDeg, 360))
+            }
+            return HandAngles(hourDeg: floorMod(t.truncatingRemainder(dividingBy: 43_200) / 120 + originDeg, 360),
                               minuteDeg: t.truncatingRemainder(dividingBy: 3600) / 10)
         }
-        let hourAngle = (tau.truncatingRemainder(dividingBy: 12) * 30 + rot)
-            .truncatingRemainder(dividingBy: 360)
+        let hours = Double(cycle.rawValue)
+        let hourAngle = floorMod(tau.truncatingRemainder(dividingBy: hours) * (360 / hours) + originDeg, 360)
         if style == .latinIndex {
             return HandAngles(hourDeg: nil, minuteDeg: hourAngle)
         }
