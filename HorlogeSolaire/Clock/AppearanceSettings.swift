@@ -74,7 +74,7 @@ private struct LookEditor: View {
                     $0 ? "Two" : "One"
                 }
             }
-            pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
+            pickerRow("Hands style", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
             pickerRow("Day/night indicator", selection: $dayNight,

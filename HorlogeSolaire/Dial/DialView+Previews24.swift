@@ -18,6 +18,14 @@ import SolarCore
     preview24(.trueSolar, layout: DialLayout(cycleHours: .twentyFour, minuteHand: true))
 }
 
+#Preview("Solar 24 h, two hands, no emphasis") {
+    makeDial(.trueSolar, layout: DialLayout(cycleHours: .twentyFour, minuteHand: true),
+             metrics: TickMetrics(twoHandsNumerals: .none))
+        .padding(24)
+        .frame(width: 480, height: 480)
+        .background(Palette.pageBackground)
+}
+
 #Preview("Latin 24 h") {
     preview24(.latin, layout: DialLayout(cycleHours: .twentyFour))
 }

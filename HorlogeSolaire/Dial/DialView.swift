@@ -70,7 +70,9 @@ private enum DialPainter {
         if state.effectiveStyle != .solar {
             drawNumerals(&context, state: state, theme: theme)
         } else if state.cycleHours == .twentyFour {
-            drawHourNumerals(&context, state: state, hidingThreeOClock: dayOfMonth != nil, theme: theme)
+            let emphasis = state.hands.hourDeg != nil ? tickMetrics.twoHandsNumerals : tickMetrics.oneHandNumerals
+            drawHourNumerals(&context, state: state, hidingThreeOClock: dayOfMonth != nil,
+                             emphasis: emphasis, theme: theme)
         }
         if let weekday {
             drawWeekdayWindow(&context, weekday: weekday, theme: theme)
@@ -261,20 +263,22 @@ private enum DialPainter {
         }
     }
 
-    /// Cadrans solaires de 24 h : heures 0 à 23 sur le repère de l’heure, à partir de l’origine de l’échelle.
-    /// Les heures de trois en trois (0, 3, 6…) sont un peu plus grandes. La fenêtre du quantième, à 3 h,
-    /// remplace le chiffre qui s’y trouve (6 ou 18), comme sur bien des montres.
+    /// Cadrans solaires de 24 h : heures 1 à 24 (minuit s’écrit 24), sur le repère de l’heure, à partir de
+    /// l’origine de l’échelle. Les chiffres que dit `emphasis` sont un peu plus grands. La fenêtre du
+    /// quantième, à 3 h, remplace le chiffre qui s’y trouve (6 ou 18), comme sur bien des montres.
     private static func drawHourNumerals(_ context: inout GraphicsContext, state: ClockState,
-                                         hidingThreeOClock: Bool, theme: DialTheme) {
+                                         hidingThreeOClock: Bool, emphasis: NumeralEmphasis,
+                                         theme: DialTheme) {
         for hour in 0..<24 {
             let degrees = (Double(hour) * 15 + state.originDeg).truncatingRemainder(dividingBy: 360)
             if hidingThreeOClock && abs(degrees - 90) < 0.5 { continue }
             let a = degrees * .pi / 180
             let point = CGPoint(x: 128 * sin(a), y: -128 * cos(a))
-            let isMajor = hour % 3 == 0
-            let font = Font.system(size: isMajor ? 15 : 12, weight: isMajor ? .medium : .regular,
-                                   design: .serif)
-            context.draw(Text(String(hour)).font(font).monospacedDigit().foregroundStyle(theme.tickHour),
+            let isMajor = emphasis.isMajor(hour: hour)
+            let font = Font.system(size: isMajor ? 15 : (emphasis == .none ? 13 : 12),
+                                   weight: isMajor ? .medium : .regular, design: .serif)
+            context.draw(Text(String(hour == 0 ? 24 : hour)).font(font).monospacedDigit()
+                            .foregroundStyle(theme.tickHour),
                          at: point, anchor: .center)
         }
     }
