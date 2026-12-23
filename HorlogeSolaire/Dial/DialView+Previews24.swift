@@ -29,7 +29,10 @@ private func preview24(_ dial: DialKind, layout: DialLayout) -> some View {
                            timeZone: place.timeZone ?? .gmt, dial: dial, layout: layout)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
-    return DialView(state: state, ring: ring, dayNight: .symbol)
+    let isLatin = dial == .latin
+    return DialView(state: state, ring: ring, dayNight: .symbol,
+                    dayOfMonth: isLatin ? nil : ClockCalculator.dayOfMonth(for: state, input: input),
+                    weekday: isLatin ? nil : ClockCalculator.weekday(for: state, input: input))
         .padding(24)
         .frame(width: 480, height: 480)
         .background(Palette.pageBackground)

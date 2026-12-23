@@ -65,7 +65,7 @@ private struct LookEditor: View {
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
             if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
-                          options: [.bottom, .top]) { $0.title }
+                          options: [.top, .bottom]) { $0.title }
             }
             pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
