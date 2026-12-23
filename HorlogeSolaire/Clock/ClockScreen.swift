@@ -52,7 +52,7 @@ struct ClockScreen: View {
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     private var showLatinName: Bool { !options.contains(.latinNameHidden) }
-    private var showWeekday: Bool { options.contains(.weekday) }
+    private var showWeekday: Bool { showDate && options.contains(.weekday) }
 
     // MARK: - État de l’interface
 

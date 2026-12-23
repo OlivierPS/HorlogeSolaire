@@ -114,8 +114,10 @@ private struct DialDisplayEditor: View {
             if dial == .legal {
                 Toggle("Second hand", isOn: $options.flag(.secondHand))
             }
-            Toggle("Date", isOn: $options.absent(.dateHidden))
+            Toggle("Date", isOn: $options.dateShown)
             Toggle("Weekday", isOn: $options.flag(.weekday))
+                .disabled(options.contains(.dateHidden))
+                .padding(.leading, 12)
             if dial.isLatin {
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
             }
@@ -149,6 +151,19 @@ private extension Binding where Value == DialDisplay {
             get: { !wrappedValue.contains(option) },
             set: { on in
                 if on { wrappedValue.remove(option) } else { wrappedValue.insert(option) }
+            })
+    }
+    /// Quantième affiché. Éteint, il éteint aussi le jour de la semaine, qui en dépend.
+    var dateShown: Binding<Bool> {
+        Binding<Bool>(
+            get: { !wrappedValue.contains(.dateHidden) },
+            set: { on in
+                if on {
+                    wrappedValue.remove(.dateHidden)
+                } else {
+                    wrappedValue.insert(.dateHidden)
+                    wrappedValue.remove(.weekday)
+                }
             })
     }
 }

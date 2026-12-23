@@ -64,15 +64,13 @@ private enum DialPainter {
         if state.effectiveStyle != .solar {
             drawNumerals(&context, state: state, theme: theme)
         } else if state.cycleHours == .twentyFour {
-            drawHourNumerals(&context, state: state, theme: theme)
+            drawHourNumerals(&context, state: state, hidingThreeOClock: dayOfMonth != nil, theme: theme)
         }
-        // Sur un cadran de 24 h, les fenêtres se décalent vers le centre pour laisser la place aux chiffres.
-        let inset = state.cycleHours == .twentyFour ? 24.0 : 0.0
         if let weekday {
-            drawWeekdayWindow(&context, weekday: weekday, inset: inset, theme: theme)
+            drawWeekdayWindow(&context, weekday: weekday, theme: theme)
         }
         if let dayOfMonth {
-            drawDateWindow(&context, day: dayOfMonth, inset: inset, theme: theme)
+            drawDateWindow(&context, day: dayOfMonth, theme: theme)
         }
         if dayNight == .symbol, let isDay = state.isDaytime {
             drawSymbol(&context, isDay: isDay, theme: theme)
@@ -249,43 +247,40 @@ private enum DialPainter {
         }
     }
 
-    /// Cadrans solaires de 24 h : heures 00 à 23, sur le repère de l’heure, à partir de l’origine de l’échelle.
-    /// Les heures cardinales (00, 06, 12, 18) sont un peu plus grandes.
+    /// Cadrans solaires de 24 h : heures 0 à 23 sur le repère de l’heure, à partir de l’origine de l’échelle.
+    /// Les heures de trois en trois (0, 3, 6…) sont un peu plus grandes. La fenêtre du quantième, à 3 h,
+    /// remplace le chiffre qui s’y trouve (6 ou 18), comme sur bien des montres.
     private static func drawHourNumerals(_ context: inout GraphicsContext, state: ClockState,
-                                         theme: DialTheme) {
+                                         hidingThreeOClock: Bool, theme: DialTheme) {
         for hour in 0..<24 {
-            let a = (Double(hour) * 15 + state.originDeg) * .pi / 180
+            let degrees = (Double(hour) * 15 + state.originDeg).truncatingRemainder(dividingBy: 360)
+            if hidingThreeOClock && abs(degrees - 90) < 0.5 { continue }
+            let a = degrees * .pi / 180
             let point = CGPoint(x: 128 * sin(a), y: -128 * cos(a))
-            let isCardinal = hour % 6 == 0
-            let font = Font.system(size: isCardinal ? 15 : 12, weight: isCardinal ? .medium : .regular,
+            let isMajor = hour % 3 == 0
+            let font = Font.system(size: isMajor ? 15 : 12, weight: isMajor ? .medium : .regular,
                                    design: .serif)
-            context.draw(Text(String(format: "%02d", hour)).font(font).monospacedDigit()
-                            .foregroundStyle(theme.tickHour),
+            context.draw(Text(String(hour)).font(font).monospacedDigit().foregroundStyle(theme.tickHour),
                          at: point, anchor: .center)
         }
     }
 
     /// Quantième classique à 3 h : ouverture entre x = 100 et 140, centrée sur l’axe, à 8 unités
-    /// de l’index des heures (extrémité interne en 148). Décalée de `inset` vers le centre en 24 h.
-    /// Dessinée avant les aiguilles.
-    private static func drawDateWindow(_ context: inout GraphicsContext, day: Int, inset: Double,
-                                       theme: DialTheme) {
+    /// de l’index des heures (extrémité interne en 148). Dessinée avant les aiguilles.
+    private static func drawDateWindow(_ context: inout GraphicsContext, day: Int, theme: DialTheme) {
         let label = Text(String(day))
             .font(.system(size: 18, weight: .medium, design: .serif))
             .monospacedDigit()
             .foregroundStyle(theme.tickHour)
-        drawWindow(&context, rect: CGRect(x: 100 - inset, y: -13, width: 40, height: 26),
-                   label: label, theme: theme)
+        drawWindow(&context, rect: CGRect(x: 100, y: -13, width: 40, height: 26), label: label, theme: theme)
     }
 
     /// Jour de la semaine, à gauche du quantième : même fenêtre, de x = 50 à 96 (4 unités d’écart).
-    private static func drawWeekdayWindow(_ context: inout GraphicsContext, weekday: Int, inset: Double,
-                                          theme: DialTheme) {
+    private static func drawWeekdayWindow(_ context: inout GraphicsContext, weekday: Int, theme: DialTheme) {
         let label = Text(DialDateText.shortWeekday(weekday).uppercased())
             .font(.system(size: 14, weight: .medium, design: .serif))
             .foregroundStyle(theme.tickHour)
-        drawWindow(&context, rect: CGRect(x: 50 - inset, y: -13, width: 46, height: 26),
-                   label: label, theme: theme)
+        drawWindow(&context, rect: CGRect(x: 50, y: -13, width: 46, height: 26), label: label, theme: theme)
     }
 
     /// Fenêtre de montre : pas de bord, seulement l’ombre de la découpe.
