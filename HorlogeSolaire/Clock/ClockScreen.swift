@@ -323,18 +323,18 @@ struct ClockScreen: View {
                 }
                 .transition(.opacity)
             }
-            if let dateLine {
-                Text(verbatim: dateLine)
+            if let legalTime, !(isExploring || isTimeFixed) {
+                Text(verbatim: legalTime)
                     .font(.system(size: infoSize))
+                    .monospacedDigit()
                     .foregroundStyle(Palette.textMid)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .transition(.opacity)
             }
-            if let legalTime, !(isExploring || isTimeFixed) {
-                Text(verbatim: legalTime)
+            if let dateLine {
+                Text(verbatim: dateLine)
                     .font(.system(size: infoSize))
-                    .monospacedDigit()
                     .foregroundStyle(Palette.textMid)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
