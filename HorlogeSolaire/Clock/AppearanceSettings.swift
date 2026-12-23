@@ -32,6 +32,7 @@ private struct LookEditor: View {
     @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
+    @AppStorage private var twoHands: Bool
 
     init(dial: DialKind) {
         self.dial = dial
@@ -46,6 +47,7 @@ private struct LookEditor: View {
         _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: dial))
         _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
                                    DialLook.key(PrefKey.zeroPosition, for: dial))
+        _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: dial))
     }
 
     var body: some View {
@@ -66,6 +68,11 @@ private struct LookEditor: View {
             if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
                           options: [.top, .bottom]) { $0.title }
+            }
+            if dial.allowsTwoHandsChoice(cycleHours: cycleHours) {
+                pickerRow("Number of hands", selection: $twoHands, options: [false, true]) {
+                    $0 ? "Two" : "One"
+                }
             }
             pickerRow("Hands", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,

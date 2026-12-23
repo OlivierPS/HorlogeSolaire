@@ -14,6 +14,10 @@ import SolarCore
     preview24(.trueSolar, layout: DialLayout(cycleHours: .twentyFour, zeroPosition: .top))
 }
 
+#Preview("Solar 24 h, two hands") {
+    preview24(.trueSolar, layout: DialLayout(cycleHours: .twentyFour, minuteHand: true))
+}
+
 #Preview("Latin 24 h") {
     preview24(.latin, layout: DialLayout(cycleHours: .twentyFour))
 }

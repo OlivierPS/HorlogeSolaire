@@ -34,11 +34,14 @@ struct DialLook: Equatable {
     /// Position de l’origine de l’échelle (Top ou Bottom), là où c’est un choix
     /// (voir `DialKind.allowsZeroPositionChoice`).
     var zeroPosition: ZeroPosition
+    /// Deux aiguilles sur un solaire de 24 h (voir `DialKind.allowsTwoHandsChoice`).
+    var twoHands: Bool
 
     /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
     func layout(for dial: DialKind) -> DialLayout {
         DialLayout(cycleHours: cycleHours,
-                   zeroPosition: dial.allowsZeroPositionChoice(cycleHours: cycleHours) ? zeroPosition : nil)
+                   zeroPosition: dial.allowsZeroPositionChoice(cycleHours: cycleHours) ? zeroPosition : nil,
+                   minuteHand: dial.allowsTwoHandsChoice(cycleHours: cycleHours) && twoHands)
     }
 
     /// Clé UserDefaults d’un réglage pour ce cadran, par exemple « clock.handStyle.legal ».
@@ -56,7 +59,8 @@ struct DialLook: Equatable {
             ringMode: value(PrefKey.ringMode, for: dial, fallback: .near),
             showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true),
             cycleHours: value(PrefKey.cycleHours, for: dial, fallback: .twelve),
-            zeroPosition: value(PrefKey.zeroPosition, for: dial, fallback: .bottom))
+            zeroPosition: value(PrefKey.zeroPosition, for: dial, fallback: .bottom),
+            twoHands: flag(PrefKey.twoHands, for: dial, fallback: false))
     }
 
     /// Réglages du dernier cadran affiché (au lancement).

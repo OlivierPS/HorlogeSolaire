@@ -21,6 +21,7 @@ enum PrefKey {
     static let zeroPosition = "look.zeroPosition"
     static let cycleHours = "look.cycleHours"
     static let blackBackground = "look.blackBackground"
+    static let twoHands = "look.twoHands"
 }
 
 /// Valeurs par défaut, partagées par l’écran principal et les futurs réglages.

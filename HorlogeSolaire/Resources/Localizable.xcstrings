@@ -1046,6 +1046,9 @@
         }
       }
     },
+    "Number of hands" : {
+
+    },
     "Off" : {
       "localizations" : {
         "fr" : {
@@ -1055,6 +1058,9 @@
           }
         }
       }
+    },
+    "One" : {
+
     },
     "Place" : {
       "localizations" : {
@@ -1396,6 +1402,9 @@
           }
         }
       }
+    },
+    "Two" : {
+
     },
     "Type at least 2 letters." : {
       "localizations" : {

@@ -188,11 +188,15 @@ private enum DialPainter {
 
     /// Graduations par heure et durée d’un tour en heures.
     /// 12 h : 5 par heure (solaire), 10 (latin). 24 h : 6 par heure (solaire, heures vraies), 4 (latin).
+    /// 24 h à deux aiguilles : piste des minutes (60 graduations, un repère toutes les 5 minutes) ;
+    /// la petite aiguille se lit sur les chiffres.
     private static func tickScale(for state: ClockState) -> (perHour: Int, hours: Int) {
         let isLatin = state.effectiveStyle != .solar
         switch state.cycleHours {
         case .twelve: return (isLatin ? 10 : 5, 12)
-        case .twentyFour: return (isLatin ? 4 : 6, 24)
+        case .twentyFour:
+            if state.hands.hourDeg != nil { return (5, 12) }
+            return (isLatin ? 4 : 6, 24)
         }
     }
 
@@ -229,7 +233,10 @@ private enum DialPainter {
         context.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
         context.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
         context.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
-        let hourWidth = state.cycleHours == .twentyFour ? metrics.hourWidth24 : metrics.hourWidth12
+        let isMinuteTrack = state.cycleHours == .twentyFour && state.hands.hourDeg != nil
+        let hourWidth = isMinuteTrack
+            ? metrics.fiveMinuteWidth
+            : (state.cycleHours == .twentyFour ? metrics.hourWidth24 : metrics.hourWidth12)
         context.stroke(hourPath, with: .color(theme.tickHour),
                        style: StrokeStyle(lineWidth: hourWidth, lineCap: .butt))
     }

@@ -42,4 +42,12 @@ import Testing
         #expect(resolved(.meanSolar, DialLayout(cycleHours: .twentyFour, zeroPosition: .top)) == .top)
         #expect(resolved(.latin, DialLayout(cycleHours: .twentyFour, zeroPosition: .top)) == .left)
     }
+    @Test func twoHandsIsAChoiceOnlyOnSolarTwentyFourHourDials() {
+        for dial in [DialKind.trueSolar, .meanSolar, .legal] {
+            #expect(dial.allowsTwoHandsChoice(cycleHours: .twentyFour), "\(dial) 24 h")
+            #expect(dial.allowsTwoHandsChoice(cycleHours: .twelve) == false, "\(dial) 12 h")
+        }
+        #expect(DialKind.latin.allowsTwoHandsChoice(cycleHours: .twentyFour) == false)
+        #expect(DialKind.latin.allowsTwoHandsChoice(cycleHours: .twelve) == false)
+    }
 }
