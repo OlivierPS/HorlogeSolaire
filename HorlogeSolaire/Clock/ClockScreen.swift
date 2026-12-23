@@ -42,6 +42,14 @@ struct ClockScreen: View {
     @State private var slideEdge: Edge = .trailing
     /// Éléments affichés autour du cadran, propres à chaque cadran (voir `DialDisplay.stored(for:)`).
     @State private var options: DialDisplay
+    /// Opacité du cadran : baisse au retournement du latin « Switching » (lever et coucher), puis remonte.
+    @State private var dialOpacity = 1.0
+
+    /// Ce qui, d’une seconde à l’autre, signale un retournement : même cadran, autre origine de l’échelle.
+    private struct DialFlip: Equatable {
+        let dial: DialKind
+        let origin: Double
+    }
 
     private var showDescription: Bool { options.contains(.description) }
     private var showReadout: Bool { options.contains(.readout) }
@@ -287,7 +295,12 @@ struct ClockScreen: View {
             }
         }
         .padding(16)
-    }
+        .onChange(of: DialFlip(dial: dial, origin: state.originDeg)) { old, new in
+            guard old.dial == new.dial else { return }
+            dialOpacity = 0.25
+            withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.9)) { dialOpacity = 1 }
+        }
+}
 
     // MARK: - Colonne de l’horloge
 
@@ -467,6 +480,7 @@ struct ClockScreen: View {
                 DialView(state: state, ring: ring, dayNight: dayNight, background: dialBackground,
                          handStyle: handStyle, secondHand: secondHand, dayOfMonth: dayOfMonth,
                          weekday: weekday)
+                    .opacity(dialOpacity)
                     .id(dial)
                     // Changement de cadran : glissement, ou simple fondu si Reduce Motion est actif.
                     .transition(reduceMotion ? .opacity : .push(from: slideEdge))
