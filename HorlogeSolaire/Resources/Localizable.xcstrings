@@ -1271,7 +1271,14 @@
       }
     },
     "Switching" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternée"
+          }
+        }
+      }
     },
     "Symbol" : {
       "localizations" : {

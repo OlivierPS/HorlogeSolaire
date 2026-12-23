@@ -51,6 +51,11 @@ private struct LookEditor: View {
         _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: dial))
     }
 
+    /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
+    private var zeroChoices: [ZeroPosition] {
+        dial == .latin ? [.top, .bottom, .switching] : [.top, .bottom]
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
@@ -68,7 +73,7 @@ private struct LookEditor: View {
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
             if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
-                          options: [.top, .bottom]) { $0.title }
+                          options: zeroChoices) { $0.title }
             }
             if dial.allowsTwoHandsChoice(cycleHours: cycleHours) {
                 pickerRow("Number of hands", selection: $twoHands, options: [false, true]) {
