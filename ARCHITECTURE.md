@@ -1,0 +1,188 @@
+# Architecture ⬩ Analog Solar Clock
+
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 23 décembre 2026, après la mise en place des cadrans de 24 h.
+
+Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
+
+## 1. Vue d’ensemble
+
+L’app a deux couches.
+
+- **`SolarCore`** : un paquet Swift sans aucun code d’interface. Il calcule tout (position du Soleil, heures, anneau du ciel, détails) à partir d’un lieu et d’un instant. Licence MIT, avec ses tests.
+- **`HorlogeSolaire`** : l’app SwiftUI (macOS, iOS, iPadOS). Elle lit les préférences, appelle SolarCore et dessine.
+
+Le flux d’une seconde d’horloge est le suivant.
+
+```
+instant + lieu (PlaceRecord) + préférences (UserDefaults)
+  → ClockInput                          (SolarCore, Model)
+  → ClockCalculator.state → ClockState  (SolarCore, Calculation)
+  → SkyRingCalculator, SkyStripCalculator, TimeDetailsCalculator, SkyConditionCalculator
+  → DialView (Canvas) et textes de ClockScreen
+```
+
+## 2. Arborescence
+
+| Chemin | Rôle |
+| --- | --- |
+| `SolarCore/Sources/SolarCore/Calculation` | Éphéméride, heures, heures latines, anneau, bande, détails |
+| `SolarCore/Sources/SolarCore/Model` | Types : `ClockInput`, `ClockState`, `DialKind`, `DialLayout`, `PlaceRecord`, `SkyRing`, `LatinHour` |
+| `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs |
+| `SolarCore/Tests/SolarCoreTests` | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
+| `HorlogeSolaire/Clock` | Écran principal, panneaux, lieux, exploration |
+| `HorlogeSolaire/Dial` | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
+| `HorlogeSolaire/Settings` | Préférences : clés, apparence par cadran, affichages, cadrans actifs, migration |
+| `HorlogeSolaire/Theme` | `Palette`, `DialTheme`, couleurs OKLCH |
+| `Tools/make_cities.py` | Fabrique le JSON des villes (GeoNames) |
+| `Scripts/screenshot-prep.sh` | Préparation des captures |
+| `docs/` | Guide de l’utilisateur (MkDocs, publié sur GitHub Pages) |
+
+## 3. Le modèle des cadrans
+
+### Quatre cadrans, deux mises en page
+
+`DialKind` compte quatre cas, dans l’ordre de défilement : `trueSolar`, `meanSolar`, `latin`, `legal`. Un cadran se déduit de trois propriétés : `style` (`.solar` ou `.latinIndex`), `solarMode` (`.trueTime` ou `.meanTime`) et `usesLegalTime`.
+
+Le passage de 12 h à 24 h n’est **pas** un cadran de plus : c’est une mise en page (`DialLayout`), choisie par cadran. Ce choix évite de doubler la liste des cadrans, et chaque cadran garde ses propres réglages.
+
+```
+DialLayout { cycleHours: .twelve | .twentyFour,
+             zeroPosition: ZeroPosition?,   // nil = origine habituelle
+             minuteHand: Bool }             // solaire 24 h : deux aiguilles
+```
+
+`ClockInput.init(…dial:layout:)` (dans `DialKind.swift`) traduit un cadran et sa mise en page en un `ClockInput` complet.
+
+### Origine de l’échelle
+
+`ZeroPosition` (`top`, `right`, `bottom`, `left`) donne l’angle de l’origine (0° en haut, sens horaire). `ClockInput.resolvedZeroPosition` donne la valeur effective.
+
+| Cadran | 12 h | 24 h |
+| --- | --- | --- |
+| Solaire et légal | 12 en haut | 00:00 en bas (midi en haut) ; au choix en haut ou en bas |
+| Latin | Heure 0 en bas ; au choix en haut ou en bas | Lever à gauche, midi en haut ; imposé |
+
+`DialKind.allowsZeroPositionChoice(cycleHours:)` dit où ce choix est proposé : le latin de 12 h et les solaires de 24 h. `DialKind.allowsTwoHandsChoice(cycleHours:)` dit où le nombre d’aiguilles est un choix : les solaires de 24 h. Un solaire de 12 h a toujours deux aiguilles ; le latin n’a qu’un index.
+
+### Ce que produit le calcul
+
+`ClockState` est l’unique source de vérité pour le dessin et pour les textes. Retenir surtout :
+
+- `effectiveStyle` : le style réellement affiché. Aux latitudes sans lever ou coucher, le latin retombe sur `.solar`, et la mise en page (12 h ou 24 h) est conservée.
+- `cycleHours`, `originDeg` : la mise en page effective, repli polaire compris.
+- `hands: HandAngles` : `hourDeg` est nil quand il n’y a qu’une aiguille, dont l’angle est alors dans `minuteDeg` (latin, solaire de 24 h à une aiguille). Le dessin s’en sert pour savoir s’il y a une piste des minutes.
+- `displayText` : la lecture numérique. Minuit s’écrit 24 sur un cadran de 24 h, mais la lecture reste 00:00.
+- `latinHour`, `tau` : l’heure latine, avec son nom complet (`fullName`).
+- `isDaytime`, `currentZone`, `isLegalTime`.
+
+## 4. Les préférences
+
+Toutes les préférences sont dans `UserDefaults`. Les clés sont dans `ClockPreferences.swift` (`PrefKey`) et `DisplayPreferences.swift` (`DisplayKey`).
+
+### Réglages par cadran
+
+`DialLook` (apparence) : style des aiguilles, fond du cadran, repère jour/nuit, anneau (`ringMode`), heure dorée, `cycleHours`, `zeroPosition`, `twoHands`. La clé d’un réglage est de la forme `<base>.<cadran>`, par exemple `look.cycleHours.latin`. `DialLook.stored(for:)` lit d’abord la clé du cadran, puis l’ancienne clé globale (sans suffixe), puis la valeur par défaut : aucun réglage existant n’est perdu. `DialLook.layout(for:)` produit le `DialLayout` envoyé au calcul, en ne transmettant le zéro et les deux aiguilles que là où ils sont un choix.
+
+`DialDisplay` (affichages autour du cadran) est un `OptionSet`, enregistré sous la clé `display.options.<cadran>`.
+
+| Bit | Option | Sens |
+| --- | --- | --- |
+| 0 | `description` | Nom du cadran |
+| 1 | `readout` | Lecture numérique |
+| 2 | `legalTime` | Heure légale en texte |
+| 3 | `condition` | Condition du ciel |
+| 4 | `place` | Nom du lieu |
+| 5 | `skyStrip` | Bande du ciel de 24 h |
+| 6 | `secondHand` | Trotteuse (cadran légal) |
+| 7 | `dateHidden` | Bit **inversé** : absent = quantième affiché |
+| 8 | `latinNameHidden` | Bit **inversé** : absent = nom de l’heure latine affiché |
+| 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième ; ignoré sous le latin) |
+
+Règle : une option qui doit être activée par défaut pour les réglages déjà enregistrés prend un bit inversé. Les jeux anciens la montrent alors sans migration. Une option désactivée par défaut prend un bit normal.
+
+### Réglages globaux
+
+`sky.night` (début de la nuit : civil, nautique, astronomique), `look.blackBackground`, `display.keepAwake`, `dials.disabled` (liste des cadrans désactivés, séparée par des virgules : un cadran ajouté plus tard est actif d’office, et au moins un cadran reste actif), `clock.dial` (dernier cadran affiché).
+
+### Migration
+
+`LegacyDialMigration.run()` s’exécute une fois, au lancement (drapeau `migration.latinDialsMerged`). Elle fusionne les quatre anciens cadrans latins en `DialKind.latin`, en reprenant le cadran affiché, la position du zéro et l’état désactivé. `LegacyDial` (dans SolarCore) porte la logique pure, testable.
+
+## 5. Le dessin
+
+`DialView` est un `Canvas` sur un repère de 400 unités ; `DialPainter.draw` dessine, dans cet ordre : lunette et fond, teinte du jour, filets (12 h seulement, sauf `showsRulesOn24Hour`), anneau du ciel, séparateurs (mode « Differentiate Without Color »), graduations, chiffres, fenêtres du jour de la semaine et du quantième, symbole jour/nuit, aiguilles, pivot. La trotteuse est une vue séparée, au-dessus (`SecondHandView`).
+
+Graduations par heure (`tickScale`) : 12 h, 5 (solaire) ou 10 (latin) ; 24 h, 6 (solaire) ou 4 (latin) ; 24 h à deux aiguilles, une piste de 60 minutes avec un repère toutes les 5 minutes (la petite aiguille se lit sur les chiffres).
+
+`TickMetrics` rassemble les épaisseurs et les chiffres agrandis. `NumeralEmphasis` décide quels chiffres d’un solaire de 24 h sont agrandis (`none`, `everyThreeHours`, `evenHours`). Par défaut : toutes les trois heures à une aiguille, aucune emphase à deux aiguilles. Les valeurs se règlent avec les aperçus de `DialView+Previews24.swift`. Pour l’instant, `TickMetrics.standard` est la seule valeur transmise.
+
+Les couleurs viennent de `DialTheme.resolve(background:dayNight:isDaytime:)` ; `Palette` donne les teintes de base ; `Color+OKLCH` les conversions.
+
+## 6. L’écran principal
+
+`ClockScreen` est le cœur de l’app. Un `TimelineView` le recalcule chaque seconde (`content(at:)`) : instant à afficher (heure réelle, ou date et heure explorées), `ClockInput`, `ClockState`, anneau, bande, détails, condition du ciel, fenêtres du quantième, puis mise en page.
+
+La colonne de l’horloge, de haut en bas : nom du cadran, cadran, nom de l’heure latine et lecture numérique, ligne de date (cadran latin), heure légale, condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
+
+Autres points :
+
+- **Lieux** : `PlaceStore` garde trois mémoires, dont le lieu de référence (Main location). Le lieu exploré (`exploration`) et la date fixée (`timeExploration`) sont temporaires et jamais enregistrés.
+- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings : Look (`appearance`), Place, Time, Display. `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration.
+- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` et passe au cadran suivant si le cadran affiché vient d’être désactivé.
+- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`.
+- **Accessibilité** : le cadran est un seul élément VoiceOver (nom, heure, nom de l’heure latine) avec les actions Next Dial et Previous Dial ; les contrôles restent affichés avec VoiceOver et Switch Control ; Reduce Motion remplace le glissement par un fondu ; le texte suit Dynamic Type jusqu’à `accessibility1`.
+- **Captures** : `ScreenshotClock.apply(_:)` fige l’instant pour les captures.
+
+## 7. Conventions de travail
+
+- Petites étapes testables, une à la fois ; code complet d’un fichier dès que plus de trois modifications y sont nécessaires.
+- Commit à la fin d’un chantier, pas à chaque étape.
+- Commentaires et noms de variables en français quand c’est un commentaire ; identifiants en anglais.
+- Chaînes d’interface en anglais, traduites dans le catalogue ; apostrophes courbes dans les textes français.
+- Toute évolution fonctionnelle ou esthétique est jugée sur : ergonomie et élégance, originalité et pertinence, respect des Human Interface Guidelines, règles de l’art, économie des ressources (mémoire, CPU).
+
+### Ajouter une option par cadran
+
+1. Une clé dans `PrefKey` (apparence) ou un bit dans `DialDisplay` (affichage) ; bit inversé si l’option doit être active par défaut.
+2. Le champ dans `DialLook` (et `stored(for:)`) ou la propriété dans `ClockScreen`.
+3. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage.
+4. La chaîne dans le catalogue, en anglais et en français.
+5. La mention dans `docs/` et dans `README.md`.
+6. Un test dans SolarCore si la règle est pure.
+
+### Ajouter un cadran
+
+1. Un cas dans `DialKind` (l’ordre des cas fixe l’ordre de défilement), avec ses propriétés.
+2. `screenTitle` et `spokenTitle` (textes localisés).
+3. Les réglages de premier lancement dans `DialDisplay.firstLaunch(for:)`.
+4. `EnabledDials` prend en charge un nouveau cadran sans migration.
+
+## 8. Décisions de conception
+
+- **Une mise en page, pas un cadran de plus.** Le 24 h est un réglage de chaque cadran.
+- **Sobriété.** Aucune emphase des chiffres sur les cadrans de 24 h à deux aiguilles (largeur des repères de 12 h : 4). Les cadrans de 24 h à une aiguille agrandissent un peu les chiffres toutes les trois heures.
+- **Minuit.** Il s’écrit 24 sur le cadran, mais la lecture numérique reste 00:00.
+- **Zéro choisi seulement là où il a un sens.** Latin de 12 h et solaires de 24 h ; ailleurs, il est imposé.
+- **Latin.** Une seule aiguille (l’index). En 24 h : lever à gauche, midi en haut, deux séries de chiffres romains. Le nom de l’heure (serif italique) et la lecture numérique sont deux réglages indépendants : quand les deux sont affichés, le nom passe au-dessus.
+- **Date.** Fenêtre à 3 h sur les cadrans solaires et légal (elle remplace le chiffre qui s’y trouve en 24 h) ; texte sous le cadran latin, toujours avec le jour de la semaine complet.
+- **Abréviation du jour.** Trois lettres exactement, sans point, en majuscules dans la fenêtre.
+- **« Keep screen on »** est un réglage de l’app entière : il est dans Look, section Whole app.
+
+## 9. Points à nettoyer
+
+Relevés à la lecture du code, sans conséquence fonctionnelle.
+
+- `SolarCore/…/Model/DialLayout 2.swift` contient la structure `DialLayout`, alors que `DialLayout.swift` contient `CycleHours` et `ZeroPosition`. Renommer le premier (par exemple en `DialLayoutOptions.swift`), ou regrouper les trois types.
+- `DialView.swift` : deux surcharges sans thème semblent inutilisées, `drawFace(_:)` et `drawSymbol(_:isDay:)`.
+- En-têtes dupliqués : `EnabledDials.swift`, `LegacyDial.swift`. `ClockState.swift` n’en a pas.
+- Commentaires périmés : `DialDisplay.key(for:)` (« quatre variantes latines »), `DialKind.settingsGroup` (le `switch` renvoie désormais `rawValue` dans tous les cas).
+- `DialKind.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
+- `PrefDefault` (« futurs réglages ») : commentaire à reformuler.
+- `ScreenshotClock` : à retirer ou à garder derrière un drapeau de compilation avant la publication.
+
+## 10. Pour la suite
+
+- **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails, et chaque changement de `UserDefaults` relit les préférences. Les mesures sont à faire dans leur propre chantier.
+- **Tests.** Il n’y a pas de cible de tests pour l’app : `LegacyDialMigration` et `DialLook.layout(for:)` ne sont pas couverts.
+- **Intégration continue.** Seul workflow actuel : la publication de la documentation (`mk-docs-pages.yml`).
+- **Évolutions notées.** Zéro « Switching » pour le latin de 12 h, page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`.
