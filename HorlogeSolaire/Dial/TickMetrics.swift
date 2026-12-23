@@ -39,7 +39,7 @@ nonisolated struct TickMetrics: Equatable {
     /// Chiffres agrandis sur un cadran solaire de 24 h à une aiguille.
     var oneHandNumerals: NumeralEmphasis = .everyThreeHours
     /// Chiffres agrandis sur un cadran solaire de 24 h à deux aiguilles.
-    var twoHandsNumerals: NumeralEmphasis = .evenHours
+    var twoHandsNumerals: NumeralEmphasis = .none
 
     static let standard = TickMetrics()
 }
