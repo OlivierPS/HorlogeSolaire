@@ -25,9 +25,9 @@ public enum ClockCalculator {
         let isLegal = !isLatin && input.usesLegalTime
         let shown = isLegal ? civil : (isMeanShown ? mean : trueSec)
         let t = floor(shown)
-        let originDeg = handOriginDeg(for: input, effectiveStyle: style)
 
         let tau = isLatin ? LatinHours.tau(trueMin: t / 60, h0: h0) : nil
+        let originDeg = handOriginDeg(for: input, effectiveStyle: style, tau: tau)
         let text: String
         if let tau {
             text = fmtTau12(tau)
@@ -102,10 +102,18 @@ public enum ClockCalculator {
         utcCalendar.component(.weekday, from: shownDay(for: state, input: input))
     }
 
-    /// Angle de l’origine de l’échelle (0 = haut, sens horaire). Au repli polaire d’un cadran latin sur le solaire,
-    /// le solaire de 24 h garde midi là où il était (origine du latin − 90°) ; celui de 12 h garde le 12 en haut.
-    static func handOriginDeg(for input: ClockInput, effectiveStyle: DialStyle) -> Double {
-        let requested = input.resolvedZeroPosition.degrees
+    /// Angle de l’origine de l’échelle (0 = haut, sens horaire). Avec le zéro « switching » (latin de 12 h),
+    /// l’heure 0 est en bas tant que le Soleil est levé (τ < 12), en haut tant qu’il est couché.
+    /// Au repli polaire d’un cadran latin sur le solaire, le solaire de 24 h garde midi là où il était
+    /// (origine du latin − 90°) ; celui de 12 h garde le 12 en haut.
+    static func handOriginDeg(for input: ClockInput, effectiveStyle: DialStyle, tau: Double? = nil) -> Double {
+        let zero = input.resolvedZeroPosition
+        let requested: Double
+        if zero == .switching, let tau {
+            requested = tau < 12 ? ZeroPosition.bottom.degrees : ZeroPosition.top.degrees
+        } else {
+            requested = zero.degrees
+        }
         guard effectiveStyle == .solar, input.style != .solar else { return requested }
         return input.cycleHours == .twentyFour ? floorMod(requested - 90, 360) : 0
     }

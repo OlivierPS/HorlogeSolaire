@@ -18,14 +18,20 @@ public enum ZeroPosition: String, Sendable, CaseIterable {
     case right
     case bottom
     case left
+    /// Latin de 12 h seulement : l’heure 0 est en bas tant que le Soleil est levé, en haut tant qu’il est couché.
+    /// Midi reste ainsi en haut et minuit en bas, comme sur un cadran solaire de 24 h ; le cadran se retourne
+    /// au lever et au coucher.
+    case switching
 
-    /// Angle en degrés, 0 = haut, sens horaire.
+    /// Angle en degrés, 0 = haut, sens horaire. Pour `switching`, la valeur de jour (en bas) :
+    /// l’angle effectif, qui dépend de l’heure, est `ClockState.originDeg`.
     public var degrees: Double {
         switch self {
         case .top: 0
         case .right: 90
         case .bottom: 180
         case .left: 270
+        case .switching: 180
         }
     }
 }

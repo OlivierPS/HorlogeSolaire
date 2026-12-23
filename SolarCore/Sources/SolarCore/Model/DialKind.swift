@@ -46,7 +46,8 @@ extension ClockInput {
         if dial == .latin {
             zero = layout.cycleHours == .twentyFour ? nil : (layout.zeroPosition ?? .bottom)
         } else {
-            zero = layout.zeroPosition
+            // « Switching » n’existe que pour le latin de 12 h.
+            zero = layout.zeroPosition == .switching ? nil : layout.zeroPosition
         }
         self.init(instant: instant, longitudeDeg: longitudeDeg, latitudeDeg: latitudeDeg,
                   timeZone: timeZone, night: night, style: dial.style,

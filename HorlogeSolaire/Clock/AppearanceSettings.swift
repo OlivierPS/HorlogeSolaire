@@ -143,6 +143,7 @@ private extension ZeroPosition {
         case .right: "Right"
         case .bottom: "Bottom"
         case .left: "Left"
+        case .switching: "Switching"
         }
     }
 }

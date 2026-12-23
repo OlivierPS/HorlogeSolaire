@@ -13,6 +13,10 @@ public enum SkyRingCalculator {
 
         let isLatin = state.effectiveStyle != .solar
         let is24 = input.cycleHours == .twentyFour
+        // Zéro « switching » (latin de 12 h) : l’anneau ne montre que ce qui est d’actualité,
+        // l’heure dorée tant que le Soleil est levé, les crépuscules tant qu’il est couché.
+        let isSunUp = (state.tau ?? 0) < 12
+        let switching = isLatin && !is24 && input.resolvedZeroPosition == .switching
         let decl = state.declRad
         let h0 = state.h0
         let shiftSeconds = floorMod(state.trueSeconds - state.shownSeconds + 43_200, 86_400) - 43_200
@@ -73,6 +77,7 @@ public enum SkyRingCalculator {
                 let hidden = zone == .day
                     || (zone == .night && !options.showNight)
                     || (zone == .gold && !options.showGoldenHour)
+                    || (switching && (isSunUp ? zone != .gold : zone == .gold))
                 zones[slot] = hidden ? nil : zone
             }
         }
