@@ -19,6 +19,7 @@ enum PrefKey {
     static let showGoldenHour = "sky.showGoldenHour"
     static let dialBackground = "look.dialBackground"
     static let zeroPosition = "look.zeroPosition"
+    static let cycleHours = "look.cycleHours"
     static let blackBackground = "look.blackBackground"
 }
 

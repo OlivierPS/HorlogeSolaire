@@ -29,12 +29,16 @@ struct DialLook: Equatable {
     var dayNight: DayNightStyle
     var ringMode: RingMode
     var showGoldenHour: Bool
-    /// Position de l’heure 0 du cadran latin de 12 h (Top ou Bottom).
+    /// Durée d’un tour de cadran : 12 h ou 24 h.
+    var cycleHours: CycleHours
+    /// Position de l’origine de l’échelle (Top ou Bottom), là où c’est un choix
+    /// (voir `DialKind.allowsZeroPositionChoice`).
     var zeroPosition: ZeroPosition
 
     /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
     func layout(for dial: DialKind) -> DialLayout {
-        DialLayout(zeroPosition: dial == .latin ? zeroPosition : nil)
+        DialLayout(cycleHours: cycleHours,
+                   zeroPosition: dial.allowsZeroPositionChoice(cycleHours: cycleHours) ? zeroPosition : nil)
     }
 
     /// Clé UserDefaults d’un réglage pour ce cadran, par exemple « clock.handStyle.legal ».
@@ -51,6 +55,7 @@ struct DialLook: Equatable {
             dayNight: value(PrefKey.dayNight, for: dial, fallback: PrefDefault.dayNight),
             ringMode: value(PrefKey.ringMode, for: dial, fallback: .near),
             showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true),
+            cycleHours: value(PrefKey.cycleHours, for: dial, fallback: .twelve),
             zeroPosition: value(PrefKey.zeroPosition, for: dial, fallback: .bottom))
     }
 

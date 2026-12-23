@@ -55,3 +55,10 @@ extension ClockInput {
                   minuteHand: layout.minuteHand && dial.style == .solar)
     }
 }
+extension DialKind {
+    /// Le zéro est un réglage seulement pour le latin de 12 h (lever en haut ou en bas)
+    /// et pour les solaires de 24 h (00:00 en haut ou en bas). Ailleurs, il est imposé.
+    public func allowsZeroPositionChoice(cycleHours: CycleHours) -> Bool {
+        (self == .latin) == (cycleHours == .twelve)
+    }
+}

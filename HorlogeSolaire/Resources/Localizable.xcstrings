@@ -22,6 +22,12 @@
         }
       }
     },
+    "12 hours" : {
+
+    },
+    "24 hours" : {
+
+    },
     "24-hour sky strip" : {
       "localizations" : {
         "fr" : {
@@ -566,6 +572,9 @@
           }
         }
       }
+    },
+    "Hours" : {
+
     },
     "Inflection" : {
       "localizations" : {

@@ -28,6 +28,7 @@ private struct LookEditor: View {
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var ringMode: RingMode
     @AppStorage private var showGoldenHour: Bool
+    @AppStorage private var cycleHours: CycleHours
     @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
@@ -42,6 +43,7 @@ private struct LookEditor: View {
         _ringMode = AppStorage(wrappedValue: look.ringMode, DialLook.key(PrefKey.ringMode, for: dial))
         _showGoldenHour = AppStorage(wrappedValue: look.showGoldenHour,
                                      DialLook.key(PrefKey.showGoldenHour, for: dial))
+        _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: dial))
         _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
                                    DialLook.key(PrefKey.zeroPosition, for: dial))
     }
@@ -60,7 +62,8 @@ private struct LookEditor: View {
             .padding(.top, 4)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            if dial == .latin {
+            pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
+            if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
                           options: [.bottom, .top]) { $0.title }
             }
@@ -109,6 +112,15 @@ private struct LookEditor: View {
                 Text(label)
                 picker
             }
+        }
+    }
+}
+
+private extension CycleHours {
+    var title: LocalizedStringKey {
+        switch self {
+        case .twelve: "12 hours"
+        case .twentyFour: "24 hours"
         }
     }
 }
