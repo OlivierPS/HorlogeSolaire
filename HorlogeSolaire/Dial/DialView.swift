@@ -18,6 +18,7 @@ struct DialView: View {
     var secondHand: SecondHandMode = .hidden
     var dayOfMonth: Int? = nil
     var weekday: Int? = nil
+    var tickMetrics: TickMetrics = .standard
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
@@ -32,7 +33,7 @@ struct DialView: View {
                 DialPainter.draw(into: &context, state: state, ring: ring,
                                  dayNight: dayNight, background: background,
                                  dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
-                                 separators: differentiateWithoutColor)
+                                 separators: differentiateWithoutColor, tickMetrics: tickMetrics)
             }
             switch secondHand {
             case .hidden: EmptyView()
@@ -49,18 +50,23 @@ private enum DialPainter {
 
     static func draw(into context: inout GraphicsContext, state: ClockState,
                      ring: SkyRing, dayNight: DayNightStyle, background: DialBackground,
-                     dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle, separators: Bool) {
+                     dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle, separators: Bool,
+                     tickMetrics: TickMetrics) {
         let theme = DialTheme.resolve(background: background, dayNight: dayNight,
                                       isDaytime: state.isDaytime)
         drawBezelAndFace(&context, theme: theme)
         if let tint = theme.dayTint {
             context.fill(circle(184), with: .color(tint))
         }
-        context.stroke(circle(180), with: .color(theme.rule), lineWidth: 0.8)
-        context.stroke(circle(166), with: .color(theme.rule), lineWidth: 0.8)
+        // Filets qui encadrent l’anneau et les graduations : retirés sur les cadrans de 24 h
+        // (voir `TickMetrics.showsRulesOn24Hour`).
+        if state.cycleHours == .twelve || tickMetrics.showsRulesOn24Hour {
+            context.stroke(circle(180), with: .color(theme.rule), lineWidth: 0.8)
+            context.stroke(circle(166), with: .color(theme.rule), lineWidth: 0.8)
+        }
         drawRing(&context, ring: ring, theme: theme)
         if separators { drawRingSeparators(&context, ring: ring) }
-        drawTicks(&context, state: state, ring: ring, theme: theme)
+        drawTicks(&context, state: state, ring: ring, theme: theme, metrics: tickMetrics)
         if state.effectiveStyle != .solar {
             drawNumerals(&context, state: state, theme: theme)
         } else if state.cycleHours == .twentyFour {
@@ -191,7 +197,7 @@ private enum DialPainter {
     }
 
     private static func drawTicks(_ context: inout GraphicsContext, state: ClockState,
-                                  ring: SkyRing, theme: DialTheme) {
+                                  ring: SkyRing, theme: DialTheme, metrics: TickMetrics) {
         let (perHour, hours) = tickScale(for: state)
         let count = perHour * hours
         var hourPath = Path(), plainPath = Path(), dayPath = Path()
@@ -218,13 +224,14 @@ private enum DialPainter {
                 plainPath.addPath(segment)
             }
         }
-        let thin = StrokeStyle(lineWidth: 1.2, lineCap: .butt)
+        let thin = StrokeStyle(lineWidth: metrics.minuteWidth, lineCap: .butt)
         context.stroke(plainPath, with: .color(theme.tickMinute), style: thin)
         context.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
         context.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
         context.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
+        let hourWidth = state.cycleHours == .twentyFour ? metrics.hourWidth24 : metrics.hourWidth12
         context.stroke(hourPath, with: .color(theme.tickHour),
-                       style: StrokeStyle(lineWidth: 6, lineCap: .butt))
+                       style: StrokeStyle(lineWidth: hourWidth, lineCap: .butt))
     }
 
     /// 12 h : l’heure n occupe [n-1, n] de τ ; son centre est à (n - 0,5) × 30° de l’origine de l’échelle.

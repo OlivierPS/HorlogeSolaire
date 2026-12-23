@@ -573,6 +573,9 @@
         }
       }
     },
+    "Hour tick width" : {
+
+    },
     "Hours" : {
 
     },
@@ -625,6 +628,9 @@
           }
         }
       }
+    },
+    "Latin" : {
+
     },
     "Latin hour duration (day / night)" : {
       "localizations" : {
@@ -1208,6 +1214,9 @@
           }
         }
       }
+    },
+    "Solar" : {
+
     },
     "Solstices & equinoxes" : {
       "localizations" : {

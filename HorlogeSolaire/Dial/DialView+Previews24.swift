@@ -22,8 +22,52 @@ import SolarCore
     preview24(.latin, layout: DialLayout(zeroPosition: .top))
 }
 
+#Preview("Tick width, 24 h") {
+    TickWidthTuner()
+}
+
+/// Réglage visuel de la largeur des repères d’heure d’un cadran de 24 h (`TickMetrics.hourWidth24`).
+private struct TickWidthTuner: View {
+    @State private var width = TickMetrics.standard.hourWidth24
+    @State private var dial = DialKind.trueSolar
+
+    var body: some View {
+        VStack(spacing: 12) {
+            makeDial(dial, layout: DialLayout(cycleHours: .twentyFour),
+                     metrics: TickMetrics(hourWidth24: width))
+                .frame(width: 440, height: 440)
+            Picker("Dial", selection: $dial) {
+                Text("Solar").tag(DialKind.trueSolar)
+                Text("Latin").tag(DialKind.latin)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            HStack {
+                Text("Hour tick width")
+                Slider(value: $width, in: 0.5...8, step: 0.25)
+                Text(String(format: "%.2f", width))
+                    .monospacedDigit()
+                    .frame(width: 44, alignment: .trailing)
+            }
+        }
+        .padding(24)
+        .frame(width: 520)
+        .foregroundStyle(Palette.ivory)
+        .background(Palette.pageBackground)
+    }
+}
+
 @MainActor
 private func preview24(_ dial: DialKind, layout: DialLayout) -> some View {
+    makeDial(dial, layout: layout)
+        .padding(24)
+        .frame(width: 480, height: 480)
+        .background(Palette.pageBackground)
+}
+
+@MainActor
+private func makeDial(_ dial: DialKind, layout: DialLayout,
+                      metrics: TickMetrics = .standard) -> DialView {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, dial: dial, layout: layout)
@@ -32,8 +76,6 @@ private func preview24(_ dial: DialKind, layout: DialLayout) -> some View {
     let isLatin = dial == .latin
     return DialView(state: state, ring: ring, dayNight: .symbol,
                     dayOfMonth: isLatin ? nil : ClockCalculator.dayOfMonth(for: state, input: input),
-                    weekday: isLatin ? nil : ClockCalculator.weekday(for: state, input: input))
-        .padding(24)
-        .frame(width: 480, height: 480)
-        .background(Palette.pageBackground)
+                    weekday: isLatin ? nil : ClockCalculator.weekday(for: state, input: input),
+                    tickMetrics: metrics)
 }
