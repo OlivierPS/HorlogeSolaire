@@ -101,7 +101,6 @@ struct DisplaySettings: View {
 private struct DialDisplayEditor: View {
     let dial: DialKind
     @AppStorage private var options: DialDisplay
-    @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
     init(dial: DialKind) {
         self.dial = dial
@@ -130,8 +129,6 @@ private struct DialDisplayEditor: View {
             Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
             Toggle("Place", isOn: $options.flag(.place))
             Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
-            Divider()
-            Toggle("Keep screen on", isOn: $keepAwake)
         }
         .toggleStyle(.trailingSwitch)
         .tint(Palette.gold)

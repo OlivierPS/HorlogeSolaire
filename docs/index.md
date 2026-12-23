@@ -105,7 +105,6 @@ Open the **Display** tab. The switches apply to the dial you are looking at:
 - **Weekday**, which goes with **Date** and is available on the solar and legal time dials (on the Latin hours dial, the date always includes the weekday);
 - **Latin hour name**, on the Latin hours dial only;
 - **Second hand**, on the legal time dial only;
-- **Keep screen on**, which prevents the display from sleeping while the app is in the foreground.
 
 ### 5. Adjust the look
 Open the **Look** tab. The first options set the layout of the dial you are looking at:
@@ -123,6 +122,7 @@ The other options are similar to what you have in a wristwatch catalogue:
 * the instant you consider as the beginning or end of the night: **Night begins at** can be set at civil (−6°), nautical (−12°) or astronomical (−18°) twilight end/beginning
 * **Golden hour on dial**: whether you’d like the *golden hour* to be displayed on the *Twilight ring* along with the twilight sectors.
 * **Black background**: replaces the default background behind the dial with pure black, which saves battery on OLED screens.
+* **Keep screen on**: prevents the display from sleeping while the app is in the foreground.
 
 ### 6. Explore
 In the **Place** tab, switch on **Show on clock** to see another place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Civil time**.

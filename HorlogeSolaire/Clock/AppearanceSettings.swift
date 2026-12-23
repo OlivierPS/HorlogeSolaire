@@ -33,6 +33,7 @@ private struct LookEditor: View {
     @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage private var twoHands: Bool
+    @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
     init(dial: DialKind) {
         self.dial = dial
@@ -92,6 +93,9 @@ private struct LookEditor: View {
                 .toggleStyle(.switch)
                 .tint(Palette.gold)
             ActiveDialsList()
+            Toggle("Keep screen on", isOn: $keepAwake)
+                .toggleStyle(.switch)
+                .tint(Palette.gold)
             #if os(iOS)
             AboutRow()
             #endif
