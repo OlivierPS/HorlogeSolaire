@@ -665,7 +665,14 @@
       }
     },
     "Latin" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latin"
+          }
+        }
+      }
     },
     "Latin hour duration (day / night)" : {
       "localizations" : {

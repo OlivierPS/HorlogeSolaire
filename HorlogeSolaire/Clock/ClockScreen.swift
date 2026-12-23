@@ -52,7 +52,8 @@ struct ClockScreen: View {
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     private var showLatinName: Bool { !options.contains(.latinNameHidden) }
-    private var showWeekday: Bool { showDate && options.contains(.weekday) }
+    /// Le jour de la semaine suit la date. Sous le cadran latin, la date s’affiche toujours avec son jour.
+    private var showWeekday: Bool { showDate && (dial.isLatin || options.contains(.weekday)) }
 
     // MARK: - État de l’interface
 
