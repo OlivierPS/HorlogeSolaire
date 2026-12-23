@@ -1,6 +1,6 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 23 décembre 2026, après la mise en place des cadrans de 24 h.
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 23 décembre 2026, après la mise en place des cadrans de 24 h et du zéro « Switching » du cadran latin.
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
@@ -55,14 +55,24 @@ DialLayout { cycleHours: .twelve | .twentyFour,
 
 ### Origine de l’échelle
 
-`ZeroPosition` (`top`, `right`, `bottom`, `left`) donne l’angle de l’origine (0° en haut, sens horaire). `ClockInput.resolvedZeroPosition` donne la valeur effective.
+`ZeroPosition` (`top`, `right`, `bottom`, `left`, `switching`) donne l’origine de l’échelle (angle 0° en haut, sens horaire). `ClockInput.resolvedZeroPosition` donne la valeur effective, et `ClockState.originDeg` l’angle effectif.
 
 | Cadran | 12 h | 24 h |
 | --- | --- | --- |
 | Solaire et légal | 12 en haut | 00:00 en bas (midi en haut) ; au choix en haut ou en bas |
-| Latin | Heure 0 en bas ; au choix en haut ou en bas | Lever à gauche, midi en haut ; imposé |
+| Latin | Heure 0 en bas ; au choix en haut, en bas ou « switching » | Lever à gauche, midi en haut ; imposé |
 
 `DialKind.allowsZeroPositionChoice(cycleHours:)` dit où ce choix est proposé : le latin de 12 h et les solaires de 24 h. `DialKind.allowsTwoHandsChoice(cycleHours:)` dit où le nombre d’aiguilles est un choix : les solaires de 24 h. Un solaire de 12 h a toujours deux aiguilles ; le latin n’a qu’un index.
+
+### Le zéro « switching »
+
+Il est réservé au latin de 12 h. L’heure 0 est en bas tant que le Soleil est levé (τ < 12) et en haut tant qu’il est couché : midi reste en haut et minuit en bas, comme sur un solaire de 24 h. Le cadran se retourne donc de 180° au lever et au coucher.
+
+- `ZeroPosition.switching.degrees` vaut la valeur de jour (180°). L’angle effectif dépend de l’heure : c’est `ClockState.originDeg`, calculé par `ClockCalculator.handOriginDeg(for:effectiveStyle:tau:)`.
+- Partout ailleurs, `switching` est ignoré par `ClockInput.init(…dial:layout:)`, et le sélecteur de « Zero position » ne le propose pas (`zeroChoices` dans `AppearanceSettings`).
+- Au repli polaire, le latin retombe sur le solaire de 12 h : 12 en haut, comme d’habitude.
+- L’anneau (`SkyRingCalculator`) ne montre alors que ce qui est d’actualité : l’heure dorée tant que le Soleil est levé, les aubes et les crépuscules tant qu’il est couché. Sans cette règle, les arcs d’avant et d’après le lever se superposeraient sur la même moitié du cadran.
+- Tests : `SwitchingZeroTests`.
 
 ### Ce que produit le calcul
 
@@ -122,13 +132,16 @@ Les couleurs viennent de `DialTheme.resolve(background:dayNight:isDaytime:)` ; `
 
 `ClockScreen` est le cœur de l’app. Un `TimelineView` le recalcule chaque seconde (`content(at:)`) : instant à afficher (heure réelle, ou date et heure explorées), `ClockInput`, `ClockState`, anneau, bande, détails, condition du ciel, fenêtres du quantième, puis mise en page.
 
-La colonne de l’horloge, de haut en bas : nom du cadran, cadran, nom de l’heure latine et lecture numérique, ligne de date (cadran latin), heure légale, condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
+La colonne de l’horloge, de haut en bas : nom du cadran, cadran, nom de l’heure latine et lecture numérique, heure légale, ligne de date (cadran latin), condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
+
+Settings → Display suit cet ordre. Pour le cadran latin : Dial name, Latin hour name, Time readout, Legal time, Date, puis la suite. Pour les autres cadrans, la date est dans le cadran : Date et Weekday suivent directement le nom du cadran (et Second hand sur le cadran légal).
 
 Autres points :
 
 - **Lieux** : `PlaceStore` garde trois mémoires, dont le lieu de référence (Main location). Le lieu exploré (`exploration`) et la date fixée (`timeExploration`) sont temporaires et jamais enregistrés.
 - **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings : Look (`appearance`), Place, Time, Display. `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration.
 - **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` et passe au cadran suivant si le cadran affiché vient d’être désactivé.
+- **Retournement** : quand l’origine de l’échelle change alors que le cadran reste le même (lever et coucher en « switching », ou changement de « Zero position » ou de « Hours »), `ClockScreen` baisse l’opacité du cadran (`dialOpacity`, repéré par `DialFlip`) puis la ramène à 1 en 0,9 s (0,3 s avec Reduce Motion). Ce n’est pas un vrai fondu enchaîné entre deux états : il aurait fallu dessiner deux cadrans, pour un événement qui n’arrive que deux fois par jour.
 - **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`.
 - **Accessibilité** : le cadran est un seul élément VoiceOver (nom, heure, nom de l’heure latine) avec les actions Next Dial et Previous Dial ; les contrôles restent affichés avec VoiceOver et Switch Control ; Reduce Motion remplace le glissement par un fondu ; le texte suit Dynamic Type jusqu’à `accessibility1`.
 - **Captures** : `ScreenshotClock.apply(_:)` fige l’instant pour les captures.
@@ -145,7 +158,7 @@ Autres points :
 
 1. Une clé dans `PrefKey` (apparence) ou un bit dans `DialDisplay` (affichage) ; bit inversé si l’option doit être active par défaut.
 2. Le champ dans `DialLook` (et `stored(for:)`) ou la propriété dans `ClockScreen`.
-3. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage.
+3. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage, à la place qui reflète l’ordre de la colonne de l’horloge.
 4. La chaîne dans le catalogue, en anglais et en français.
 5. La mention dans `docs/` et dans `README.md`.
 6. Un test dans SolarCore si la règle est pure.
@@ -164,8 +177,10 @@ Autres points :
 - **Minuit.** Il s’écrit 24 sur le cadran, mais la lecture numérique reste 00:00.
 - **Zéro choisi seulement là où il a un sens.** Latin de 12 h et solaires de 24 h ; ailleurs, il est imposé.
 - **Latin.** Une seule aiguille (l’index). En 24 h : lever à gauche, midi en haut, deux séries de chiffres romains. Le nom de l’heure (serif italique) et la lecture numérique sont deux réglages indépendants : quand les deux sont affichés, le nom passe au-dessus.
-- **Date.** Fenêtre à 3 h sur les cadrans solaires et légal (elle remplace le chiffre qui s’y trouve en 24 h) ; texte sous le cadran latin, toujours avec le jour de la semaine complet.
+- **« Switching » est facultatif.** Le défaut du latin de 12 h reste « Bottom ». Le saut de 180° tombe sur un événement qui a un sens (lever, coucher) ; on l’adoucit par un fondu, sans le masquer. L’anneau n’y montre que ce qui est d’actualité.
+- **Date.** Fenêtre à 3 h sur les cadrans solaires et légal (elle remplace le chiffre qui s’y trouve en 24 h) ; texte sous le cadran latin, juste sous l’heure légale, toujours avec le jour de la semaine complet.
 - **Abréviation du jour.** Trois lettres exactement, sans point, en majuscules dans la fenêtre.
+- **Panneau Display.** Il propose les réglages dans l’ordre où ils apparaissent à l’écran, de haut en bas ; l’ordre du cadran latin diffère donc de celui des autres cadrans.
 - **« Keep screen on »** est un réglage de l’app entière : il est dans Look, section Whole app.
 
 ## 9. Points à nettoyer
@@ -183,6 +198,6 @@ Relevés à la lecture du code, sans conséquence fonctionnelle.
 ## 10. Pour la suite
 
 - **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails, et chaque changement de `UserDefaults` relit les préférences. Les mesures sont à faire dans leur propre chantier.
-- **Tests.** Il n’y a pas de cible de tests pour l’app : `LegacyDialMigration` et `DialLook.layout(for:)` ne sont pas couverts.
+- **Tests.** SolarCore est bien couvert (y compris le zéro « switching »). Il n’y a pas de cible de tests pour l’app : `LegacyDialMigration` et `DialLook.layout(for:)` ne sont pas couverts.
 - **Intégration continue.** Seul workflow actuel : la publication de la documentation (`mk-docs-pages.yml`).
-- **Évolutions notées.** Zéro « Switching » pour le latin de 12 h, page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`.
+- **Évolutions notées.** Page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`. Idée en réserve : une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
