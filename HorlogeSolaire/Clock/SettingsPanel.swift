@@ -110,25 +110,30 @@ private struct DialDisplayEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Dial name", isOn: $options.flag(.description))
-            if dial == .legal {
-                Toggle("Second hand", isOn: $options.flag(.secondHand))
-            }
-            Toggle("Date", isOn: $options.dateShown)
-            if !dial.isLatin {
+            if dial.isLatin {
+                // Cadran latin : l’ordre de la colonne de l’horloge. La date se lit sous l’heure légale
+                // et comprend toujours le jour de la semaine.
+                Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
+                Toggle("Time readout", isOn: $options.flag(.readout))
+                Toggle("Legal time", isOn: $options.flag(.legalTime))
+                Toggle("Date", isOn: $options.dateShown)
+            } else {
+                // Autres cadrans : la date est dans le cadran.
+                if dial == .legal {
+                    Toggle("Second hand", isOn: $options.flag(.secondHand))
+                }
+                Toggle("Date", isOn: $options.dateShown)
                 Toggle("Weekday", isOn: $options.flag(.weekday))
                     .disabled(options.contains(.dateHidden))
                     .padding(.leading, 12)
-            }
-            if dial.isLatin {
-                Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
-            }
-            Toggle("Time readout", isOn: $options.flag(.readout))
-            if dial != .legal {
-                Toggle("Legal time", isOn: $options.flag(.legalTime))
+                Toggle("Time readout", isOn: $options.flag(.readout))
+                if dial != .legal {
+                    Toggle("Legal time", isOn: $options.flag(.legalTime))
+                }
             }
             Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
-            Toggle("Place", isOn: $options.flag(.place))
             Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
+            Toggle("Place", isOn: $options.flag(.place))
         }
         .toggleStyle(.trailingSwitch)
         .tint(Palette.gold)
