@@ -1,8 +1,8 @@
-# Dials ⬩ Seven ways to read the time
+# Dials ⬩ Four dials, in 12 or 24 hours
 !!! info "About the screenshots"
     Most of the screenshots in this guide were taken on an iPad mini, using the Place and Time exploration features. Generally, the place shown is Paris, France.
 
-Analog Solar Clock has seven dials, in three families: two solar time dials, the legal time dial and four Latin hours dials. This page explains what each one shows and how to read it. To change dial, see [Interface](interface.md).
+Analog Solar Clock has four dials, in three families: two solar time dials, the legal time dial and the Latin hours dial. Each of them can be read on a **12-hour** or on a **24-hour** layout, and each dial remembers its own choice. This page explains what each dial shows and how to read it. To change dial, see [Interface](interface.md).
 
 When you swipe from right to left, the dials follow one another in this order:
 
@@ -10,19 +10,30 @@ When you swipe from right to left, the dials follow one another in this order:
 | --- | --- | --- |
 | 1 | True solar time | True solar time |
 | 2 | Mean solar time | Mean solar time |
-| 3 | Latin hours, one hand, origin at the bottom | Latin hours |
-| 4 | Latin hours, one hand, origin at the top | Latin hours |
-| 5 | Latin hours, two hands, origin at the bottom | Latin hours |
-| 6 | Latin hours, two hands, origin at the top | Latin hours |
-| 7 | Legal time | Legal time |
+| 3 | Latin hours | Latin hours |
+| 4 | Legal time | Legal time |
 
 After the legal time dial, you return to the true solar time dial. True solar time is also the dial you see the first time you open the app.
 
 ______________________________________________________________________
 
+## Layout options
+
+The **Look** tab of the Settings panel has three options that change the layout of the dial you are looking at. A row appears only when it means something for that dial.
+
+| Option | Dials | Choices |
+| --- | --- | --- |
+| **Hours** | All dials | 12 hours, 24 hours |
+| **Zero position** | Latin hours in the 12-hour layout; true solar, mean solar and legal time in the 24-hour layout | Top, Bottom |
+| **Number of hands** | True solar, mean solar and legal time in the 24-hour layout | One, Two |
+
+The **Hands style** option (Dauphine or Breguet) applies to every dial.
+
+______________________________________________________________________
+
 ## Solar and legal time
 
-The three dials of this family look alike: an ordinary 12-hour dial with an hour hand and a minute hand. When **Time readout** is switched on, the time is also written in 24-hour format, for example 13:05. They differ by the time scale they follow.
+The three dials of this family follow the same rules. They differ by the time scale they show. When **Time readout** is switched on, the time is also written in 24-hour format, for example 13:05.
 
 ### True solar time
 
@@ -34,12 +45,29 @@ This is the time of an ideal Sun moving at a constant pace, so it removes the eq
 
 ### Legal time
 
-This is the official time of the time zone of the place shown, daylight saving time included. It is the only dial that can have a second hand (**Display → Second hand**). When you explore another place or fix a date and time, the second hand stands still.
+This is the official time of the time zone of the place shown, daylight saving time included. It is the only dial that can have a second hand (**Display → Second hand**), in the 12-hour as in the 24-hour layout. When you explore another place or fix a date and time, the second hand stands still.
 
+<!-- TODO: ![True solar, mean solar and legal time dials side by side](assets/dials-three-times.png) -->
 ![True solar, mean solar and legal time dials side by side](assets/dials-three-times.png)
 /// caption
 The same instant, read on the legal time, true solar time and mean solar time dials.
 ///
+
+### The 12-hour layout
+
+This is the ordinary dial: an hour hand, a minute hand and twelve hour marks, with 12 at the top.
+
+### The 24-hour layout
+
+On a 24-hour dial, the hour hand makes one turn a day. Hours are numbered 1 to 24, and midnight is written 24. Three more things change.
+
+- **Zero position.** With **Bottom** (the default), midnight is at the bottom and noon at the top. With **Top**, midnight is at the top and noon at the bottom. The numerals, the hand and the twilight ring all turn together.
+- **One hand** (the default). A single hand points at the hour and, between two marks, at how far you are into it. Each hour has six divisions of ten minutes, and the half hours have a slightly longer mark. The numerals 24, 3, 6, 9, 12, 15, 18 and 21 are slightly larger.
+- **Two hands.** The short hand reads the hours on the numerals, and the long hand reads the minutes on an outer track of 60 divisions, with a stronger mark every five minutes. The hour marks give way to this minute track.
+
+<!-- TODO: ![The three solar and legal dials in the 24-hour layout](assets/dials-24h.png) -->
+
+The twilight ring covers the whole day on a 24-hour dial, so dawn and dusk both show when the ring is set to **Always**. With **Near twilight**, only the one you are close to shows.
 
 ### How far apart are they?
 
@@ -56,9 +84,15 @@ The Details panel gives the offsets in numbers. Read it from top to bottom:
 The Details panel, from civil time to true solar time.
 ///
 
-### The day of the month
+______________________________________________________________________
 
-When **Date** is switched on, the dial shows the day of the month. The day changes at midnight of the time the dial displays: legal midnight on the legal time dial, mean solar midnight on the mean solar time dial, and true solar midnight on the true solar time dial and on the Latin hours dials.
+## The date
+
+The **Date** switch of the **Display** tab shows the day of the month. The day changes at midnight of the time the dial displays: legal midnight on the legal time dial, mean solar midnight on the mean solar time dial, and true solar midnight on the true solar time dial and on the Latin hours dial.
+
+- **On the solar and legal dials**, the day appears in a small window at 3 o'clock, as on a wristwatch. In the 24-hour layout, this window takes the place of the numeral at 3 o'clock (6 or 18, depending on the zero position).
+- **Weekday**, a switch below **Date** that only works when the date is shown, adds a second window to the left of the first one with the first three letters of the day of the week, in the language of your device.
+- **On the Latin hours dial**, the date is written under the dial, with the full name of the day: for example, *Tuesday 22*. There is no separate switch for the weekday.
 
 ______________________________________________________________________
 
@@ -66,33 +100,34 @@ ______________________________________________________________________
 
 Latin hours are temporal hours. The daylight between sunrise and sunset is divided into twelve equal parts, and so is the night between sunset and the next sunrise. A Latin hour lasts about an hour only at the equinoxes; the rest of the year, a day hour and a night hour have different lengths, which the Details panel gives in minutes (**Latin hour duration (day / night)**).
 
-### Reading the hands
+### Reading the hand
 
 The twelve hours have Latin ordinal names: *prima*, *secunda*, *tertia*, *quarta*, *quinta*, *sexta*, *septima*, *octava*, *nona*, *decima*, *undecima* and *duodecima*. Each name is followed by *diei* (of the day) or *noctis* (of the night), as in *Hora tertia noctis*.
 
-The hour hand turns once between sunrise and sunset, then once more between sunset and sunrise. It therefore points at the same place at sunrise and at sunset. Which of the two it is, day or night, is told by the readout (*diei* or *noctis*), by the **Day/night indicator** and by the twilight ring.
+The Latin hours dial has a single hand, which moves continuously. Its position tells you both the hour and how far you are into it.
 
-- With **one hand**, the hand moves continuously. Its position tells you both the hour and how far you are into it.
-- With **two hands**, the short hand shows the hour, as on a conventional clock, and the long hand turns once during each Latin hour, like a minute hand.
+### The 12-hour layout
 
-### Origin at the bottom or at the top
+The hand turns once between sunrise and sunset, then once more between sunset and sunrise. It therefore points at the same place at sunrise and at sunset. Which of the two it is, day or night, is told by the readout (*diei* or *noctis*), by the **Day/night indicator** and by the twilight ring. The dial shows the twelve hours as the numerals I to XII.
 
-The origin of the dial is the place where sunrise and sunset fall.
+**Zero position** tells where sunrise and sunset fall.
 
-- With the origin **at the bottom**, true noon and midnight are at the top, as on a conventional clock where 12 is at the top.
-- With the origin **at the top**, sunrise and sunset are at the top, and noon and midnight are at the bottom.
+- With **Bottom**, true noon and midnight are at the top, as on a conventional clock where 12 is at the top.
+- With **Top**, sunrise and sunset are at the top, and noon and midnight are at the bottom.
 
 The choice is only a matter of taste. The two layouts show the same time.
 
-![The four Latin hours dials](assets/latin-four-dials.png){ width="600" }
-/// caption
-The four Latin hours dials at the same instant. Top row: one hand. Bottom row: two hands. Left: origin at the bottom. Right: origin at the top.
-///
+### The 24-hour layout
 
+In the 24-hour layout, the hand makes one turn a day: sunrise is at the left, noon at the top, sunset at the right and midnight at the bottom. There is no zero position to choose. Two series of numerals, I to XII, run around the dial: the first, in larger type, for the hours of the day; the second, smaller and fainter, for the hours of the night. Each Latin hour has four divisions, and the half hour has a slightly longer mark.
+
+<!-- TODO: ![The Latin hours dial in the 24-hour layout](assets/latin-24h.png){ width="400" } -->
 
 ### The readout
 
-When **Time readout** is switched on, a Latin hours dial shows the Latin time as two numbers, followed by *diei* or *noctis*: for example, **03.25 diei**. The first number counts the Latin hours elapsed since sunrise (or since sunset at night), and the second is a hundredth of an hour. So 03.25 diei is a quarter of the way into the fourth hour of the day. Below it, the app gives the name of the current hour: *Hora quarta diei*.
+When **Time readout** is switched on, the Latin hours dial shows the Latin time as two numbers, followed by *diei* or *noctis*: for example, **03.25 diei**. The first number counts the Latin hours elapsed since sunrise (or since sunset at night), and the second is a hundredth of an hour. So 03.25 diei is a quarter of the way into the fourth hour of the day.
+
+The name of the current hour, for example *Hora quarta diei*, has its own switch, **Latin hour name**. When both are on, the name comes first, in italic type, with the number below it. Each can also be shown alone.
 
 ![The same hand position by day and by night](assets/latin-day-night.png){ width="600" }
 /// caption
@@ -101,9 +136,9 @@ The same hand position, by day (diei) and by night (noctis).
 
 ### When the Sun does not rise or set
 
-Near the poles, around the solstices, the Sun may stay above or below the horizon all day. There is no sunrise, no sunset and so no Latin hours. In this case, a Latin hours dial shows the true solar time on an ordinary dial, and the Details panel says **Polar day** or **No sunrise**.
+Near the poles, around the solstices, the Sun may stay above or below the horizon all day. There is no sunrise, no sunset and so no Latin hours. In this case, the Latin hours dial shows the true solar time on an ordinary dial of the same layout, 12 or 24 hours, and the Details panel says **Polar day** or **No sunrise**. In the 24-hour layout, noon stays at the top, so the hand does not jump.
 
 ![A Latin hours dial in polar day](assets/latin-polar-fallback.png){ width="400" }
 /// caption
-At Tromsø in midsummer, a Latin hours dial falls back to true solar time.
+At Tromsø in midsummer, the Latin hours dial falls back to true solar time.
 ///

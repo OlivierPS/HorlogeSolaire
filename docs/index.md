@@ -2,12 +2,12 @@
 
 ![Light dial showing true solar time at Greenwich](assets/dial-light-greenwich_2027-03-20at10-10.png){width="300"}
 /// caption
-Light dial showing true solar time at Greenwich, on March 20 at 10:10 legal time.
+Light dial showing true solar time at Greenwich, on March 20 at 10:10 legal time.
 ///
 
 Analog Solar Clock is an analogue clock for iPhone, iPad and Mac. Its main point is to display the true solar time — it’s 12:00 at your location when the Sun is at its highest in the sky. But you can also display the official time on a stylish dial, along with visual cues for the golden hours, the civil, nautical and astronomical twilight.
 
-It offers seven dials: true solar time, mean solar time, legal (civil) time, and the Roman Latin hours, read with one hand or with two. Everything is calculated on your device from your longitude, your latitude and the date, and complementary information can be displayed and set separately for each dial.
+It offers four dials: true solar time, mean solar time, legal (civil) time, and the Roman Latin hours. Each of them can be read on a 12-hour or on a 24-hour layout. Everything is calculated on your device from your longitude, your latitude and the date, and complementary information can be displayed and set separately for each dial.
 
 This guide explains what each dial shows, how to read it, and how to set the app up for your place. It assumes no knowledge of astronomy.
 
@@ -37,7 +37,11 @@ The Roman Latin hours divide the daylight between sunrise and sunset into twelve
 Latin hours, day.
 ///
 
-On the dials, hour 0 is sunrise (or sunset), hour 6 is noon (or midnight), hour 12 is sunset (or sunrise). You can read them with a single hand or with two, and place the origin of the dial at the bottom or at the top. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
+On the dial, hour 0 is sunrise (or sunset), hour 6 is noon (or midnight), hour 12 is sunset (or sunrise). You read them with a single hand. On the 12-hour layout, you can place the origin of the dial at the bottom or at the top; on the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
+
+### 12 hours or 24 hours
+
+Every dial can be read on an ordinary 12-hour layout, or on a 24-hour layout where the hour hand makes one turn a day, as on a 24-hour watch. The 24-hour solar dials can also have two hands, with a minute track around the dial. The choice is made for each dial in the **Look** tab.
 
 ### Any place, any day
 You can look at another place without changing your own: the clock then shows that place at 12:00 legal time, and your Main location stays untouched. You can also freeze the clock at any legal date and time, for example a solstice, an equinox, or one of the extremes of the equation of time, using the presets.
@@ -45,7 +49,7 @@ You can look at another place without changing your own: the clock then shows th
 This is the quickest way to understand how the dials behave across the year and across the globe.
 
 ### Quiet by default, detailed on demand
-The dial is the main thing on the screen. The controls disappear after a few seconds, and everything around the dial is optional: dial name, time readout, date, legal time, twilight and golden hour label, place name, a 24-hour sky strip and, on the legal time dial, a second hand.
+The dial is the main thing on the screen. The controls disappear after a few seconds, and everything around the dial is optional: dial name, time readout, date and weekday, legal time, twilight and golden hour label, place name, a 24-hour sky strip and, on the legal time dial, a second hand.
 
 The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion and Differentiate Without Color. With the last one, thin lines mark the boundaries between the zones of the twilight ring and of the 24-hour sky strip, so that you do not have to rely on colour alone.
 
@@ -69,7 +73,7 @@ Setting current location.
 ///
 
 * use the automatic location service of your device, just once;
-* use the location of a nearby city from a list of more than 38,000 cities around the globe;
+* use the location of a nearby city from a list of more than 38,000 cities around the globe;
 * enter any Latitude, Longitude and location name in the provided interface and set the Time zone.
 
 
@@ -98,18 +102,24 @@ Swipe horizontally on the dial, use the arrows, or press the left and right arro
 Open the **Display** tab. The switches apply to the dial you are looking at:
 
 - **Dial name**, **Time readout**, **Date**, **Legal time**, **Twilight & golden hour**, **Place** and **24-hour sky strip**;
+- **Weekday**, which goes with **Date** and is available on the solar and legal time dials (on the Latin hours dial, the date always includes the weekday);
+- **Latin hour name**, on the Latin hours dial only;
 - **Second hand**, on the legal time dial only;
 - **Keep screen on**, which prevents the display from sleeping while the app is in the foreground.
 
-The four Latin hours dials share one set of options.
-
 ### 5. Adjust the look
-Open the **Look** tab. You have options similar to what you have in a wristwatch catalogue:
+Open the **Look** tab. The first options set the layout of the dial you are looking at:
 
-* two kinds of **Hands**: Dauphine or Breguet
+* **Hours**: a 12-hour or a 24-hour dial;
+* **Zero position** (Top or Bottom): where hour 0 sits, on the 12-hour Latin hours dial and on the 24-hour solar and legal time dials;
+* **Number of hands** (One or Two): on the 24-hour solar and legal time dials.
+
+The other options are similar to what you have in a wristwatch catalogue:
+
+* two kinds of **Hands style**: Dauphine or Breguet
 * two different **Dial backgrounds**: Light or Dark
-* wether you’d like to have a visual indication of the night or day: **Day/night indicator**  (OFF, Symbol or Background)
-* if and when the **Twilight ring** is displayed : Off, Near twilight or Always
+* whether you’d like to have a visual indication of the night or day: **Day/night indicator** (Off, Symbol or Background)
+* if and when the **Twilight ring** is displayed: Off, Near twilight or Always
 * the instant you consider as the beginning or end of the night: **Night begins at** can be set at civil (−6°), nautical (−12°) or astronomical (−18°) twilight end/beginning
 * **Golden hour on dial**: whether you’d like the *golden hour* to be displayed on the *Twilight ring* along with the twilight sectors.
 * **Black background**: replaces the default background behind the dial with pure black, which saves battery on OLED screens.

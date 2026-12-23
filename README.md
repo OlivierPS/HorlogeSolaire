@@ -6,17 +6,13 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 
 ## Features
 
-- **Seven dials**, switched with the arrow buttons or a horizontal swipe:
-  - true solar time
-  - mean solar time
-  - legal (civil) time
-  - Latin hours with a single hand, with the origin of the dial at the bottom or at the top
-  - Latin hours with two hands, with the origin of the dial at the bottom or at the top
+- **Four dials**, switched with the arrow buttons or a horizontal swipe: true solar time, mean solar time, Latin hours and legal (civil) time. Each can be read on a **12-hour or a 24-hour** layout.
+- **Layout options, set separately for each dial**: 12 or 24 hours, the position of the zero (top or bottom) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
 - **Details panel**: civil time, deviation of mean solar time, equation of time, true solar minus civil time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
 - **Settings panel** with four tabs: Look, Place, Time and Display.
 - **Place**: any city from a bundled list, remembered places, and an exploration mode to look at another location without changing your own.
 - **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.
-- **Optional displays, set separately for each dial**: dial name, numeric readout, legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The four Latin-hours dials share one set of options. The twilight and golden hour label is never shown by day or by night.
+- **Optional displays, set separately for each dial**: dial name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
 - **Twilight thresholds**: civil (−6°), nautical (−12°) or astronomical (−18°).
 - **Keep screen on**: an optional setting that prevents the display from going to sleep while the app is in the foreground.
 
@@ -25,8 +21,7 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 
 - The time between sunrise and sunset is divided into 12 sectors, called Latin hours. The night is divided in the same way.
 - Their real duration, in minutes, changes with the season and the latitude. It is shown in the Details panel.
-- On the dials, Latin hours are read either with a single hand or with two hands.
-- You can choose whether the origin of the dial is at the bottom or at the top.
+- On the dials, Latin hours are read with a single hand. In the 12-hour layout, the origin of the dial can be at the bottom or at the top; in the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right.
 
 ## Requirements
 
