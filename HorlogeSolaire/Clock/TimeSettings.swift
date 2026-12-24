@@ -142,6 +142,7 @@ struct TimeSettings: View {
         } label: {
             Label("Presets", systemImage: "sparkles")
         }
+        .menuOrder(.fixed)
         .fixedSize()
     }
 

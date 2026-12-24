@@ -118,7 +118,7 @@
         "PRODUCT_BUNDLE_IDENTIFIER": "ch.legerement-serieux.horlogesolaire",
         "PRODUCT_MODULE_NAME": "HorlogeSolaire",
         "PRODUCT_NAME": "Analog Solar Clock",
-        "REGISTER_APP_GROUPS": "YES",
+        "REGISTER_APP_GROUPS": "NO",
         "SDKROOT": "auto",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
