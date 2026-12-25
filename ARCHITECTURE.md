@@ -1,6 +1,6 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 23 décembre 2026, après la mise en place des cadrans de 24 h et du zéro « Switching » du cadran latin.
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 25 décembre 2026, après la mise en place des tests de l’app.
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
@@ -170,6 +170,14 @@ Autres points :
 3. Les réglages de premier lancement dans `DialDisplay.firstLaunch(for:)`.
 4. `EnabledDials` prend en charge un nouveau cadran sans migration.
 
+### Tests
+
+- **SolarCore** : `cd SolarCore && swift test`.
+- **App** : cible `HorlogeSolaireTests` (Swift Testing, hébergée dans l’app), schéma partagé `HorlogeSolaire`. ⌘U sur My Mac, ou `xcodebuild test -scheme HorlogeSolaire -destination 'platform=macOS'`. Il n’y a pas d’intégration continue : on lance les tests avant un commit qui touche aux réglages ou au dessin.
+- **Préférences** : chaque test utilise un `UserDefaults(suiteName:)` unique, supprimé à la fin ; les vrais réglages ne sont jamais touchés.
+- **Instantanés** : `DialSnapshot.render(dial:layout:instant:…)` rend un `DialView` avec `ImageRenderer`, à l’instant fixe du 21 juin 2026, 10:09:36 (heure légale de Zurich, coordonnées de Lausanne), à 240 pt et à l’échelle 2. Seul le cadran légal lit 10:09:36 ; les cadrans solaires lisent leur propre heure. Les références sont dans `HorlogeSolaireTests/Snapshots/<nom>-<plateforme>.png` et lues dans le bundle de tests. L’app étant sandboxée, un candidat est écrit dans le dossier temporaire du conteneur : on le copie à la main après contrôle visuel. Tolérance : 6/255 par canal et 0,2 % de pixels. Les références sont enregistrées sur macOS 27.2.1 ; on ne les régénère qu’après un changement de dessin voulu, car chaque régénération alourdit l’historique Git.
+- **Fragilité connue** : la police serif du système (chiffres) et `DialDateText` (qui suit `Calendar.current`, donc la langue du système) rendent certains éléments dépendants de la machine. Les instantanés n’affichent donc pas le jour de la semaine.
+
 ## 8. Décisions de conception
 
 - **Une mise en page, pas un cadran de plus.** Le 24 h est un réglage de chaque cadran.
@@ -198,6 +206,6 @@ Relevés à la lecture du code, sans conséquence fonctionnelle.
 ## 10. Pour la suite
 
 - **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails, et chaque changement de `UserDefaults` relit les préférences. Les mesures sont à faire dans leur propre chantier.
-- **Tests.** SolarCore est bien couvert (y compris le zéro « switching »). Il n’y a pas de cible de tests pour l’app : `LegacyDialMigration` et `DialLook.layout(for:)` ne sont pas couverts.
-- **Intégration continue.** Seul workflow actuel : la publication de la documentation (`mk-docs-pages.yml`).
+- **Tests.** SolarCore est bien couvert (y compris le zéro « switching »). L’app a une cible de tests, `HorlogeSolaireTests`, qui couvre `LegacyDialMigration`, `DialLook.layout(for:)` et un instantané de démonstration. Reste à couvrir : `EnabledDials`, `DialLook.stored(for:)` (il lit `UserDefaults.standard` : prévoir un paramètre `defaults`) et `DialDateText` (paramètre `calendar`).
+- **Intégration continue.** Aucune pour l’instant. Un essai sur le runner `xcode-27` (branche `v2`, 24 décembre 2026) n’a jamais démarré : le job est resté en file d’attente. Le seul workflow du dépôt reste la publication de la documentation (`mk-docs-pages.yml`). À reprendre si le dépôt reçoit des contributions externes.
 - **Évolutions notées.** Page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`. Idée en réserve : une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
