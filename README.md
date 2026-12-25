@@ -30,7 +30,7 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 | iOS and iPadOS | 18 |
 | macOS | 15 |
 
-The `SolarCore` package declares `swift-tools-version: 6.4`, so a recent Xcode with a matching Swift toolchain is needed.
+The `SolarCore` package declares `swift-tools-version: 6.4`, so Xcode 27 or later (Swift 6.4) is needed.
 
 ## Repository layout
 
@@ -39,6 +39,7 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so a recent Xcode w
 | `HorlogeSolaire/` | The app: `Clock` (screens and panels), `Dial` (drawing), `Settings` (preferences), `Theme` |
 | `SolarCore/` | Swift package with all calculations, free of any UI code |
 | `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas |
+| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migration, dial layout and a dial snapshot; reference images in `Snapshots/` |
 | `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
 
 `SolarCore` is organized into `Calculation`, `Color`, `Formatting`, `Model` and `Time`.
@@ -50,6 +51,12 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so a recent Xcode w
 
    ```bash
    cd SolarCore && swift test
+   ```
+
+3. To run the app tests, press ⌘U in Xcode on My Mac, or run from the command line:
+
+   ```bash
+   xcodebuild test -scheme HorlogeSolaire -destination 'platform=macOS'
    ```
 
 ## How the time is computed
