@@ -7,13 +7,13 @@ Light dial showing true solar time at Greenwich, on March 20 at 10:10 legal time
 
 Analog Solar Clock is an analogue clock for iPhone, iPad and Mac. Its main point is to display the true solar time — it’s 12:00 at your location when the Sun is at its highest in the sky. But you can also display the official time on a stylish dial, along with visual cues for the golden hours, the civil, nautical and astronomical twilight.
 
-It offers four dials: true solar time, mean solar time, legal (civil) time, and the Roman Latin hours. Each of them can be read on a 12-hour or on a 24-hour layout. Everything is calculated on your device from your longitude, your latitude and the date, and complementary information can be displayed and set separately for each dial.
+It offers four dials: true solar time, mean solar time, legal time, and the Roman Latin hours. Each of them can be read on a 12-hour or on a 24-hour layout. Everything is calculated on your device from your longitude, your latitude and the date, and complementary information can be displayed and set separately for each dial.
 
 This guide explains what each dial shows, how to read it, and how to set the app up for your place. It assumes no knowledge of astronomy.
 
 ## What makes Analog Solar Clock distinctive
 
-### Solar time first, civil time alongside
+### Solar time first, legal time alongside
 
 The three main dials show three different times. Depending on where you are and what day it is, they can differ by a few minutes or by well over an hour:
 
@@ -125,4 +125,4 @@ The other options are similar to what you have in a wristwatch catalogue:
 * **Keep screen on**: prevents the display from sleeping while the app is in the foreground.
 
 ### 6. Explore
-In the **Place** tab, switch on **Show on clock** to see another place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Civil time**.
+In the **Place** tab, switch on **Show on clock** to see another place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Legal time**.

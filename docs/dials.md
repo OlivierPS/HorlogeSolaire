@@ -73,15 +73,15 @@ The twilight ring covers the whole day on a 24-hour dial, so dawn and dusk both 
 
 The Details panel gives the offsets in numbers. Read it from top to bottom:
 
-- **Civil time** is the legal time of the place;
-- **Mean solar time deviation** is how far the mean solar time is from the civil time, because of your longitude and of daylight saving time;
+- **Legal time** is the legal time of the place;
+- **Mean solar time deviation** is how far the mean solar time is from the legal time, because of your longitude and of daylight saving time;
 - **Equation of time** is the difference between true and mean solar time;
-- **True solar − civil** is the sum of the two previous offsets;
+- **True solar − legal** is the sum of the two previous offsets;
 - **True solar time** is the result.
 
 ![The Details panel next to a dial](assets/details-panel.png){ width="600" }
 /// caption
-The Details panel, from civil time to true solar time.
+The Details panel, from legal time to true solar time.
 ///
 
 ______________________________________________________________________

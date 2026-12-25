@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-/// Détails des échelles de temps : de l'heure civile à l'heure solaire vraie, puis le Soleil.
+/// Détails des échelles de temps : de l’heure légale à l'heure solaire vraie, puis le Soleil.
 struct DetailsPanel: View {
     let details: TimeDetails
     var onClose: (() -> Void)? = nil
@@ -36,11 +36,11 @@ struct DetailsPanel: View {
 
     private var rows: some View {
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 7) {
-            row("Civil time", DetailFormat.clock(seconds: details.civilSeconds), bold: true)
+            row("Legal time", DetailFormat.clock(seconds: details.civilSeconds), bold: true)
             separator
             row("Mean solar time deviation", DetailFormat.offset(seconds: details.meanMinusCivilSeconds))
             row("Equation of time", DetailFormat.offset(seconds: details.equationOfTimeSeconds))
-            row("True solar − civil", DetailFormat.offset(seconds: details.trueMinusCivilSeconds), bold: true)
+            row("True solar − legal", DetailFormat.offset(seconds: details.trueMinusCivilSeconds), bold: true)
             row("True solar time", DetailFormat.clock(seconds: details.trueSolarSeconds), bold: true)
             separator
             row("Sun altitude", altitudeText)
