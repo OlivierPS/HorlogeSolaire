@@ -1,14 +1,14 @@
 # Analog Solar Clock
 
-An analog clock for iPhone, iPad and Mac that shows **solar time** instead of civil time, computed for the place you choose. It also offers dials for the Roman **Latin hours**, which divide the daylight into twelve equal sectors.
+An analog clock for iPhone, iPad and Mac that shows **solar time** instead of legal time, computed for the place you choose. It also offers dials for the Roman **Latin hours**, which divide the daylight into twelve equal sectors.
 
 The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar Clock* (*Horloge solaire analogique* in French). The interface is available in English and French.
 
 ## Features
 
-- **Four dials**, switched with the arrow buttons or a horizontal swipe: true solar time, mean solar time, Latin hours and legal (civil) time. Each can be read on a **12-hour or a 24-hour** layout.
+- **Four dials**, switched with the arrow buttons or a horizontal swipe: true solar time, mean solar time, Latin hours and legal time. Each can be read on a **12-hour or a 24-hour** layout.
 - **Layout options, set separately for each dial**: 12 or 24 hours, the position of the zero (top or bottom) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
-- **Details panel**: civil time, deviation of mean solar time, equation of time, true solar minus civil time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
+- **Details panel**: legal time, deviation of mean solar time, equation of time, true solar minus legal time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
 - **Settings panel** with four tabs: Look, Place, Time and Display.
 - **Place**: any city from a bundled list, remembered places, and an exploration mode to look at another location without changing your own.
 - **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.

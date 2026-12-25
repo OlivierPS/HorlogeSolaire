@@ -65,8 +65,8 @@ struct TimeSettings: View {
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
-            SettingsField("Civil time") {
-                DatePicker("Civil time", selection: timeSelection, displayedComponents: .hourAndMinute)
+            SettingsField("Legal time") {
+                DatePicker("Legal time", selection: timeSelection, displayedComponents: .hourAndMinute)
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }

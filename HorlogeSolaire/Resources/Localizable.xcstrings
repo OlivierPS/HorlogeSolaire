@@ -275,16 +275,6 @@
         }
       }
     },
-    "Civil time" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure civile"
-          }
-        }
-      }
-    },
     "Close" : {
       "localizations" : {
         "fr" : {
@@ -1245,7 +1235,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lever / coucher du soleil (heure légale)"
+            "value" : "Lever / coucher du soleil (heure légale)"
           }
         }
       }
@@ -1376,7 +1366,7 @@
         }
       }
     },
-    "True solar − civil" : {
+    "True solar − legal" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
