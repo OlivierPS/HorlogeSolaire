@@ -7,13 +7,14 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 ## Features
 
 - **Four dials**, switched with the arrow buttons or a horizontal swipe: true solar time, mean solar time, Latin hours and legal time. Each can be read on a **12-hour or a 24-hour** layout.
-- **Layout options, set separately for each dial**: 12 or 24 hours, the position of the zero (top or bottom) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
+- **Layout options, set separately for each dial**: 12 or 24 hours, the position of the zero (top or bottom; on the 12-hour Latin dial, also *Switching*, which turns the dial at sunrise and sunset so that noon stays at the top) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
+- **Sky ring, set separately for each dial**: golden hour and twilight sectors around the dial. You choose when it is shown (never, near twilight, always), whether it includes the golden hour, how far into the twilights it goes (civil −6°, nautical −12° or astronomical −18°) and how long its transition lasts. When you explore another place or time, it is always fully visible.
+- **Day and night**: a day/night indicator, and the choice of the instant when the night begins (sunset, or the end of civil, nautical or astronomical twilight).
 - **Details panel**: legal time, deviation of mean solar time, equation of time, true solar minus legal time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
 - **Settings panel** with four tabs: Look, Place, Time and Display.
 - **Place**: any city from a bundled list, remembered places, and an exploration mode to look at another location without changing your own.
 - **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.
 - **Optional displays, set separately for each dial**: dial name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
-- **Twilight thresholds**: civil (−6°), nautical (−12°) or astronomical (−18°).
 - **Keep screen on**: an optional setting that prevents the display from going to sleep while the app is in the foreground.
 
 
@@ -21,7 +22,8 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 
 - The time between sunrise and sunset is divided into 12 sectors, called Latin hours. The night is divided in the same way.
 - Their real duration, in minutes, changes with the season and the latitude. It is shown in the Details panel.
-- On the dials, Latin hours are read with a single hand. In the 12-hour layout, the origin of the dial can be at the bottom or at the top; in the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right.
+- On the dials, Latin hours are read with a single hand. In the 12-hour layout, the origin of the dial can be at the bottom, at the top, or *Switching* (at the bottom by day and at the top by night, so that noon is always at the top); in the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right.
+- In the 12-hour layout, the sky ring shows the whole current phase: by day, both golden hours; by night, all the twilights you have chosen.
 
 ## Requirements
 
@@ -38,8 +40,8 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so Xcode 27 or late
 | --- | --- |
 | `HorlogeSolaire/` | The app: `Clock` (screens and panels), `Dial` (drawing), `Settings` (preferences), `Theme` |
 | `SolarCore/` | Swift package with all calculations, free of any UI code |
-| `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas |
-| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migration, dial layout and a dial snapshot; reference images in `Snapshots/` |
+| `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas and the sky ring |
+| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migration, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
 | `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
 
 `SolarCore` is organized into `Calculation`, `Color`, `Formatting`, `Model` and `Time`.

@@ -24,7 +24,8 @@ The **Look** tab of the Settings panel has three options that change the layout 
 | Option | Dials | Choices |
 | --- | --- | --- |
 | **Hours** | All dials | 12 hours, 24 hours |
-| **Zero position** | Latin hours in the 12-hour layout; true solar, mean solar and legal time in the 24-hour layout | Top, Bottom |
+| **Zero position** | Latin hours in the 12-hour layout | Top, Bottom, Switching |
+| **Zero position** | True solar, mean solar and legal time in the 24-hour layout | Top, Bottom |
 | **Number of hands** | True solar, mean solar and legal time in the 24-hour layout | One, Two |
 
 The **Hands style** option (Dauphine or Breguet) applies to every dial.
@@ -61,13 +62,13 @@ This is the ordinary dial: an hour hand, a minute hand and twelve hour marks, wi
 
 On a 24-hour dial, the hour hand makes one turn a day. Hours are numbered 1 to 24, and midnight is written 24. Three more things change.
 
-- **Zero position.** With **Bottom** (the default), midnight is at the bottom and noon at the top. With **Top**, midnight is at the top and noon at the bottom. The numerals, the hand and the twilight ring all turn together.
+- **Zero position.** With **Bottom** (the default), midnight is at the bottom and noon at the top. With **Top**, midnight is at the top and noon at the bottom. The numerals, the hand and the sky ring all turn together.
 - **One hand** (the default). A single hand points at the hour and, between two marks, at how far you are into it. Each hour has six divisions of ten minutes, and the half hours have a slightly longer mark. The numerals 24, 3, 6, 9, 12, 15, 18 and 21 are slightly larger.
 - **Two hands.** The short hand reads the hours on the numerals, and the long hand reads the minutes on an outer track of 60 divisions, with a stronger mark every five minutes. The hour marks give way to this minute track.
 
 <!-- TODO: ![The three solar and legal dials in the 24-hour layout](assets/dials-24h.png) -->
 
-The twilight ring covers the whole day on a 24-hour dial, so dawn and dusk both show when the ring is set to **Always**. With **Near twilight**, only the one you are close to shows.
+The sky ring covers the whole day on a 24-hour dial, so dawn and dusk both show when **Show ring** is set to **Always**. With **Near twilight**, only the part close to the hand shows, while it moves through a golden hour or a twilight. See [The sky ring](#the-sky-ring).
 
 ### How far apart are they?
 
@@ -108,14 +109,17 @@ The Latin hours dial has a single hand, which moves continuously. Its position t
 
 ### The 12-hour layout
 
-The hand turns once between sunrise and sunset, then once more between sunset and sunrise. It therefore points at the same place at sunrise and at sunset. Which of the two it is, day or night, is told by the readout (*diei* or *noctis*), by the **Day/night indicator** and by the twilight ring. The dial shows the twelve hours as the numerals I to XII.
+The hand turns once between sunrise and sunset, then once more between sunset and sunrise. It therefore points at the same place at sunrise and at sunset. Which of the two it is, day or night, is told by the readout (*diei* or *noctis*), by the **Day/night indicator** and by the sky ring. The dial shows the twelve hours as the numerals I to XII.
 
 **Zero position** tells where sunrise and sunset fall.
 
 - With **Bottom**, true noon and midnight are at the top, as on a conventional clock where 12 is at the top.
 - With **Top**, sunrise and sunset are at the top, and noon and midnight are at the bottom.
+- With **Switching**, hour 0 is at the bottom by day and at the top by night. Noon is therefore always at the top and midnight at the bottom, as on a 24-hour solar dial. The dial turns by half a turn at sunrise and at sunset, with a short fade.
 
-The choice is only a matter of taste. The two layouts show the same time.
+**Bottom** and **Top** are only a matter of taste: the two layouts show the same time. **Switching** is the one that changes what you see, because the dial turns twice a day.
+
+On this layout, the sky ring shows the whole current phase. By day, that is the two golden hours, the morning one and the evening one; by night, all the twilights you have chosen, dusk and dawn.
 
 ### The 24-hour layout
 
@@ -142,3 +146,38 @@ Near the poles, around the solstices, the Sun may stay above or below the horizo
 /// caption
 At Tromsø in midsummer, the Latin hours dial falls back to true solar time.
 ///
+
+______________________________________________________________________
+
+## The sky ring
+
+The sky ring is a band of colour around the dial. It marks the **golden hours** and the **twilights** (civil, nautical and astronomical) of the day, as they are at your place. The night itself is never drawn. The 24-hour sky strip, which you can switch on in the **Display** tab, is a separate indication: it always shows the whole day.
+
+Each dial has its own settings, in the **Sky ring** group of the **Look** tab.
+
+| Setting                 | Choices                             | What it does                                                 |
+|-------------------------|-------------------------------------|--------------------------------------------------------------|
+| **Show ring**           | Never, Near twilight, Always        | When the ring is drawn                                       |
+| **Transition duration** | None, 10, 20, 30 or 60 minutes      | How long the ring takes to appear and to fade away around a golden hour or a twilight, with **Near twilight** |
+| **Golden hour**         | On, Off                             | Whether the golden hours are displayed on the ring           |
+| **Up to**               | None, Civil, Nautical, Astronomical | The darkest twilight to include. **None** keeps only the golden hours |
+
+In the **Look** tab, **Night starts at** is a separate setting: it sets the instant you consider as the beginning of the night (sunset, or the end of civil, nautical or astronomical twilight). It determines the instant when the “Day/night indicator” switches.*
+
+### When the ring is visible
+
+- **Never**: no ring.
+- **Always**: the ring is always drawn. On a 24-hour dial, it covers the whole day, with both dawn and dusk.
+- **Near twilight**: the ring shows only while the hand is close to a golden hour or a twilight, and only the part close to the hand. Between two transitions, the dial stays clean.
+- **Exploration**: when you explore another place or a fixed date and time, the ring is always fully visible, whatever you chose, so that you can see the sky of that day.
+
+### What a 12-hour dial shows
+
+On the 12-hour dials, the ring shows the half of the day you are in.
+
+- **Solar and legal time**: the morning or the evening, depending on the time the dial displays (before or after 12:00).
+- **Latin hours**: the whole current phase. By day, both golden hours; by night, all the twilights you have chosen, up to the limit set by **Up to**. With **Near twilight** and the real time, only the transition in progress.
+
+When the Sun neither rises nor sets, there is nothing to mark, and the ring stays empty.
+
+With **Differentiate Without Color** switched on, thin lines mark the boundaries between the zones of the ring.

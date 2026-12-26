@@ -37,7 +37,7 @@ The Roman Latin hours divide the daylight between sunrise and sunset into twelve
 Latin hours, day.
 ///
 
-On the dial, hour 0 is sunrise (or sunset), hour 6 is noon (or midnight), hour 12 is sunset (or sunrise). You read them with a single hand. On the 12-hour layout, you can place the origin of the dial at the bottom or at the top; on the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
+On the dial, hour 0 is sunrise (or sunset), hour 6 is noon (or midnight), hour 12 is sunset (or sunrise). You read them with a single hand. On the 12-hour layout, you can place the origin of the dial at the bottom or at the top, or let it switch: at the bottom by day and at the top by night, so that noon is always at the top. On the 24-hour layout, the hand makes one turn a day, with sunrise at the left, noon at the top and sunset at the right. The Details panel shows the real length of a Latin hour in minutes, by day and by night. Near the poles, when the Sun does not rise or set, there are no Latin hours.
 
 ### 12 hours or 24 hours
 
@@ -51,7 +51,7 @@ This is the quickest way to understand how the dials behave across the year and 
 ### Quiet by default, detailed on demand
 The dial is the main thing on the screen. The controls disappear after a few seconds, and everything around the dial is optional: dial name, time readout, date and weekday, legal time, twilight and golden hour label, place name, a 24-hour sky strip and, on the legal time dial, a second hand.
 
-The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion and Differentiate Without Color. With the last one, thin lines mark the boundaries between the zones of the twilight ring and of the 24-hour sky strip, so that you do not have to rely on colour alone.
+The app follows the accessibility settings of your device: VoiceOver and Switch Control, Larger Text on iPhone and iPad, Reduce Motion and Differentiate Without Color. With the last one, thin lines mark the boundaries between the zones of the sky ring and of the 24-hour sky strip, so that you do not have to rely on colour alone.
 
 ![All optional indications ON](assets/Initial_launch_all_indications_h=1000.png){width="400"}
 /// caption
@@ -110,7 +110,7 @@ Open the **Display** tab. The switches apply to the dial you are looking at:
 Open the **Look** tab. The first options set the layout of the dial you are looking at:
 
 * **Hours**: a 12-hour or a 24-hour dial;
-* **Zero position** (Top or Bottom): where hour 0 sits, on the 12-hour Latin hours dial and on the 24-hour solar and legal time dials;
+* **Zero position**: where hour 0 sits. On the 24-hour solar and legal time dials, Top or Bottom; on the 12-hour Latin hours dial, Top, Bottom or Switching (the dial turns at sunrise and sunset);
 * **Number of hands** (One or Two): on the 24-hour solar and legal time dials.
 
 The other options are similar to what you have in a wristwatch catalogue:
@@ -118,11 +118,18 @@ The other options are similar to what you have in a wristwatch catalogue:
 * two kinds of **Hands style**: Dauphine or Breguet
 * two different **Dial backgrounds**: Light or Dark
 * whether you’d like to have a visual indication of the night or day: **Day/night indicator** (Off, Symbol or Background)
-* if and when the **Twilight ring** is displayed: Off, Near twilight or Always
-* the instant you consider as the beginning or end of the night: **Night begins at** can be set at civil (−6°), nautical (−12°) or astronomical (−18°) twilight end/beginning
-* **Golden hour on dial**: whether you’d like the *golden hour* to be displayed on the *Twilight ring* along with the twilight sectors.
+* the instant you consider as the beginning of the night: **Night starts at** can be set at sunset, or at the end of civil (−6°), nautical (−12°) or astronomical (−18°) twilight
 * **Black background**: replaces the default background behind the dial with pure black, which saves battery on OLED screens.
 * **Keep screen on**: prevents the display from sleeping while the app is in the foreground.
 
+The **Sky ring** settings, which you can set for each dial, control the band of colour that marks the golden hours and the twilights around the dial:
+
+* **Show ring**: Never, Near twilight or Always;
+* **Transition duration**: how long the ring takes to appear and fade away with Near twilight (None, or 10 to 60 minutes);
+* **Golden hour**: whether the *golden hours* are displayed along with the twilight sectors;
+* **Up to**: the darkest twilight included in the ring (None, Civil, Nautical or Astronomical).
+
+See [Dials](dials.md#the-sky-ring) for how each combination looks.
+
 ### 6. Explore
-In the **Place** tab, switch on **Show on clock** to see another place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Legal time**.
+In the **Place** tab, The **Go** buttons take you to the place entered in the “Location entry” fields or at a stored place. In the **Time** tab, pick a **Preset**, or change the **Date** or the **Legal time**.
