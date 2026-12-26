@@ -13,7 +13,14 @@
       "shouldTranslate" : false
     },
     "1 hour" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 heure"
+          }
+        }
+      }
     },
     "7.43 or 7°26′ E" : {
       "localizations" : {
@@ -26,7 +33,14 @@
       }
     },
     "10 minutes" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 minutes"
+          }
+        }
+      }
     },
     "12 hours" : {
       "localizations" : {
@@ -39,7 +53,14 @@
       }
     },
     "20 minutes" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20 minutes"
+          }
+        }
+      }
     },
     "24 hours" : {
       "localizations" : {
@@ -62,7 +83,14 @@
       }
     },
     "30 minutes" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 minutes"
+          }
+        }
+      }
     },
     "46.9 or 46°54′ N" : {
       "localizations" : {
@@ -351,7 +379,14 @@
       }
     },
     "Day and night" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour et nuit"
+          }
+        }
+      }
     },
     "Day length" : {
       "localizations" : {
@@ -464,13 +499,34 @@
       }
     },
     "End of astronomical twilight" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du crépuscule astronomique"
+          }
+        }
+      }
     },
     "End of civil twilight" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du crépuscule civil"
+          }
+        }
+      }
     },
     "End of nautical twilight" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du crépuscule nautique"
+          }
+        }
+      }
     },
     "Equation of time" : {
       "localizations" : {
@@ -493,7 +549,14 @@
       }
     },
     "Fade duration" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la transition"
+          }
+        }
+      }
     },
     "Fill from" : {
       "localizations" : {
@@ -567,17 +630,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure dorée"
-          }
-        }
-      }
-    },
-    "Golden hour on dial" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure dorée sur le cadran"
           }
         }
       }
@@ -983,7 +1035,14 @@
       }
     },
     "Never" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais"
+          }
+        }
+      }
     },
     "Next Dial" : {
       "localizations" : {
@@ -1005,19 +1064,15 @@
         }
       }
     },
-    "Night begins at" : {
-      "extractionState" : "stale",
+    "Night starts at" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Début de la nuit :"
+            "value" : "Début de la nuit"
           }
         }
       }
-    },
-    "Night starts at" : {
-
     },
     "No city found." : {
       "localizations" : {
@@ -1038,9 +1093,6 @@
           }
         }
       }
-    },
-    "None" : {
-
     },
     "Number of hands" : {
       "localizations" : {
@@ -1158,6 +1210,38 @@
         }
       }
     },
+    "ring.fade.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "ring.upTo.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "fr" : {
@@ -1239,10 +1323,24 @@
       }
     },
     "Show ring" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’anneau"
+          }
+        }
+      }
     },
     "Sky ring" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anneau du ciel"
+          }
+        }
+      }
     },
     "Solar" : {
       "localizations" : {
@@ -1304,8 +1402,15 @@
         }
       }
     },
-    "Sunrise and sunset" : {
-
+    "Sunset" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coucher du soleil"
+          }
+        }
+      }
     },
     "Switching" : {
       "localizations" : {
@@ -1443,17 +1548,6 @@
         }
       }
     },
-    "Twilight ring" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anneau aube / crépuscule"
-          }
-        }
-      }
-    },
     "Two" : {
       "localizations" : {
         "fr" : {
@@ -1475,7 +1569,14 @@
       }
     },
     "Up to" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’au crépuscule"
+          }
+        }
+      }
     },
     "Use device time zone" : {
       "localizations" : {

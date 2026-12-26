@@ -118,8 +118,8 @@ private struct LookEditor: View {
                           options: RingFade.allCases) { $0.title }
                     .padding(.leading, 12)
             }
-            Toggle("Golden hour", isOn: $showGoldenHour)
             pickerRow("Up to", selection: $ringUpTo, options: TwilightLimit.allCases) { $0.title }
+            Toggle("Golden hour", isOn: $showGoldenHour)
 
             Divider()
                 .overlay(Palette.rule)
@@ -215,7 +215,7 @@ private extension DayNightStyle {
 private extension NightStart {
     var title: LocalizedStringKey {
         switch self {
-        case .sunriseSunset: "Sunrise and sunset"
+        case .sunriseSunset: "Sunset"
         case .civil: "End of civil twilight"
         case .nautical: "End of nautical twilight"
         case .astronomical: "End of astronomical twilight"
@@ -236,7 +236,7 @@ private extension RingVisibility {
 private extension RingFade {
     var title: LocalizedStringKey {
         switch self {
-        case .off: "None"
+        case .off: "ring.fade.none"          // RingFade
         case .tenMinutes: "10 minutes"
         case .twentyMinutes: "20 minutes"
         case .thirtyMinutes: "30 minutes"
@@ -248,7 +248,7 @@ private extension RingFade {
 private extension TwilightLimit {
     var title: LocalizedStringKey {
         switch self {
-        case .noTwilight: "None"
+        case .noTwilight: "ring.upTo.none"   // TwilightLimit
         case .civil: "Civil (−6°)"
         case .nautical: "Nautical (−12°)"
         case .astronomical: "Astronomical (−18°)"
