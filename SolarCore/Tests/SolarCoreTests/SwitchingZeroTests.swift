@@ -98,11 +98,13 @@ import Testing
     }
 
     @Test func ringArcsFollowTheCurrentOrigin() {
+        // Jour : zéro en bas. Le coucher est juste avant 180°, le lever juste après : deux heures dorées.
         let day = zones(trueNoon().addingTimeInterval(1800))
         #expect(day[179] == .gold, "juste avant le coucher, en bas")
-        #expect(day[180] == nil, "juste après le coucher : crépuscule masqué")
+        #expect(day[180] == .gold, "juste après le lever, en bas")
+        // Nuit : zéro en haut. Le lever est juste avant 0°, le coucher juste après : deux crépuscules.
         let night = zones(trueNoon().addingTimeInterval(12 * 3600 + 1800))
         #expect(night[359] == .civil, "juste avant le lever, en haut")
-        #expect(night[0] == nil, "juste après le lever : heure dorée masquée")
+        #expect(night[0] == .civil, "juste après le coucher, en haut")
     }
 }

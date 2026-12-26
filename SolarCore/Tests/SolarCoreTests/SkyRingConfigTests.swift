@@ -19,7 +19,8 @@ import Testing
     }
 
     @Test func fadePresets() {
-        #expect(RingFade.allCases.map(\.rawValue) == [10, 20, 30, 60])
+        #expect(RingFade.allCases.map(\.rawValue) == [0, 10, 20, 30, 60])
+        #expect(RingFade.off.minutes == 0)
         #expect(RingFade.thirtyMinutes.minutes == 30)
     }
 
