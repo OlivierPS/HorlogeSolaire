@@ -21,14 +21,12 @@ extension DialKind {
     }
 }
 
-/// Apparence propre à un cadran (un jeu par groupe de cadrans). « Night begins at » et
-/// « Black background » restent globaux (voir `PrefKey.night` et `PrefKey.blackBackground`).
+/// Apparence propre à un cadran (un jeu par groupe de cadrans). « Black background » reste global
+/// (voir `PrefKey.blackBackground`).
 struct DialLook: Equatable {
     var handStyle: HandStyle
     var dialBackground: DialBackground
     var dayNight: DayNightStyle
-    var ringMode: RingMode
-    var showGoldenHour: Bool
     /// Durée d’un tour de cadran : 12 h ou 24 h.
     var cycleHours: CycleHours
     /// Position de l’origine de l’échelle (Top ou Bottom), là où c’est un choix
@@ -36,6 +34,10 @@ struct DialLook: Equatable {
     var zeroPosition: ZeroPosition
     /// Deux aiguilles sur un solaire de 24 h (voir `DialKind.allowsTwoHandsChoice`).
     var twoHands: Bool
+    /// Anneau du ciel : mode, fondu, heure dorée, crépuscule le plus sombre (clés `ring.*.<cadran>`).
+    var ring: SkyRingConfig = .standard
+    /// Début de la nuit pour l’indicateur jour/nuit (clé `night.startsAt.<cadran>`).
+    var nightStart: NightStart = .sunriseSunset
 
     /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
     func layout(for dial: DialKind) -> DialLayout {
@@ -51,26 +53,35 @@ struct DialLook: Equatable {
 
     /// Réglages enregistrés pour ce cadran. À défaut, la valeur globale d’avant (anciennes clés),
     /// sinon la valeur par défaut : aucun réglage existant n’est perdu.
-    static func stored(for dial: DialKind) -> DialLook {
-        DialLook(
-            handStyle: value(PrefKey.handStyle, for: dial, fallback: .dauphine),
-            dialBackground: value(PrefKey.dialBackground, for: dial, fallback: PrefDefault.dialBackground),
-            dayNight: value(PrefKey.dayNight, for: dial, fallback: PrefDefault.dayNight),
-            ringMode: value(PrefKey.ringMode, for: dial, fallback: .near),
-            showGoldenHour: flag(PrefKey.showGoldenHour, for: dial, fallback: true),
-            cycleHours: value(PrefKey.cycleHours, for: dial, fallback: .twelve),
-            zeroPosition: value(PrefKey.zeroPosition, for: dial, fallback: .bottom),
-            twoHands: flag(PrefKey.twoHands, for: dial, fallback: false))
+    /// `defaults` permet de tester avec des préférences isolées ; par défaut, les vraies.
+    static func stored(for dial: DialKind, defaults: UserDefaults = .standard) -> DialLook {
+        let standard = SkyRingConfig.standard
+        return DialLook(
+            handStyle: value(PrefKey.handStyle, for: dial, in: defaults, fallback: .dauphine),
+            dialBackground: value(PrefKey.dialBackground, for: dial, in: defaults,
+                                  fallback: PrefDefault.dialBackground),
+            dayNight: value(PrefKey.dayNight, for: dial, in: defaults, fallback: PrefDefault.dayNight),
+            cycleHours: value(PrefKey.cycleHours, for: dial, in: defaults, fallback: .twelve),
+            zeroPosition: value(PrefKey.zeroPosition, for: dial, in: defaults, fallback: .bottom),
+            twoHands: flag(PrefKey.twoHands, for: dial, in: defaults, fallback: false),
+            ring: SkyRingConfig(
+                visibility: value(PrefKey.ringVisibility, for: dial, in: defaults,
+                                  fallback: standard.visibility),
+                fade: value(PrefKey.ringFade, for: dial, in: defaults, fallback: standard.fade),
+                showsGoldenHour: flag(PrefKey.ringGolden, for: dial, in: defaults,
+                                      fallback: standard.showsGoldenHour),
+                upTo: value(PrefKey.ringUpTo, for: dial, in: defaults, fallback: standard.upTo)),
+            nightStart: value(PrefKey.nightStartsAt, for: dial, in: defaults, fallback: .sunriseSunset))
     }
 
     /// Réglages du dernier cadran affiché (au lancement).
-    static func forSavedDial() -> DialLook {
-        let saved = DialKind(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
-        return stored(for: saved)
+    static func forSavedDial(defaults: UserDefaults = .standard) -> DialLook {
+        let saved = DialKind(rawValue: defaults.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
+        return stored(for: saved, defaults: defaults)
     }
 
-    private static func value<T: RawRepresentable>(_ base: String, for dial: DialKind, fallback: T) -> T {
-        let defaults = UserDefaults.standard
+    private static func value<T: RawRepresentable>(_ base: String, for dial: DialKind,
+                                                   in defaults: UserDefaults, fallback: T) -> T {
         for candidate in [key(base, for: dial), base] {
             if let raw = defaults.object(forKey: candidate) as? T.RawValue, let value = T(rawValue: raw) {
                 return value
@@ -79,8 +90,8 @@ struct DialLook: Equatable {
         return fallback
     }
 
-    private static func flag(_ base: String, for dial: DialKind, fallback: Bool) -> Bool {
-        let defaults = UserDefaults.standard
+    private static func flag(_ base: String, for dial: DialKind,
+                             in defaults: UserDefaults, fallback: Bool) -> Bool {
         for candidate in [key(base, for: dial), base] {
             if let value = defaults.object(forKey: candidate) as? Bool { return value }
         }

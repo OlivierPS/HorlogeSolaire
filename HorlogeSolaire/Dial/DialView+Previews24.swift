@@ -84,7 +84,8 @@ private func makeDial(_ dial: DialKind, layout: DialLayout,
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, dial: dial, layout: layout)
     let state = ClockCalculator.state(for: input)
-    let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
+    let ring = SkyRingCalculator.ring(for: state, input: input,
+                                      config: SkyRingConfig(visibility: .always), isExploring: false)
     let isLatin = dial == .latin
     return DialView(state: state, ring: ring, dayNight: .symbol,
                     dayOfMonth: isLatin ? nil : ClockCalculator.dayOfMonth(for: state, input: input),

@@ -12,6 +12,9 @@
       },
       "shouldTranslate" : false
     },
+    "1 hour" : {
+
+    },
     "7.43 or 7°26′ E" : {
       "localizations" : {
         "fr" : {
@@ -22,6 +25,9 @@
         }
       }
     },
+    "10 minutes" : {
+
+    },
     "12 hours" : {
       "localizations" : {
         "fr" : {
@@ -31,6 +37,9 @@
           }
         }
       }
+    },
+    "20 minutes" : {
+
     },
     "24 hours" : {
       "localizations" : {
@@ -51,6 +60,9 @@
           }
         }
       }
+    },
+    "30 minutes" : {
+
     },
     "46.9 or 46°54′ N" : {
       "localizations" : {
@@ -338,6 +350,9 @@
         }
       }
     },
+    "Day and night" : {
+
+    },
     "Day length" : {
       "localizations" : {
         "fr" : {
@@ -448,6 +463,15 @@
         }
       }
     },
+    "End of astronomical twilight" : {
+
+    },
+    "End of civil twilight" : {
+
+    },
+    "End of nautical twilight" : {
+
+    },
     "Equation of time" : {
       "localizations" : {
         "fr" : {
@@ -467,6 +491,9 @@
           }
         }
       }
+    },
+    "Fade duration" : {
+
     },
     "Fill from" : {
       "localizations" : {
@@ -545,6 +572,7 @@
       }
     },
     "Golden hour on dial" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -954,6 +982,9 @@
         }
       }
     },
+    "Never" : {
+
+    },
     "Next Dial" : {
       "localizations" : {
         "fr" : {
@@ -975,6 +1006,7 @@
       }
     },
     "Night begins at" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -983,6 +1015,9 @@
           }
         }
       }
+    },
+    "Night starts at" : {
+
     },
     "No city found." : {
       "localizations" : {
@@ -1003,6 +1038,9 @@
           }
         }
       }
+    },
+    "None" : {
+
     },
     "Number of hands" : {
       "localizations" : {
@@ -1200,6 +1238,12 @@
         }
       }
     },
+    "Show ring" : {
+
+    },
+    "Sky ring" : {
+
+    },
     "Solar" : {
       "localizations" : {
         "fr" : {
@@ -1259,6 +1303,9 @@
           }
         }
       }
+    },
+    "Sunrise and sunset" : {
+
     },
     "Switching" : {
       "localizations" : {
@@ -1397,6 +1444,7 @@
       }
     },
     "Twilight ring" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1425,6 +1473,9 @@
           }
         }
       }
+    },
+    "Up to" : {
+
     },
     "Use device time zone" : {
       "localizations" : {

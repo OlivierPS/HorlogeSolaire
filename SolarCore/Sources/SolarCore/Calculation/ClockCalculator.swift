@@ -59,7 +59,7 @@ public enum ClockCalculator {
             }
             dayLength = h0 <= 0 ? .noSunrise : (h0 >= 180 ? .polarDay : .regular(minutes: 8 * h0))
             latinHour = LatinHours.hour(trueMin: trueSec / 60, h0: h0)
-            zone = SkyZones.zone(trueMin: trueSec / 60, latDeg: lat, declRad: decl, night: input.night)
+            zone = SkyZones.zone(trueMin: trueSec / 60, latDeg: lat, declRad: decl)
         }
 
         return ClockState(

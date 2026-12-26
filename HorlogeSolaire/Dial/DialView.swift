@@ -19,19 +19,23 @@ struct DialView: View {
     var dayOfMonth: Int? = nil
     var weekday: Int? = nil
     var tickMetrics: TickMetrics = .standard
+    /// Phase jour/nuit choisie par l’utilisateur (« Night starts at »), transmise par l’environnement.
+    /// Nil : le lever et le coucher (`state.isDaytime`).
+    @Environment(\.dialPhase) private var phase
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
     var body: some View {
+        let isDaytime = phase?.isDay ?? state.isDaytime
         // Le thème est résolu ici aussi : la trotteuse en reprend la couleur (acier bleui).
         let theme = DialTheme.resolve(background: background, dayNight: dayNight,
-                                      isDaytime: state.isDaytime)
+                                      isDaytime: isDaytime)
         ZStack {
             Canvas { context, size in
                 let scale = min(size.width, size.height) / 400
                 context.translateBy(x: size.width / 2, y: size.height / 2)
                 context.scaleBy(x: scale, y: scale)
                 DialPainter.draw(into: &context, state: state, ring: ring,
-                                 dayNight: dayNight, background: background,
+                                 dayNight: dayNight, background: background, isDaytime: isDaytime,
                                  dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
                                  separators: differentiateWithoutColor, tickMetrics: tickMetrics)
             }
@@ -50,10 +54,10 @@ private enum DialPainter {
 
     static func draw(into context: inout GraphicsContext, state: ClockState,
                      ring: SkyRing, dayNight: DayNightStyle, background: DialBackground,
-                     dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle, separators: Bool,
-                     tickMetrics: TickMetrics) {
+                     isDaytime: Bool?, dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle,
+                     separators: Bool, tickMetrics: TickMetrics) {
         let theme = DialTheme.resolve(background: background, dayNight: dayNight,
-                                      isDaytime: state.isDaytime)
+                                      isDaytime: isDaytime)
         drawBezelAndFace(&context, theme: theme)
         if let tint = theme.dayTint {
             context.fill(circle(184), with: .color(tint))
@@ -64,8 +68,7 @@ private enum DialPainter {
             context.stroke(circle(180), with: .color(theme.rule), lineWidth: 0.8)
             context.stroke(circle(166), with: .color(theme.rule), lineWidth: 0.8)
         }
-        drawRing(&context, ring: ring, theme: theme)
-        if separators { drawRingSeparators(&context, ring: ring) }
+        drawFadingRing(&context, ring: ring, theme: theme, separators: separators)
         drawTicks(&context, state: state, ring: ring, theme: theme, metrics: tickMetrics)
         if state.effectiveStyle != .solar {
             drawNumerals(&context, state: state, theme: theme)
@@ -80,7 +83,7 @@ private enum DialPainter {
         if let dayOfMonth {
             drawDateWindow(&context, day: dayOfMonth, theme: theme)
         }
-        if dayNight == .symbol, let isDay = state.isDaytime {
+        if dayNight == .symbol, let isDay = isDaytime {
             drawSymbol(&context, isDay: isDay, theme: theme)
         }
         let colors = state.isLegalTime ? theme.legalHands : theme.hands
@@ -188,6 +191,22 @@ private enum DialPainter {
                        style: StrokeStyle(lineWidth: 1, lineCap: .butt))
     }
 
+    /// Anneau et séparateurs, avec l’opacité du fondu « Near twilight ». À 0, rien n’est dessiné ;
+    /// à 1, le dessin est celui d’avant. C’est ici que se règle l’effet du fondu selon le cadran.
+    private static func drawFadingRing(_ context: inout GraphicsContext, ring: SkyRing,
+                                       theme: DialTheme, separators: Bool) {
+        guard ring.opacity > 0, !ring.arcs.isEmpty else { return }
+        if ring.opacity >= 1 {
+            drawRing(&context, ring: ring, theme: theme)
+            if separators { drawRingSeparators(&context, ring: ring) }
+        } else {
+            var faded = context
+            faded.opacity = ring.opacity
+            drawRing(&faded, ring: ring, theme: theme)
+            if separators { drawRingSeparators(&faded, ring: ring) }
+        }
+    }
+
     /// Graduations par heure et durée d’un tour en heures.
     /// 12 h : 5 par heure (solaire), 10 (latin). 24 h : 6 par heure (solaire, heures vraies), 4 (latin).
     /// 24 h à deux aiguilles : piste des minutes (60 graduations, un repère toutes les 5 minutes) ;
@@ -231,10 +250,24 @@ private enum DialPainter {
             }
         }
         let thin = StrokeStyle(lineWidth: metrics.minuteWidth, lineCap: .butt)
-        context.stroke(plainPath, with: .color(theme.tickMinute), style: thin)
-        context.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
-        context.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
-        context.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
+        if ring.opacity >= 1 {
+            context.stroke(plainPath, with: .color(theme.tickMinute), style: thin)
+            context.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
+            context.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
+            context.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
+        } else {
+            // Anneau en fondu : les repères suivent. Base neutre, puis couleur de zone avec l’opacité.
+            var base = plainPath
+            base.addPath(dayPath)
+            base.addPath(lightPath)
+            base.addPath(darkPath)
+            context.stroke(base, with: .color(theme.tickMinute), style: thin)
+            var faded = context
+            faded.opacity = ring.opacity
+            faded.stroke(dayPath, with: .color(theme.tickOnDay), style: thin)
+            faded.stroke(lightPath, with: .color(Palette.tickOnLight), style: thin)
+            faded.stroke(darkPath, with: .color(Palette.tickOnDark), style: thin)
+        }
         let isMinuteTrack = state.cycleHours == .twentyFour && state.hands.hourDeg != nil
         let hourWidth = isMinuteTrack
             ? metrics.fiveMinuteWidth
@@ -428,7 +461,8 @@ private func previewDial(_ dial: DialKind, hands: HandStyle) -> some View {
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, dial: dial)
     let state = ClockCalculator.state(for: input)
-    let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
+    let ring = SkyRingCalculator.ring(for: state, input: input,
+                                      config: SkyRingConfig(visibility: .always), isExploring: false)
     return DialView(state: state, ring: ring, dayNight: .symbol, handStyle: hands,
                     dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input),
                     weekday: ClockCalculator.weekday(for: state, input: input))

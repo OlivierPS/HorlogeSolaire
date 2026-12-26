@@ -91,14 +91,11 @@ struct ClockScreen: View {
     /// Apparence propre au cadran affiché (voir `DialLook`), relue quand le cadran ou les préférences changent.
     @State private var look = DialLook.forSavedDial()
 
-    private var ringMode: RingMode { look.ringMode }
     private var dayNight: DayNightStyle { look.dayNight }
-    private var showGoldenHour: Bool { look.showGoldenHour }
     private var handStyle: HandStyle { look.handStyle }
     private var dialBackground: DialBackground { look.dialBackground }
 
     // Réglages valables pour toute l’app.
-    @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
@@ -139,6 +136,7 @@ struct ClockScreen: View {
 
     init() {
         LegacyDialMigration.run()
+        SkyZonesMigration.run()
         let saved = DialKind(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
         _dial = State(initialValue: saved)
         _options = State(initialValue: DialDisplay.stored(for: saved))
@@ -231,11 +229,13 @@ struct ClockScreen: View {
             // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
-        let input = activePlace.input(at: instant, dial: dial, night: night, layout: look.layout(for: dial))
+        let input = activePlace.input(at: instant, dial: dial, layout: look.layout(for: dial))
         let state = ClockCalculator.state(for: input)
-        let ring = SkyRingCalculator.ring(
-            for: state, input: input, mode: ringMode, dateIsFixed: isTimeFixed,
-            options: RingOptions(showGoldenHour: showGoldenHour, showNight: false))
+        // Version jour ou nuit du cadran (symbole, teinte du jour) : réglage « Night starts at ».
+        let phase = DialPhase.resolve(state: state, input: input, startsAt: look.nightStart)
+        let ring = SkyRingCalculator.frame(
+            for: state, input: input, config: look.ring,
+            isExploring: isExploring || isTimeFixed).fadedRing
         let strip = SkyStripCalculator.strip(for: state, input: input)
         let details = TimeDetailsCalculator.details(for: state, input: input)
         // Les conditions « jour » et « nuit » ne méritent pas de texte : seules les autres sont affichées.
@@ -286,6 +286,9 @@ struct ClockScreen: View {
                                         >= settingsTab.panelsNeededHeight * panelsScale)
                             .id(openPanel)
                             .frame(width: wide ? 300 : nil)
+                            // Écran étroit : le panneau ne s’étire pas sur toute la largeur (libellés et
+                            // interrupteurs resteraient trop éloignés sur un grand iPad).
+                            .frame(maxWidth: wide ? nil : 440)
                             .transition(reduceMotion
                                         ? .opacity
                                         : .move(edge: wide ? .trailing : .bottom).combined(with: .opacity))
@@ -295,6 +298,7 @@ struct ClockScreen: View {
             }
         }
         .padding(16)
+        .environment(\.dialPhase, phase)
         .onChange(of: DialFlip(dial: dial, origin: state.originDeg)) { old, new in
             guard old.dial == new.dial else { return }
             dialOpacity = 0.25

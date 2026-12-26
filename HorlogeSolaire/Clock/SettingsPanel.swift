@@ -32,7 +32,7 @@ extension SettingsTab {
         switch self {
         case .time: 660
         case .display: 760
-        case .appearance: 900
+        case .appearance: 1040
         case .place: 980
         }
     }

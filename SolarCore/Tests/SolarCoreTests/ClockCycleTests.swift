@@ -45,7 +45,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, dial: dial))
             let explicit = ClockCalculator.state(for: ClockInput(
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
-                night: .civil, style: dial.style, solarMode: dial.solarMode,
+                style: dial.style, solarMode: dial.solarMode,
                 usesLegalTime: dial.usesLegalTime, cycleHours: .twelve,
                 zeroPosition: dial == .latin ? .bottom : .top))
             #expect(viaDial.hands == explicit.hands, "\(dial)")

@@ -19,10 +19,9 @@ extension PlaceRecord {
         CoordinateFormat.latitudeLongitude(latitudeDeg: latitudeDeg, longitudeDeg: longitudeDeg)
     }
 
-    func input(at instant: Date, dial: DialKind, night: NightSetting,
-               layout: DialLayout = DialLayout()) -> ClockInput {
+    func input(at instant: Date, dial: DialKind, layout: DialLayout = DialLayout()) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: longitudeDeg, latitudeDeg: latitudeDeg,
-                   timeZone: timeZone ?? .current, night: night, dial: dial, layout: layout)
+                   timeZone: timeZone ?? .current, dial: dial, layout: layout)
     }
 }
 

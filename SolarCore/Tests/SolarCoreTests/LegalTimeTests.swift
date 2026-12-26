@@ -69,7 +69,8 @@ import Testing
     @Test func ringIsPlacedOnLegalHours() {
         let inp = input(.legal, y: 2026, m: 12, d: 13, hour: 20)
         let s = ClockCalculator.state(for: inp)
-        let ring = SkyRingCalculator.ring(for: s, input: inp, mode: .always, dateIsFixed: true)
+        let config = SkyRingConfig(visibility: .always, showsGoldenHour: true, upTo: .civil)
+        let ring = SkyRingCalculator.ring(for: s, input: inp, config: config, isExploring: false)
         // Tick 21 = 16:12 légale = environ 16:18 vraie, soit 22 min après le coucher : crépuscule civil.
         #expect(ring.tickZone(index: 21, count: 60) == .civil)
     }

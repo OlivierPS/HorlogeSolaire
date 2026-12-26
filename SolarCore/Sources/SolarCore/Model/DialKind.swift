@@ -41,7 +41,7 @@ extension ClockInput {
     /// Entrée d’un cadran. Sans `layout`, le cadran est celui d’origine : 12 h, 12 en haut pour les solaires,
     /// heure latine 0 en bas pour le latin.
     public init(instant: Date, longitudeDeg: Double, latitudeDeg: Double?, timeZone: TimeZone,
-                night: NightSetting = .civil, dial: DialKind, layout: DialLayout = DialLayout()) {
+                dial: DialKind, layout: DialLayout = DialLayout()) {
         let zero: ZeroPosition?
         if dial == .latin {
             zero = layout.cycleHours == .twentyFour ? nil : (layout.zeroPosition ?? .bottom)
@@ -50,7 +50,7 @@ extension ClockInput {
             zero = layout.zeroPosition == .switching ? nil : layout.zeroPosition
         }
         self.init(instant: instant, longitudeDeg: longitudeDeg, latitudeDeg: latitudeDeg,
-                  timeZone: timeZone, night: night, style: dial.style,
+                  timeZone: timeZone, style: dial.style,
                   solarMode: dial.solarMode, usesLegalTime: dial.usesLegalTime,
                   cycleHours: layout.cycleHours, zeroPosition: zero,
                   minuteHand: layout.minuteHand && dial.style == .solar)

@@ -45,9 +45,8 @@ import Testing
     private func zones(_ instant: Date) -> [SkyZone?] {
         let i = input(instant, layout: layout)
         let state = ClockCalculator.state(for: i)
-        return SkyRingCalculator.ring(
-            for: state, input: i, mode: .always, dateIsFixed: false,
-            options: RingOptions(showGoldenHour: true, showNight: false)).zones
+        let config = SkyRingConfig(visibility: .always, showsGoldenHour: true, upTo: .civil)
+        return SkyRingCalculator.ring(for: state, input: i, config: config, isExploring: false).zones
     }
 
     private func distance(_ a: Double, _ b: Double) -> Double {

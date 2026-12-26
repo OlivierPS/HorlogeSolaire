@@ -9,8 +9,8 @@
 import SwiftUI
 import SolarCore
 
-/// Apparence : aiguilles, indicateur jour/nuit, anneau et ciel. Propre au cadran affiché,
-/// sauf « Night begins at » et « Black background », qui valent pour toute l’app.
+/// Apparence : aiguilles, indicateur jour/nuit, anneau du ciel. Propre au cadran affiché,
+/// sauf « Black background » et les réglages de l’app, qui valent pour toute l’app.
 struct AppearanceSettings: View {
     @AppStorage(PrefKey.dial) private var dialRawValue = ""
 
@@ -26,11 +26,13 @@ private struct LookEditor: View {
     @AppStorage private var handStyle: HandStyle
     @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
-    @AppStorage private var ringMode: RingMode
+    @AppStorage private var nightStart: NightStart
+    @AppStorage private var ringVisibility: RingVisibility
+    @AppStorage private var ringFade: RingFade
     @AppStorage private var showGoldenHour: Bool
+    @AppStorage private var ringUpTo: TwilightLimit
     @AppStorage private var cycleHours: CycleHours
     @AppStorage private var zeroPosition: ZeroPosition
-    @AppStorage(PrefKey.night) private var night: NightSetting = .civil
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage private var twoHands: Bool
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
@@ -42,9 +44,14 @@ private struct LookEditor: View {
         _dialBackground = AppStorage(wrappedValue: look.dialBackground,
                                      DialLook.key(PrefKey.dialBackground, for: dial))
         _dayNight = AppStorage(wrappedValue: look.dayNight, DialLook.key(PrefKey.dayNight, for: dial))
-        _ringMode = AppStorage(wrappedValue: look.ringMode, DialLook.key(PrefKey.ringMode, for: dial))
-        _showGoldenHour = AppStorage(wrappedValue: look.showGoldenHour,
-                                     DialLook.key(PrefKey.showGoldenHour, for: dial))
+        _nightStart = AppStorage(wrappedValue: look.nightStart,
+                                 DialLook.key(PrefKey.nightStartsAt, for: dial))
+        _ringVisibility = AppStorage(wrappedValue: look.ring.visibility,
+                                     DialLook.key(PrefKey.ringVisibility, for: dial))
+        _ringFade = AppStorage(wrappedValue: look.ring.fade, DialLook.key(PrefKey.ringFade, for: dial))
+        _showGoldenHour = AppStorage(wrappedValue: look.ring.showsGoldenHour,
+                                     DialLook.key(PrefKey.ringGolden, for: dial))
+        _ringUpTo = AppStorage(wrappedValue: look.ring.upTo, DialLook.key(PrefKey.ringUpTo, for: dial))
         _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: dial))
         _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
                                    DialLook.key(PrefKey.zeroPosition, for: dial))
@@ -54,6 +61,12 @@ private struct LookEditor: View {
     /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
     private var zeroChoices: [ZeroPosition] {
         dial == .latin ? [.top, .bottom, .switching] : [.top, .bottom]
+    }
+
+    /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
+    /// (pas sur le cadran latin, dont la nuit est celle du Soleil couché).
+    private var showsNightStart: Bool {
+        dayNight != .off && dial.allowsNightStartChoice
     }
 
     var body: some View {
@@ -83,28 +96,46 @@ private struct LookEditor: View {
             pickerRow("Hands style", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
+
+            Divider()
+                .overlay(Palette.rule)
+            SettingsSectionTitle("Day and night")
             pickerRow("Day/night indicator", selection: $dayNight,
                       options: [.off, .symbol, .background]) { $0.title }
-            pickerRow("Twilight ring", selection: $ringMode,
-                      options: [.off, .near, .always]) { $0.title }
-            Toggle("Golden hour on dial", isOn: $showGoldenHour)
-                .toggleStyle(.switch)
-                .tint(Palette.gold)
+            if showsNightStart {
+                pickerRow("Night starts at", selection: $nightStart,
+                          options: NightStart.allCases) { $0.title }
+                    .padding(.leading, 12)
+            }
+
+            Divider()
+                .overlay(Palette.rule)
+            SettingsSectionTitle("Sky ring")
+            pickerRow("Show ring", selection: $ringVisibility,
+                      options: RingVisibility.allCases) { $0.title }
+            if ringVisibility == .nearTwilight {
+                pickerRow("Fade duration", selection: $ringFade,
+                          options: RingFade.allCases) { $0.title }
+                    .padding(.leading, 12)
+            }
+            Toggle("Golden hour", isOn: $showGoldenHour)
+            pickerRow("Up to", selection: $ringUpTo, options: TwilightLimit.allCases) { $0.title }
+
             Divider()
                 .overlay(Palette.rule)
             SettingsSectionTitle("Whole app")
-            pickerRow("Night begins at", selection: $night, options: NightSetting.allCases) { $0.title }
             Toggle("Black background", isOn: $blackBackground)
-                .toggleStyle(.switch)
-                .tint(Palette.gold)
             ActiveDialsList()
             Toggle("Keep screen on", isOn: $keepAwake)
-                .toggleStyle(.switch)
-                .tint(Palette.gold)
             #if os(iOS)
             AboutRow()
             #endif
         }
+        .toggleStyle(.trailingSwitch)
+        .tint(Palette.gold)
+        .animation(.easeInOut(duration: 0.2), value: dayNight)
+        .animation(.easeInOut(duration: 0.2), value: ringVisibility)
+        .animation(.easeInOut(duration: 0.2), value: cycleHours)
     }
 
     private func pickerRow<Value: Hashable>(
@@ -181,22 +212,46 @@ private extension DayNightStyle {
     }
 }
 
-private extension RingMode {
+private extension NightStart {
     var title: LocalizedStringKey {
         switch self {
-        case .near: "Near twilight"
-        case .always: "Always"
-        case .off: "Off"
+        case .sunriseSunset: "Sunrise and sunset"
+        case .civil: "End of civil twilight"
+        case .nautical: "End of nautical twilight"
+        case .astronomical: "End of astronomical twilight"
         }
     }
 }
 
-private extension NightSetting {
+private extension RingVisibility {
     var title: LocalizedStringKey {
         switch self {
+        case .never: "Never"
+        case .nearTwilight: "Near twilight"
+        case .always: "Always"
+        }
+    }
+}
+
+private extension RingFade {
+    var title: LocalizedStringKey {
+        switch self {
+        case .off: "None"
+        case .tenMinutes: "10 minutes"
+        case .twentyMinutes: "20 minutes"
+        case .thirtyMinutes: "30 minutes"
+        case .sixtyMinutes: "1 hour"
+        }
+    }
+}
+
+private extension TwilightLimit {
+    var title: LocalizedStringKey {
+        switch self {
+        case .noTwilight: "None"
         case .civil: "Civil (−6°)"
         case .nautical: "Nautical (−12°)"
-        case .astro: "Astronomical (−18°)"
+        case .astronomical: "Astronomical (−18°)"
         }
     }
 }

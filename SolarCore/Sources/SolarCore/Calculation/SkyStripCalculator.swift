@@ -20,8 +20,7 @@ public enum SkyStripCalculator {
         var zones: [SkyZone] = []
         zones.reserveCapacity(SkyStrip.sampleCount)
         for s in 0..<SkyStrip.sampleCount {
-            zones.append(SkyZones.zone(trueMin: 10 * Double(s) + 5 + shift, latDeg: lat,
-                                       declRad: decl, night: input.night))
+            zones.append(SkyZones.zone(trueMin: 10 * Double(s) + 5 + shift, latDeg: lat, declRad: decl))
         }
 
         var dayMarks: [Double] = []

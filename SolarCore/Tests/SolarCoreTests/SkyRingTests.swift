@@ -19,27 +19,30 @@ import Testing
         civilToInstant(year: 2026, month: 12, day: 13, hour: 20, minute: 0, timeZone: Self.london)
     }
 
-    private func make(_ dial: DialKind, instant: Date, night: NightSetting = .nautical,
-                      mode: RingMode = .near, fixed: Bool = false) -> (ClockState, SkyRing) {
+    private func make(_ dial: DialKind, instant: Date, config: SkyRingConfig,
+                      exploring: Bool = false) -> (ClockState, SkyRing) {
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                               timeZone: Self.london, night: night, dial: dial)
+                               timeZone: Self.london, dial: dial)
         let state = ClockCalculator.state(for: input)
-        return (state, SkyRingCalculator.ring(for: state, input: input, mode: mode, dateIsFixed: fixed))
+        return (state, SkyRingCalculator.ring(for: state, input: input, config: config, isExploring: exploring))
     }
 
+    private static func always(golden: Bool = true, upTo: TwilightLimit) -> SkyRingConfig {
+        SkyRingConfig(visibility: .always, showsGoldenHour: golden, upTo: upTo)
+    }
+
+    private let gold = RingArc(startDeg: 134, endDeg: 180, zone: .gold)
+    private let civil = RingArc(startDeg: 180, endDeg: 195, zone: .civil)
+    private let naut = RingArc(startDeg: 195, endDeg: 211, zone: .naut)
+
     @Test func latinArcsMatchReferenceSnapshot() {
-        let (_, ring) = make(.latin, instant: snapshotInstant, fixed: true)
+        let (_, ring) = make(.latin, instant: snapshotInstant, config: Self.always(upTo: .nautical))
         #expect(ring.zones.count == 360)
-        #expect(ring.arcs == [
-            RingArc(startDeg: 134, endDeg: 180, zone: .gold),
-            RingArc(startDeg: 180, endDeg: 195, zone: .civil),
-            RingArc(startDeg: 195, endDeg: 211, zone: .naut),
-            RingArc(startDeg: 211, endDeg: 360, zone: .night)
-        ])
+        #expect(ring.arcs == [gold, civil, naut])
     }
 
     @Test func tickZonesMatchReferenceSnapshot() {
-        let (_, ring) = make(.latin, instant: snapshotInstant, fixed: true)
+        let (_, ring) = make(.latin, instant: snapshotInstant, config: Self.always(upTo: .nautical))
         #expect(ring.tickZone(index: 22, count: 60) == nil)
         #expect(ring.tickZone(index: 23, count: 60) == .gold)
         #expect(ring.tickZone(index: 24, count: 60) == .gold)
@@ -50,10 +53,34 @@ import Testing
         #expect(ring.tickZone(index: 32, count: 60) == .civil)
         #expect(ring.tickZone(index: 33, count: 60) == .naut)
         #expect(ring.tickZone(index: 34, count: 60) == .naut)
-        #expect(ring.tickZone(index: 36, count: 60) == .night)
+        #expect(ring.tickZone(index: 36, count: 60) == nil, "la nuit n’est jamais dessinée")
     }
 
-    @Test func offAndNearModes() {
+    @Test func upToChoosesTheDarkestTwilight() {
+        func arcs(_ upTo: TwilightLimit, golden: Bool = true) -> [RingArc] {
+            make(.latin, instant: snapshotInstant, config: Self.always(golden: golden, upTo: upTo)).1.arcs
+        }
+        #expect(arcs(.noTwilight) == [gold])
+        #expect(arcs(.civil) == [gold, civil])
+        #expect(arcs(.nautical) == [gold, civil, naut])
+        let astro = arcs(.astronomical)
+        #expect(Array(astro.prefix(3)) == [gold, civil, naut])
+        #expect(astro.count == 4)
+        #expect(astro.last?.zone == .astro)
+        #expect(astro.last?.startDeg == 211)
+    }
+
+    @Test func goldenHourCanBeHidden() {
+        let (_, ring) = make(.latin, instant: snapshotInstant,
+                             config: Self.always(golden: false, upTo: .nautical))
+        #expect(ring.arcs == [civil, naut])
+        #expect(ring.tickZone(index: 24, count: 60) == nil)
+        let nothing = make(.latin, instant: snapshotInstant,
+                           config: Self.always(golden: false, upTo: .noTwilight)).1
+        #expect(nothing.arcs.isEmpty)
+    }
+
+    @Test func neverNearAndAlwaysModes() {
         let noon = UTCDate.noon(year: 2026, month: 12, day: 14)
         let eot = SunEphemeris.position(at: noon).eotMinutes
         let trueNoon = noon.addingTimeInterval(-240 * Self.lon - 60 * eot)
@@ -61,14 +88,17 @@ import Testing
         let h0 = SolarGeometry.hourAngleDeg(altDeg: SolarConstants.horizonDeg, latDeg: Self.lat, declRad: decl)
         let sunset = trueNoon.addingTimeInterval(4 * h0 * 60)
 
-        #expect(make(.trueSolar, instant: sunset, mode: .off).1.arcs.isEmpty)
-        #expect(make(.trueSolar, instant: trueNoon, mode: .near).1.arcs.isEmpty)
-        #expect(!make(.trueSolar, instant: sunset, mode: .near).1.arcs.isEmpty)
-        #expect(!make(.trueSolar, instant: trueNoon, mode: .always).1.arcs.isEmpty)
+        let never = SkyRingConfig(visibility: .never, upTo: .nautical)
+        let near = SkyRingConfig(visibility: .nearTwilight, upTo: .nautical)
+        let always = SkyRingConfig(visibility: .always, upTo: .nautical)
+        #expect(make(.trueSolar, instant: sunset, config: never).1.arcs.isEmpty)
+        #expect(make(.trueSolar, instant: trueNoon, config: near).1.arcs.isEmpty)
+        #expect(!make(.trueSolar, instant: sunset, config: near).1.arcs.isEmpty)
+        #expect(!make(.trueSolar, instant: trueNoon, config: always).1.arcs.isEmpty)
     }
 
     @Test func solarRingAlignsWithSunset() throws {
-        let (state, ring) = make(.trueSolar, instant: snapshotInstant, mode: .always)
+        let (state, ring) = make(.trueSolar, instant: snapshotInstant, config: Self.always(upTo: .civil))
         let sunset = try #require(state.sunsetMin)
         let expected = (sunset - 720) / 2
         let gold = try #require(ring.arcs.first { $0.zone == .gold })

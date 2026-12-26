@@ -13,7 +13,6 @@ public struct ClockInput: Sendable {
     public var longitudeDeg: Double
     public var latitudeDeg: Double?
     public var timeZone: TimeZone
-    public var night: NightSetting
     public var style: DialStyle
     public var solarMode: SolarMode
     /// Cadran solaire affichant l'heure légale du fuseau (heure d'été comprise).
@@ -26,7 +25,7 @@ public struct ClockInput: Sendable {
     public var minuteHand: Bool
 
     public init(instant: Date, longitudeDeg: Double, latitudeDeg: Double?, timeZone: TimeZone,
-                night: NightSetting = .civil, style: DialStyle = .solar,
+                style: DialStyle = .solar,
                 solarMode: SolarMode = .trueTime, usesLegalTime: Bool = false,
                 cycleHours: CycleHours = .twelve, zeroPosition: ZeroPosition? = nil,
                 minuteHand: Bool = false) {
@@ -34,7 +33,6 @@ public struct ClockInput: Sendable {
         self.longitudeDeg = longitudeDeg
         self.latitudeDeg = latitudeDeg
         self.timeZone = timeZone
-        self.night = night
         self.style = style
         self.solarMode = solarMode
         self.usesLegalTime = usesLegalTime

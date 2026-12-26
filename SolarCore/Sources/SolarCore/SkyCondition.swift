@@ -35,12 +35,12 @@ public enum SkyConditionCalculator {
         }
     }
 
-    /// Condition « toujours juste » : mêmes seuils que l'anneau (SkyZones), mais la nuit commence
-    /// toujours à −18°, quel que soit le réglage de l'utilisateur. Nil sans latitude.
+    /// Condition « toujours juste » : mêmes zones que l'anneau et la bande (`SkyZones`), la nuit
+    /// commençant à −18°. Nil sans latitude.
     public static func condition(for state: ClockState, input: ClockInput) -> SkyCondition? {
         guard let lat = input.latitudeDeg else { return nil }
         let trueMin = state.trueSeconds / 60
-        let zone = SkyZones.zone(trueMin: trueMin, latDeg: lat, declRad: state.declRad, night: .astro)
+        let zone = SkyZones.zone(trueMin: trueMin, latDeg: lat, declRad: state.declRad)
         return condition(zone: zone, isMorning: trueMin < 720)
     }
 }

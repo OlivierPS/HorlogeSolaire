@@ -140,7 +140,7 @@ struct SkyStripView: View {
 
 @MainActor
 private func stripPreview(showLatinMarks: Bool) -> some View {
-    let input = PlaceRecord.greenwich.input(at: .now, dial: .trueSolar, night: .nautical)
+    let input = PlaceRecord.greenwich.input(at: .now, dial: .trueSolar)
     let state = ClockCalculator.state(for: input)
     return Group {
         if let strip = SkyStripCalculator.strip(for: state, input: input) {

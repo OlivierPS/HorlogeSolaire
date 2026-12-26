@@ -22,6 +22,14 @@ enum PrefKey {
     static let cycleHours = "look.cycleHours"
     static let blackBackground = "look.blackBackground"
     static let twoHands = "look.twoHands"
+
+    // Version 2 : anneau du ciel et début de la nuit, par cadran. Clé effective : « <base>.<cadran> ».
+    static let ringVisibility = "ring.mode"
+    static let ringFade = "ring.margin"
+    static let ringGolden = "ring.golden"
+    static let ringUpTo = "ring.upTo"
+    static let nightStartsAt = "night.startsAt"
+    static let skyZonesMigrationDone = "migration.skyZonesPerDial"
 }
 
 /// Valeurs par défaut, partagées par l’écran principal et les futurs réglages.

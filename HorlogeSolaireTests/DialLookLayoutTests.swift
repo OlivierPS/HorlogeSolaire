@@ -18,8 +18,6 @@ struct DialLookLayoutTests {
         DialLook(handStyle: .dauphine,
                  dialBackground: PrefDefault.dialBackground,
                  dayNight: PrefDefault.dayNight,
-                 ringMode: .near,
-                 showGoldenHour: true,
                  cycleHours: cycle,
                  zeroPosition: zero,
                  twoHands: twoHands)

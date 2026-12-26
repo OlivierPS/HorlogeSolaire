@@ -50,6 +50,7 @@ enum DialSnapshot {
 
     static func render(dial: DialKind,
                        layout: DialLayout = DialLayout(),
+                       ringConfig: SkyRingConfig = SkyRingConfig(visibility: .always),
                        instant: Date = Fixture.instant,
                        colorScheme: ColorScheme = .light,
                        background: DialBackground = .light,
@@ -61,7 +62,7 @@ enum DialSnapshot {
                                latitudeDeg: Fixture.latitudeDeg, timeZone: Fixture.timeZone,
                                dial: dial, layout: layout)
         let state = ClockCalculator.state(for: input)
-        let ring = SkyRingCalculator.ring(for: state, input: input, mode: .always, dateIsFixed: false)
+        let ring = SkyRingCalculator.ring(for: state, input: input, config: ringConfig, isExploring: false)
         let view = DialView(state: state, ring: ring, dayNight: dayNight,
                             background: background, handStyle: handStyle,
                             dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input))

@@ -33,16 +33,32 @@ import Testing
         }
     }
 
+    /// Ancienne limite de la nuit d’un cas de référence : tout ce qui est plus sombre est « night ».
+    private func darkestTwilight(for nightSetting: String) -> SkyZone? {
+        switch nightSetting {
+        case "civil": .civil
+        case "nautical": .naut
+        case "astro": .astro
+        default: nil
+        }
+    }
+
+    private func collapsed(_ zone: SkyZone, darkest: SkyZone) -> SkyZone {
+        let order: [SkyZone] = [.night, .astro, .naut, .civil, .gold, .day]
+        guard let zoneIndex = order.firstIndex(of: zone),
+              let darkestIndex = order.firstIndex(of: darkest) else { return zone }
+        return zoneIndex < darkestIndex ? .night : zone
+    }
+
     @Test func zonesMatchReference() throws {
         let cases = try ReferenceFile.load().zones
         #expect(cases.count == 18)
         for c in cases {
-            let night = try #require(NightSetting(rawValue: c.nightSetting), "\(c.id) nightSetting")
+            let darkest = try #require(darkestTwilight(for: c.nightSetting), "\(c.id) nightSetting")
             #expect(!c.hourly.isEmpty, "\(c.id) hourly")
             for h in c.hourly {
-                let z = SkyZones.zone(trueMin: h.trueMin, latDeg: c.latDeg,
-                                      declRad: c.declRad, night: night)
-                #expect(z.rawValue == h.zone, "\(c.id) trueMin=\(h.trueMin)")
+                let zone = SkyZones.zone(trueMin: h.trueMin, latDeg: c.latDeg, declRad: c.declRad)
+                #expect(collapsed(zone, darkest: darkest).rawValue == h.zone, "\(c.id) trueMin=\(h.trueMin)")
             }
         }
     }

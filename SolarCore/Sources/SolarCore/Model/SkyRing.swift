@@ -6,12 +6,6 @@
 //
 
 
-public enum RingMode: String, Sendable, CaseIterable {
-    case near
-    case always
-    case off
-}
-
 public struct RingArc: Sendable, Equatable {
     public let startDeg: Double
     public let endDeg: Double
@@ -22,11 +16,14 @@ public struct RingArc: Sendable, Equatable {
 public struct SkyRing: Sendable, Equatable {
     public let zones: [SkyZone?]
     public let arcs: [RingArc]
+    /// Opacité d’affichage, de 0 à 1 (fondu du mode « Near twilight »). 1 pour un anneau complet.
+    public let opacity: Double
 
     static let empty = SkyRing(zones: Array(repeating: nil, count: 360))
 
-    init(zones: [SkyZone?]) {
+    init(zones: [SkyZone?], opacity: Double = 1) {
         self.zones = zones
+        self.opacity = min(max(opacity, 0), 1)
         var arcs: [RingArc] = []
         var run: SkyZone?
         var start = 0
@@ -41,6 +38,11 @@ public struct SkyRing: Sendable, Equatable {
             }
         }
         self.arcs = arcs
+    }
+
+    /// Le même anneau avec une autre opacité.
+    public func withOpacity(_ opacity: Double) -> SkyRing {
+        SkyRing(zones: zones, opacity: opacity)
     }
 
     /// Zone sous une graduation (nil pour les graduations d'heures et pour le jour).
