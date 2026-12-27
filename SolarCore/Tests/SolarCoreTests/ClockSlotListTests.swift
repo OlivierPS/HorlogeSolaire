@@ -9,39 +9,40 @@ import Foundation
 import Testing
 @testable import SolarCore
 
+/// Dans la liste initiale : `slot01` = solaire vrai, `slot02` = solaire moyen, `slot03` = latin,
+/// `slot04` = légal (l’ordre de défilement de la version 1).
 @Suite struct ClockSlotListTests {
 
-    private func ids(_ list: ClockSlotList) -> [String] { list.slots.map(\.id) }
-    private func activeIDs(_ list: ClockSlotList) -> [String] { list.activeSlots.map(\.id) }
-    private func timeTypes(_ list: ClockSlotList) -> [TimeType] { list.slots.map(\.timeType) }
-    private func allActive(_ list: ClockSlotList) -> Bool { list.slots.allSatisfy(\.isActive) }
+    private func ids(_ list: ClockSlotList) -> [String] { list.slots.map { $0.id } }
+    private func activeIDs(_ list: ClockSlotList) -> [String] { list.activeSlots.map { $0.id } }
+    private func timeTypes(_ list: ClockSlotList) -> [TimeType] { list.slots.map { $0.timeType } }
+    private func allActive(_ list: ClockSlotList) -> Bool { list.slots.allSatisfy { $0.isActive } }
+
+    private func make(_ serial: Int, _ type: TimeType, active: Bool = true) -> ClockSlot {
+        ClockSlot(id: ClockSlot.generatedID(serial: serial), timeType: type, isActive: active)
+    }
 
     // MARK: - Construction
 
-    @Test func initialListHasTheFourOriginalSlotsInScrollOrder() {
+    @Test func initialListHasOneOpaqueSlotPerTimeTypeInScrollOrder() {
         let list = ClockSlotList.initial()
-        #expect(ids(list) == ["trueSolar00", "meanSolar00", "latin00", "legal00"])
+        #expect(ids(list) == ["slot01", "slot02", "slot03", "slot04"])
         #expect(timeTypes(list) == TimeType.allCases)
         #expect(allActive(list))
-        #expect(list.nextSerial == 1)
+        #expect(list.nextSerial == 5)
     }
 
     @Test func invalidListsAreRefused() {
         #expect(ClockSlotList(slots: []) == nil, "au moins un slot")
-        let duplicate = [ClockSlot.historical(.latin), ClockSlot.historical(.latin)]
-        #expect(ClockSlotList(slots: duplicate) == nil, "identifiants uniques")
-        let inactive = ClockSlot(id: "slot01", timeType: .legal, isActive: false)
-        #expect(ClockSlotList(slots: [inactive]) == nil, "au moins un slot actif")
-        let many = (1...(ClockSlotList.maxCount + 1)).map {
-            ClockSlot(id: ClockSlot.generatedID(serial: $0), timeType: .legal)
-        }
+        #expect(ClockSlotList(slots: [make(3, .latin), make(3, .legal)]) == nil, "identifiants uniques")
+        #expect(ClockSlotList(slots: [make(1, .legal, active: false)]) == nil, "au moins un slot actif")
+        let many = (1...(ClockSlotList.maxCount + 1)).map { make($0, .legal) }
         #expect(ClockSlotList(slots: many) == nil, "plafond")
         #expect(ClockSlotList(slots: Array(many.prefix(ClockSlotList.maxCount))) != nil)
     }
 
     @Test func counterStartsAboveExistingSerials() throws {
-        let slots = [ClockSlot.historical(.legal), ClockSlot(id: "slot07", timeType: .latin)]
-        let list = try #require(ClockSlotList(slots: slots, nextSerial: 1))
+        let list = try #require(ClockSlotList(slots: [make(4, .legal), make(7, .latin)], nextSerial: 1))
         #expect(list.nextSerial == 8)
     }
 
@@ -51,7 +52,7 @@ import Testing
         var list = ClockSlotList.initial()
         let result = list.add(timeType: .latin, name: " Nuit ", place: .greenwich)
         let added = try #require(result)
-        #expect(added.id == "slot01")
+        #expect(added.id == "slot05")
         #expect(added.name == "Nuit")
         #expect(added.place == .greenwich)
         #expect(added.isActive)
@@ -67,8 +68,8 @@ import Testing
         #expect(removed)
         let secondResult = list.add(timeType: .legal)
         let second = try #require(secondResult)
-        #expect(first.id == "slot01")
-        #expect(second.id == "slot02")
+        #expect(first.id == "slot05")
+        #expect(second.id == "slot06")
     }
 
     @Test func capIsEnforced() {
@@ -80,7 +81,7 @@ import Testing
         #expect(list.count == ClockSlotList.maxCount)
         let extra = list.add(timeType: .legal)
         #expect(extra == nil)
-        let copy = list.duplicate(id: "legal00")
+        let copy = list.duplicate(id: "slot04")
         #expect(copy == nil)
         #expect(list.count == ClockSlotList.maxCount)
         #expect(Set(ids(list)).count == ClockSlotList.maxCount)
@@ -90,25 +91,23 @@ import Testing
 
     @Test func removeTakesOutASlot() {
         var list = ClockSlotList.initial()
-        let removed = list.remove(id: "meanSolar00")
+        let removed = list.remove(id: "slot02")
         #expect(removed)
-        #expect(ids(list) == ["trueSolar00", "latin00", "legal00"])
+        #expect(ids(list) == ["slot01", "slot03", "slot04"])
     }
 
     @Test func removeRefusesTheLastSlot() throws {
-        var list = try #require(ClockSlotList(slots: [ClockSlot.historical(.legal)]))
-        let removed = list.remove(id: "legal00")
+        var list = try #require(ClockSlotList(slots: [make(4, .legal)]))
+        let removed = list.remove(id: "slot04")
         #expect(!removed)
         #expect(list.count == 1)
     }
 
     @Test func removeRefusesTheLastActiveSlot() throws {
-        let slots = [ClockSlot.historical(.latin),
-                     ClockSlot(id: "slot01", timeType: .legal, isActive: false)]
-        var list = try #require(ClockSlotList(slots: slots))
-        let lastActive = list.remove(id: "latin00")
+        var list = try #require(ClockSlotList(slots: [make(3, .latin), make(5, .legal, active: false)]))
+        let lastActive = list.remove(id: "slot03")
         #expect(!lastActive, "le dernier slot actif reste")
-        let inactive = list.remove(id: "slot01")
+        let inactive = list.remove(id: "slot05")
         #expect(inactive, "un slot inactif peut partir")
     }
 
@@ -123,48 +122,48 @@ import Testing
 
     @Test func moveChangesTheOrder() {
         var list = ClockSlotList.initial()
-        let toFront = list.move(id: "legal00", to: 0)
+        let toFront = list.move(id: "slot04", to: 0)
         #expect(toFront)
-        #expect(ids(list) == ["legal00", "trueSolar00", "meanSolar00", "latin00"])
-        let toEnd = list.move(id: "legal00", to: 3)
+        #expect(ids(list) == ["slot04", "slot01", "slot02", "slot03"])
+        let toEnd = list.move(id: "slot04", to: 3)
         #expect(toEnd)
-        #expect(ids(list) == ["trueSolar00", "meanSolar00", "latin00", "legal00"])
+        #expect(ids(list) == ["slot01", "slot02", "slot03", "slot04"])
     }
 
     @Test func moveRefusesBadInput() {
         var list = ClockSlotList.initial()
-        let tooHigh = list.move(id: "legal00", to: 4)
-        let negative = list.move(id: "legal00", to: -1)
+        let tooHigh = list.move(id: "slot04", to: 4)
+        let negative = list.move(id: "slot04", to: -1)
         let unknown = list.move(id: "nope", to: 0)
-        let samePlace = list.move(id: "latin00", to: 2)
+        let samePlace = list.move(id: "slot03", to: 2)
         #expect(!tooHigh)
         #expect(!negative)
         #expect(!unknown)
         #expect(samePlace, "même position : rien à faire, mais permis")
-        #expect(ids(list) == ["trueSolar00", "meanSolar00", "latin00", "legal00"])
+        #expect(ids(list) == ["slot01", "slot02", "slot03", "slot04"])
     }
 
     // MARK: - Activation
 
     @Test func setActiveRefusesToDeactivateTheLastActiveSlot() {
         var list = ClockSlotList.initial()
-        let first = list.setActive(false, id: "trueSolar00")
-        let second = list.setActive(false, id: "meanSolar00")
-        let third = list.setActive(false, id: "latin00")
-        let last = list.setActive(false, id: "legal00")
+        let first = list.setActive(false, id: "slot01")
+        let second = list.setActive(false, id: "slot02")
+        let third = list.setActive(false, id: "slot03")
+        let last = list.setActive(false, id: "slot04")
         #expect(first && second && third)
         #expect(!last)
         #expect(list.activeCount == 1)
-        let reactivated = list.setActive(true, id: "latin00")
-        let deactivated = list.setActive(false, id: "legal00")
+        let reactivated = list.setActive(true, id: "slot03")
+        let deactivated = list.setActive(false, id: "slot04")
         #expect(reactivated)
         #expect(deactivated)
-        #expect(activeIDs(list) == ["latin00"])
+        #expect(activeIDs(list) == ["slot03"])
     }
 
     @Test func setActiveIsIdempotentAndRejectsUnknownIdentifiers() {
         var list = ClockSlotList.initial()
-        let again = list.setActive(true, id: "latin00")
+        let again = list.setActive(true, id: "slot03")
         let unknown = list.setActive(true, id: "nope")
         #expect(again)
         #expect(!unknown)
@@ -175,16 +174,16 @@ import Testing
 
     @Test func renameSetsAndClearsTheName() {
         var list = ClockSlotList.initial()
-        let set = list.rename(id: "latin00", to: "  Mon latin ")
+        let set = list.rename(id: "slot03", to: "  Mon latin ")
         #expect(set)
-        #expect(list.slot(id: "latin00")?.name == "Mon latin")
-        let blank = list.rename(id: "latin00", to: "   ")
+        #expect(list.slot(id: "slot03")?.name == "Mon latin")
+        let blank = list.rename(id: "slot03", to: "   ")
         #expect(blank)
-        #expect(list.slot(id: "latin00")?.name == nil)
-        let again = list.rename(id: "latin00", to: "Autre")
-        let cleared = list.rename(id: "latin00", to: nil)
+        #expect(list.slot(id: "slot03")?.name == nil)
+        let again = list.rename(id: "slot03", to: "Autre")
+        let cleared = list.rename(id: "slot03", to: nil)
         #expect(again && cleared)
-        #expect(list.slot(id: "latin00")?.name == nil)
+        #expect(list.slot(id: "slot03")?.name == nil)
         let unknown = list.rename(id: "nope", to: "x")
         #expect(!unknown)
     }
@@ -193,12 +192,12 @@ import Testing
 
     @Test func duplicateInsertsACopyAfterTheOriginal() throws {
         var list = ClockSlotList.initial()
-        let renamed = list.rename(id: "latin00", to: "Soir")
+        let renamed = list.rename(id: "slot03", to: "Soir")
         #expect(renamed)
-        let result = list.duplicate(id: "latin00")
+        let result = list.duplicate(id: "slot03")
         let copy = try #require(result)
-        #expect(copy.id == "slot01")
-        #expect(ids(list) == ["trueSolar00", "meanSolar00", "latin00", "slot01", "legal00"])
+        #expect(copy.id == "slot05")
+        #expect(ids(list) == ["slot01", "slot02", "slot03", "slot05", "slot04"])
         #expect(copy.name == "Soir")
         #expect(copy.timeType == .latin)
         #expect(copy.isActive)
@@ -210,42 +209,40 @@ import Testing
 
     @Test func navigationWrapsAround() {
         let list = ClockSlotList.initial()
-        #expect(list.next(after: "trueSolar00").id == "meanSolar00")
-        #expect(list.next(after: "legal00").id == "trueSolar00", "retour au début")
-        #expect(list.previous(before: "trueSolar00").id == "legal00", "retour à la fin")
-        #expect(list.previous(before: "latin00").id == "meanSolar00")
+        #expect(list.next(after: "slot01").id == "slot02")
+        #expect(list.next(after: "slot04").id == "slot01", "retour au début")
+        #expect(list.previous(before: "slot01").id == "slot04", "retour à la fin")
+        #expect(list.previous(before: "slot03").id == "slot02")
     }
 
     @Test func navigationSkipsInactiveSlots() {
         var list = ClockSlotList.initial()
-        let changed = list.setActive(false, id: "meanSolar00")
+        let changed = list.setActive(false, id: "slot02")
         #expect(changed)
-        #expect(list.next(after: "trueSolar00").id == "latin00")
-        #expect(list.previous(before: "latin00").id == "trueSolar00")
+        #expect(list.next(after: "slot01").id == "slot03")
+        #expect(list.previous(before: "slot03").id == "slot01")
     }
 
     @Test func navigationFromAnInactiveSlotGoesToTheNeighbour() {
         var list = ClockSlotList.initial()
-        let changed = list.setActive(false, id: "meanSolar00")
+        let changed = list.setActive(false, id: "slot02")
         #expect(changed)
-        #expect(list.next(after: "meanSolar00").id == "latin00")
-        #expect(list.previous(before: "meanSolar00").id == "trueSolar00")
+        #expect(list.next(after: "slot02").id == "slot03")
+        #expect(list.previous(before: "slot02").id == "slot01")
     }
 
     @Test func navigationWithASingleActiveSlotStaysPut() throws {
-        let slots = [ClockSlot.historical(.latin),
-                     ClockSlot(id: "slot01", timeType: .legal, isActive: false)]
-        let list = try #require(ClockSlotList(slots: slots))
-        #expect(list.next(after: "latin00").id == "latin00")
-        #expect(list.previous(before: "latin00").id == "latin00")
+        let list = try #require(ClockSlotList(slots: [make(3, .latin), make(5, .legal, active: false)]))
+        #expect(list.next(after: "slot03").id == "slot03")
+        #expect(list.previous(before: "slot03").id == "slot03")
     }
 
     @Test func navigationFromAnUnknownIdentifierGivesTheFirstActiveSlot() {
         var list = ClockSlotList.initial()
-        let changed = list.setActive(false, id: "trueSolar00")
+        let changed = list.setActive(false, id: "slot01")
         #expect(changed)
-        #expect(list.next(after: "nope").id == "meanSolar00")
-        #expect(list.previous(before: "nope").id == "meanSolar00")
+        #expect(list.next(after: "nope").id == "slot02")
+        #expect(list.previous(before: "nope").id == "slot02")
     }
 
     /// Même algorithme que `EnabledDials.step` (app, version 1) : la navigation des quatre slots
@@ -261,26 +258,22 @@ import Testing
             return dial
         }
         let all = TimeType.allCases
+        let base = ClockSlotList.initial().slots
+        let idOf = Dictionary(uniqueKeysWithValues: base.map { ($0.timeType, $0.id) })
         for mask in 0..<((1 << all.count) - 1) {
             var disabled = Set<TimeType>()
-            var slots: [ClockSlot] = []
-            for (offset, type) in all.enumerated() {
-                var slot = ClockSlot.historical(type)
-                if (mask >> offset) & 1 == 1 {
-                    slot.isActive = false
-                    disabled.insert(type)
-                }
-                slots.append(slot)
+            var slots = base
+            for (offset, type) in all.enumerated() where (mask >> offset) & 1 == 1 {
+                slots[offset].isActive = false
+                disabled.insert(type)
             }
-            let list = try #require(ClockSlotList(slots: slots))
+            let list = try #require(ClockSlotList(slots: slots, nextSerial: 5))
             for type in all {
-                let id = ClockSlot.historicalID(for: type)
-                let forward = legacyStep(from: type, disabled: disabled, by: 1)
-                let backward = legacyStep(from: type, disabled: disabled, by: -1)
-                #expect(list.next(after: id).id == ClockSlot.historicalID(for: forward),
-                        "mask \(mask), next after \(type)")
-                #expect(list.previous(before: id).id == ClockSlot.historicalID(for: backward),
-                        "mask \(mask), previous before \(type)")
+                let id = idOf[type] ?? ""
+                let forward = idOf[legacyStep(from: type, disabled: disabled, by: 1)]
+                let backward = idOf[legacyStep(from: type, disabled: disabled, by: -1)]
+                #expect(list.next(after: id).id == forward, "mask \(mask), next after \(type)")
+                #expect(list.previous(before: id).id == backward, "mask \(mask), previous before \(type)")
             }
         }
     }
@@ -290,7 +283,7 @@ import Testing
     @Test func roundTripKeepsTheListAndWritesTheSchemaNumber() throws {
         var list = ClockSlotList.initial()
         let added = list.add(timeType: .latin, name: "Nuit", place: .greenwich)
-        let changed = list.setActive(false, id: "meanSolar00")
+        let changed = list.setActive(false, id: "slot02")
         #expect(added != nil)
         #expect(changed)
         let data = try JSONEncoder().encode(list)
@@ -304,14 +297,14 @@ import Testing
     @Test func decodingSkipsUnreadableAndDuplicateSlots() throws {
         let json = """
         {"schema":1,"nextSerial":3,"slots":[
-          {"id":"latin00","timeType":"latin"},
+          {"id":"slot03","timeType":"latin"},
           {"id":"slot01","timeType":"martian"},
-          {"id":"latin00","timeType":"legal"},
+          {"id":"slot03","timeType":"legal"},
           {"id":"slot02","timeType":"legal","name":"Ok"}]}
         """
         let list = try JSONDecoder().decode(ClockSlotList.self, from: Data(json.utf8))
-        #expect(ids(list) == ["latin00", "slot02"])
-        #expect(list.slot(id: "latin00")?.timeType == .latin, "le premier des doublons l’emporte")
+        #expect(ids(list) == ["slot03", "slot02"])
+        #expect(list.slot(id: "slot03")?.timeType == .latin, "le premier des doublons l’emporte")
         #expect(list.slot(id: "slot02")?.name == "Ok")
     }
 
