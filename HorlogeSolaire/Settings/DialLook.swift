@@ -11,6 +11,7 @@ import SolarCore
 
 extension TimeType {
     /// Groupe de réglages. Chaque cadran a le sien ; le cadran latin a le sien (`latin`).
+    /// Sert aux anciennes clés « par type d’heure » (lues par la migration vers les slots).
     var settingsGroup: String {
         switch self {
         case .latin:
@@ -34,9 +35,11 @@ struct DialLook: Equatable {
     var zeroPosition: ZeroPosition
     /// Deux aiguilles sur un solaire de 24 h (voir `TimeType.allowsTwoHandsChoice`).
     var twoHands: Bool
-    /// Anneau du ciel : mode, fondu, heure dorée, crépuscule le plus sombre (clés `ring.*.<cadran>`).
+    /// Anneau du ciel : mode, durée de la transition, heure dorée, crépuscule le plus sombre
+    /// (clés `ring.*.<suffixe>`).
     var ring: SkyRingConfig = .standard
-    /// Début de la nuit pour l’indicateur jour/nuit (clé `night.startsAt.<cadran>`).
+    /// Début de la nuit pour l’indicateur jour/nuit (clé `night.startsAt.<suffixe>`).
+    /// Ignoré pour le latin : voir `DialPhase.resolve`.
     var nightStart: NightStart = .sunriseSunset
 
     /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
@@ -46,12 +49,64 @@ struct DialLook: Equatable {
                    minuteHand: dial.allowsTwoHandsChoice(cycleHours: cycleHours) && twoHands)
     }
 
-    /// Clé UserDefaults d’un réglage pour ce cadran, par exemple « clock.handStyle.legal ».
+    /// Même chose pour un slot : la mise en page dépend de son type d’heure.
+    func layout(for slot: ClockSlot) -> DialLayout {
+        layout(for: slot.timeType)
+    }
+
+    // MARK: - Slots
+
+    /// Clé UserDefaults d’un réglage pour un slot, par exemple « clock.handStyle.slot03 ».
+    static func key(_ base: String, for slot: ClockSlot) -> String {
+        SlotSettingsKeys.key(base, suffix: slot.id)
+    }
+
+    /// Réglages enregistrés pour un slot. À défaut, la valeur par défaut. Il n’y a aucun repli sur les
+    /// anciennes clés (par type d’heure ou globales) : la migration vers les slots (`SlotsMigration`)
+    /// les a copiées sous les clés du slot.
+    /// `defaults` permet de tester avec des préférences isolées ; par défaut, les vraies.
+    static func stored(for slot: ClockSlot, defaults: UserDefaults = .standard) -> DialLook {
+        let standard = SkyRingConfig.standard
+        return DialLook(
+            handStyle: slotValue(PrefKey.handStyle, for: slot, in: defaults, fallback: .dauphine),
+            dialBackground: slotValue(PrefKey.dialBackground, for: slot, in: defaults,
+                                      fallback: PrefDefault.dialBackground),
+            dayNight: slotValue(PrefKey.dayNight, for: slot, in: defaults, fallback: PrefDefault.dayNight),
+            cycleHours: slotValue(PrefKey.cycleHours, for: slot, in: defaults, fallback: .twelve),
+            zeroPosition: slotValue(PrefKey.zeroPosition, for: slot, in: defaults, fallback: .bottom),
+            twoHands: slotFlag(PrefKey.twoHands, for: slot, in: defaults, fallback: false),
+            ring: SkyRingConfig(
+                visibility: slotValue(PrefKey.ringVisibility, for: slot, in: defaults,
+                                      fallback: standard.visibility),
+                transitionDuration: slotValue(PrefKey.ringTransitionDuration, for: slot, in: defaults,
+                                              fallback: standard.transitionDuration),
+                showsGoldenHour: slotFlag(PrefKey.ringGolden, for: slot, in: defaults,
+                                          fallback: standard.showsGoldenHour),
+                upTo: slotValue(PrefKey.ringUpTo, for: slot, in: defaults, fallback: standard.upTo)),
+            nightStart: slotValue(PrefKey.nightStartsAt, for: slot, in: defaults, fallback: .sunriseSunset))
+    }
+
+    private static func slotValue<T: RawRepresentable>(_ base: String, for slot: ClockSlot,
+                                                       in defaults: UserDefaults, fallback: T) -> T {
+        if let raw = defaults.object(forKey: key(base, for: slot)) as? T.RawValue, let value = T(rawValue: raw) {
+            return value
+        }
+        return fallback
+    }
+
+    private static func slotFlag(_ base: String, for slot: ClockSlot,
+                                 in defaults: UserDefaults, fallback: Bool) -> Bool {
+        (defaults.object(forKey: key(base, for: slot)) as? Bool) ?? fallback
+    }
+
+    // MARK: - Anciens réglages (par type d’heure), lus par la migration
+
+    /// Clé UserDefaults d’un réglage pour ce type d’heure, par exemple « clock.handStyle.legal ».
     static func key(_ base: String, for dial: TimeType) -> String {
         "\(base).\(dial.settingsGroup)"
     }
 
-    /// Réglages enregistrés pour ce cadran. À défaut, la valeur globale d’avant (anciennes clés),
+    /// Réglages enregistrés pour ce type d’heure. À défaut, la valeur globale d’avant (anciennes clés),
     /// sinon la valeur par défaut : aucun réglage existant n’est perdu.
     /// `defaults` permet de tester avec des préférences isolées ; par défaut, les vraies.
     static func stored(for dial: TimeType, defaults: UserDefaults = .standard) -> DialLook {
@@ -67,7 +122,8 @@ struct DialLook: Equatable {
             ring: SkyRingConfig(
                 visibility: value(PrefKey.ringVisibility, for: dial, in: defaults,
                                   fallback: standard.visibility),
-                transitionDuration: value(PrefKey.ringTransitionDuration, for: dial, in: defaults, fallback: standard.transitionDuration),
+                transitionDuration: value(PrefKey.ringTransitionDuration, for: dial, in: defaults,
+                                          fallback: standard.transitionDuration),
                 showsGoldenHour: flag(PrefKey.ringGolden, for: dial, in: defaults,
                                       fallback: standard.showsGoldenHour),
                 upTo: value(PrefKey.ringUpTo, for: dial, in: defaults, fallback: standard.upTo)),

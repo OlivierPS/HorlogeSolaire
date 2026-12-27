@@ -35,6 +35,11 @@ struct DialDisplay: OptionSet, Hashable {
         "\(keyBase).\(dial.settingsGroup)"
     }
 
+    /// Clé UserDefaults des indications d’un slot : « display.options.<identifiant du slot> ».
+    static func key(for slot: ClockSlot) -> String {
+        SlotSettingsKeys.key(keyBase, suffix: slot.id)
+    }
+
     /// Réglages d’un premier lancement (aucun réglage antérieur).
     /// Le lieu et l’heure légale expliquent d’emblée le point de départ (Greenwich) ;
     /// la lecture numérique aide à déchiffrer les heures latines.
@@ -68,6 +73,14 @@ struct DialDisplay: OptionSet, Hashable {
         if defaults.bool(forKey: DisplayKey.showSkyStrip) { o.insert(.skyStrip) }
         if defaults.object(forKey: DisplayKey.showSecondHand) as? Bool ?? true { o.insert(.secondHand) }
         return o
+    }
+
+    /// Valeur enregistrée pour un slot. À défaut, les réglages du premier lancement de son type d’heure.
+    /// Aucun repli sur les anciens réglages : la migration vers les slots les a copiés sous les clés du slot.
+    static func stored(for slot: ClockSlot, defaults: UserDefaults = .standard) -> DialDisplay {
+        let storedKey = key(for: slot)
+        guard defaults.object(forKey: storedKey) != nil else { return firstLaunch(for: slot.timeType) }
+        return DialDisplay(rawValue: defaults.integer(forKey: storedKey))
     }
 
     /// Valeur enregistrée pour ce type d’heure. À défaut : les anciens réglages globaux s’il y en a,
