@@ -11,12 +11,12 @@ import UIKit
 /// 2. `body` : cycle de vie et réactions aux changements.
 /// 3. `content(at:)` : calcul de l’état de l’horloge à un instant donné, puis mise en page.
 /// 4. Colonne de l’horloge (`clockColumn`), cadran (`dialArea`) et panneaux.
-/// 5. Gestes (tap, balayage) et navigation entre cadrans.
-/// 6. Minuteries de l’interface (contrôles, nom du cadran).
+/// 5. Gestes (tap, balayage) et navigation entre slots.
+/// 6. Minuteries de l’interface (contrôles, nom du slot).
 ///
 /// Principe d’interaction : le cadran et le reste de l’écran sont deux zones distinctes.
-/// - Tap sur le cadran : masque l’interface si elle est affichée, montre le nom du cadran.
-/// - Balayage sur le cadran : change de cadran, et n’affiche que son nom.
+/// - Tap sur le cadran : masque l’interface si elle est affichée, montre le nom du slot.
+/// - Balayage sur le cadran : change de slot, et n’affiche que son nom.
 /// - Tap en dehors du cadran : affiche toute l’interface (contrôles, barre d’état).
 struct ClockScreen: View {
 
@@ -34,20 +34,25 @@ struct ClockScreen: View {
     /// Lieu utilisé pour tous les calculs : le lieu exploré s’il y en a un, sinon le lieu de référence.
     private var activePlace: PlaceRecord { exploration ?? memory.main }
 
-    // MARK: - Cadran affiché
+    // MARK: - Slot affiché
 
-    /// Cadran actuellement affiché. Mémorisé dans les préférences à chaque changement.
-    @State private var dial: TimeType
-    /// Côté d’où arrive le prochain cadran (animation de glissement).
+    /// La liste des slots, partagée par toutes les fenêtres (voir `HorlogeSolaireApp`).
+    @Environment(ClockSlotStore.self) private var store
+    /// Slot affiché dans cette fenêtre. Chaque changement est mémorisé comme dernier slot affiché
+    /// (`ClockSlotStore.select`), pour le prochain lancement et les nouvelles fenêtres.
+    @State private var slot: ClockSlot
+    /// Le type d’heure du slot affiché.
+    private var dial: TimeType { slot.timeType }
+    /// Côté d’où arrive le prochain slot (animation de glissement).
     @State private var slideEdge: Edge = .trailing
-    /// Éléments affichés autour du cadran, propres à chaque cadran (voir `DialDisplay.stored(for:)`).
+    /// Éléments affichés autour du cadran, propres à chaque slot (voir `DialDisplay.stored(for:)`).
     @State private var options: DialDisplay
     /// Opacité du cadran : baisse au retournement du latin « Switching » (lever et coucher), puis remonte.
     @State private var dialOpacity = 1.0
 
-    /// Ce qui, d’une seconde à l’autre, signale un retournement : même cadran, autre origine de l’échelle.
+    /// Ce qui, d’une seconde à l’autre, signale un retournement : même slot, autre origine de l’échelle.
     private struct DialFlip: Equatable {
-        let dial: TimeType
+        let slotID: String
         let origin: Double
     }
 
@@ -69,9 +74,9 @@ struct ClockScreen: View {
     @State private var controlsVisible = false
     /// Minuterie qui masque les contrôles après `controlsHideDelay`.
     @State private var hideTask: Task<Void, Never>?
-    /// Nom du cadran affiché brièvement.
+    /// Nom du slot affiché brièvement.
     @State private var titleVisible = false
-    /// Minuterie qui efface le nom du cadran après `titleHideDelay`.
+    /// Minuterie qui efface le nom du slot après `titleHideDelay`.
     @State private var titleTask: Task<Void, Never>?
     /// Panneau latéral ouvert, s’il y en a un.
     @State private var openPanel: SidePanel?
@@ -80,7 +85,7 @@ struct ClockScreen: View {
 
     /// Délai avant le masquage automatique des contrôles.
     private static let controlsHideDelay: Duration = .seconds(5)
-    /// Durée d’affichage du nom du cadran.
+    /// Durée d’affichage du nom du slot.
     private static let titleHideDelay: Duration = .seconds(2)
 
     /// Seconde entière de référence : les ticks tombent sur les secondes pleines de l’horloge système.
@@ -88,8 +93,8 @@ struct ClockScreen: View {
 
     // MARK: - Préférences enregistrées
 
-    /// Apparence propre au cadran affiché (voir `DialLook`), relue quand le cadran ou les préférences changent.
-    @State private var look = DialLook.forSavedDial()
+    /// Apparence propre au slot affiché (voir `DialLook`), relue quand le slot ou les préférences changent.
+    @State private var look: DialLook
 
     private var dayNight: DayNightStyle { look.dayNight }
     private var handStyle: HandStyle { look.handStyle }
@@ -107,12 +112,12 @@ struct ClockScreen: View {
     /// quand les deux sont affichés.
     @ScaledMetric(relativeTo: .largeTitle) private var readoutSize = 28
     @ScaledMetric(relativeTo: .title2) private var latinHourSize = 24
-    /// Informations textuelles : nom du cadran, heure légale, condition du ciel.
+    /// Informations textuelles : nom du slot, heure légale, condition du ciel.
     @ScaledMetric(relativeTo: .subheadline) private var infoSize = 16
     /// Informations secondaires : lieu, date explorée, boutons de retour.
     @ScaledMetric(relativeTo: .footnote) private var labelSize = 14
     @ScaledMetric(relativeTo: .caption2) private var iconSize = 12
-    /// Hauteur réservée au nom du cadran : le cadran ne bouge pas quand il apparaît.
+    /// Hauteur réservée au nom du slot : le cadran ne bouge pas quand il apparaît.
     @ScaledMetric(relativeTo: .subheadline) private var titleHeight = 26
 
     /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
@@ -134,28 +139,29 @@ struct ClockScreen: View {
 
     // MARK: - Initialisation
 
-    init() {
-        LegacyDialMigration.run()
-        SkyZonesMigration.run()
-        let saved = TimeType(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
-        _dial = State(initialValue: saved)
-        _options = State(initialValue: DialDisplay.stored(for: saved))
-        _look = State(initialValue: DialLook.stored(for: saved))
+    /// `initialSlot` : le dernier slot affiché (voir `ContentView`). Les migrations ont déjà été faites au lancement.
+    init(initialSlot: ClockSlot) {
+        _slot = State(initialValue: initialSlot)
+        _options = State(initialValue: DialDisplay.stored(for: initialSlot))
+        _look = State(initialValue: DialLook.stored(for: initialSlot))
     }
 
     /// Relit les éléments affichés et l’apparence quand les préférences changent (par exemple depuis un panneau).
-    /// Si le cadran affiché vient d’être désactivé, passe au cadran actif suivant.
+    /// Si le slot affiché vient d’être désactivé ou supprimé, passe au slot actif suivant.
     private func reloadOptions() {
-        let new = DialDisplay.stored(for: dial)
-        if new != options { options = new }
-        let newLook = DialLook.stored(for: dial)
-        if newLook != look { look = newLook }
-        if !EnabledDials.isEnabled(dial) {
+        guard let current = store.list.slot(id: slot.id), current.isActive else {
             slideEdge = .trailing
+            let next = store.list.next(after: slot.id)
             withAnimation(.easeInOut(duration: 0.35)) {
-                dial = EnabledDials.next(after: dial)
+                slot = next
             }
+            return
         }
+        if current != slot { slot = current }
+        let new = DialDisplay.stored(for: current)
+        if new != options { options = new }
+        let newLook = DialLook.stored(for: current)
+        if newLook != look { look = newLook }
     }
 
     // MARK: - Corps
@@ -173,18 +179,18 @@ struct ClockScreen: View {
         .onTapGesture { tapOutside() }
         .background(blackBackground ? Palette.pageBlack : Palette.pageBackgroundDefault)
         .hidesStatusBar(!statusBarShown)
-        // Flèches gauche et droite (Mac, clavier externe) : changent de cadran; Esc : ferme le panneau ouvert.
+        // Flèches gauche et droite (Mac, clavier externe) : changent de slot; Esc : ferme le panneau ouvert.
         .dialKeyboardNavigation(onStep: { go($0) }, onEscape: { closeOpenPanel() })
         .focusedSceneValue(\.clockActions, clockActions)
         .onChange(of: memory) { _, newMemory in
             PlaceStore.save(newMemory)
         }
-        .onChange(of: dial) { _, newDial in
-            options = DialDisplay.stored(for: newDial)
-            look = DialLook.stored(for: newDial)
-            UserDefaults.standard.set(newDial.rawValue, forKey: PrefKey.dial)
+        .onChange(of: slot.id) { _, newID in
+            options = DialDisplay.stored(for: slot)
+            look = DialLook.stored(for: slot)
+            store.select(newID)
             showTitle()
-            AccessibilityNotification.Announcement(String(localized: newDial.spokenTitle)).post()
+            AccessibilityNotification.Announcement(slot.displayTitle).post()
         }
         .onChange(of: keepAwake) { _, on in KeepAwake.set(on) }
         .onChange(of: scenePhase) { _, phase in
@@ -195,7 +201,7 @@ struct ClockScreen: View {
         }
         .onAppear {
             KeepAwake.set(keepAwake)
-            // Au lancement : interface et nom du cadran visibles brièvement.
+            // Au lancement : interface et nom du slot visibles brièvement.
             revealControls()
             showTitle()
         }
@@ -229,7 +235,7 @@ struct ClockScreen: View {
             // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
-        let input = activePlace.input(at: instant, dial: dial, layout: look.layout(for: dial))
+        let input = activePlace.input(at: instant, dial: dial, layout: look.layout(for: slot))
         let state = ClockCalculator.state(for: input)
         // Version jour ou nuit du cadran (symbole, teinte du jour) : réglage « Night starts at ».
         let phase = DialPhase.resolve(state: state, input: input, startsAt: look.nightStart)
@@ -299,12 +305,12 @@ struct ClockScreen: View {
         }
         .padding(16)
         .environment(\.dialPhase, phase)
-        .onChange(of: DialFlip(dial: dial, origin: state.originDeg)) { old, new in
-            guard old.dial == new.dial else { return }
+        .onChange(of: DialFlip(slotID: slot.id, origin: state.originDeg)) { old, new in
+            guard old.slotID == new.slotID else { return }
             dialOpacity = 0.25
             withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.9)) { dialOpacity = 1 }
         }
-}
+    }
 
     // MARK: - Colonne de l’horloge
 
@@ -424,7 +430,7 @@ struct ClockScreen: View {
         .animation(.easeInOut(duration: 0.3), value: condition != nil)
         .animation(.easeInOut(duration: 0.3), value: showLatinName)
         .animation(.easeInOut(duration: 0.3), value: dateLine != nil)
-}
+    }
 
     /// Nom du lieu ; jumelles et or quand le lieu est exploré.
     private var placeLabel: some View {
@@ -453,11 +459,11 @@ struct ClockScreen: View {
         }
     }
 
-    /// Nom du cadran au-dessus du cadran. Toujours affiché si l’option Description est activée,
-    /// sinon seulement pendant `titleHideDelay` après un tap sur le cadran ou un changement de cadran.
+    /// Nom du slot au-dessus du cadran. Toujours affiché si l’option Description est activée,
+    /// sinon seulement pendant `titleHideDelay` après un tap sur le cadran ou un changement de slot.
     /// Sa hauteur est fixe : le cadran ne bouge pas quand il apparaît ou disparaît.
     private var titleLabel: some View {
-        Text(String(localized: dial.screenTitle))
+        Text(slot.displayTitle)
             .font(.system(size: infoSize))
             .foregroundStyle(Palette.textMid)
             .lineLimit(1)
@@ -485,8 +491,8 @@ struct ClockScreen: View {
                          handStyle: handStyle, secondHand: secondHand, dayOfMonth: dayOfMonth,
                          weekday: weekday)
                     .opacity(dialOpacity)
-                    .id(dial)
-                    // Changement de cadran : glissement, ou simple fondu si Reduce Motion est actif.
+                    .id(slot.id)
+                    // Changement de slot : glissement, ou simple fondu si Reduce Motion est actif.
                     .transition(reduceMotion ? .opacity : .push(from: slideEdge))
             }
             .frame(width: side, height: side)
@@ -496,7 +502,7 @@ struct ClockScreen: View {
             .onTapGesture { tapDial() }
             // VoiceOver : le cadran est un seul élément, avec son nom, l’heure affichée et deux actions.
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: dial.spokenTitle))
+            .accessibilityLabel(slot.displayTitle)
             .accessibilityValue(spokenValue(for: state))
             .accessibilityAddTraits(.updatesFrequently)
             .accessibilityAction(named: "Next Dial") { go(1) }
@@ -506,7 +512,7 @@ struct ClockScreen: View {
         .overlay {
             DialControls(isVisible: controlsShown,
                          openPanel: openPanel,
-                         showsChevrons: EnabledDials.enabledCount > 1,
+                         showsChevrons: store.activeCount > 1,
                          onPrevious: { revealControls(); go(-1) },
                          onNext: { revealControls(); go(1) },
                          onSettings: { toggle(.settings) },
@@ -525,7 +531,7 @@ struct ClockScreen: View {
     // MARK: - Gestes et navigation
 
     /// Ce que la barre de menus peut faire sur cette fenêtre (voir `ClockCommands`).
-    /// Comme les flèches du clavier, « Next/Previous Dial » n’affichent que le nom du cadran.
+    /// Comme les flèches du clavier, « Next/Previous Dial » n’affichent que le nom du slot.
     private var clockActions: ClockActions {
         ClockActions(nextDial: { go(1) },
                      previousDial: { go(-1) },
@@ -534,7 +540,7 @@ struct ClockScreen: View {
                      isDetailsOpen: openPanel == .details)
     }
 
-    /// Tap sur le cadran : masque l’interface si elle est affichée et montre le nom du cadran.
+    /// Tap sur le cadran : masque l’interface si elle est affichée et montre le nom du slot.
     private func tapDial() {
         if controlsVisible { hideControls() }
         showTitle()
@@ -556,7 +562,7 @@ struct ClockScreen: View {
         return true
     }
 
-    /// Balayage horizontal sur le disque. Il faut un geste net : plus de 60 pt, et nettement plus
+    /// Balayage horizontal sur le disque. Il faut un geste net : plus de 60 pt, et au moins deux fois plus
     /// horizontal que vertical, pour ne pas confondre avec un tap ou un défilement.
     private var swipe: some Gesture {
         DragGesture(minimumDistance: 20)
@@ -592,7 +598,7 @@ struct ClockScreen: View {
                              onClose: nil)
             }
             if panel == .settings {
-                SettingsPanel(memory: $memory, exploration: $exploration,
+                SettingsPanel(slot: slot, memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
                               timeZone: activePlace.timeZone ?? .current,
                               tab: $settingsTab)
@@ -605,19 +611,19 @@ struct ClockScreen: View {
         .accessibilityAction(.escape) { toggle(panel) }
     }
 
-    /// step > 0 : cadran actif suivant (la vue entre par la droite) ; step < 0 : précédent.
-    /// Les cadrans désactivés sont sautés ; s’il n’y en a qu’un d’actif, rien ne se passe.
-    /// N’affiche pas l’interface : le nom du cadran apparaît via `onChange(of: dial)`.
+    /// step > 0 : slot actif suivant (la vue entre par la droite) ; step < 0 : précédent.
+    /// Les slots désactivés sont sautés ; s’il n’y en a qu’un d’actif, rien ne se passe.
+    /// N’affiche pas l’interface : le nom du slot apparaît via `onChange(of: slot.id)`.
     /// Les chevrons appellent `revealControls()` avant, pour relancer le minuteur de l’interface.
     private func go(_ step: Int) {
-        let target = step > 0 ? EnabledDials.next(after: dial) : EnabledDials.previous(before: dial)
-        guard target != dial else { return }
+        let target = step > 0 ? store.list.next(after: slot.id) : store.list.previous(before: slot.id)
+        guard target.id != slot.id else { return }
         slideEdge = step > 0 ? .trailing : .leading
         // Court délai : `slideEdge` doit être pris en compte avant le début de l’animation.
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(40))
             withAnimation(.easeInOut(duration: 0.35)) {
-                dial = target
+                slot = target
             }
         }
     }
@@ -644,7 +650,7 @@ struct ClockScreen: View {
         if openPanel == nil { statusBarShown = false }
     }
 
-    /// Affiche le nom du cadran puis l’efface après `titleHideDelay`.
+    /// Affiche le nom du slot puis l’efface après `titleHideDelay`.
     private func showTitle() {
         titleVisible = true
         titleTask?.cancel()
@@ -657,7 +663,9 @@ struct ClockScreen: View {
 }
 
 #Preview {
-    ClockScreen()
+    let store = ClockSlotStore(defaults: UserDefaults(suiteName: "preview.ClockScreen")!)
+    ClockScreen(initialSlot: store.currentSlot)
+        .environment(store)
 }
 
 // MARK: - Aides propres à l’écran
@@ -687,27 +695,5 @@ private extension View {
         #else
         self
         #endif
-    }
-}
-
-private extension TimeType {
-    /// Nom court affiché brièvement à l’écran.
-    var screenTitle: LocalizedStringResource {
-        switch self {
-        case .trueSolar: "True solar time"
-        case .meanSolar: "Mean solar time"
-        case .latin: "Latin hours"
-        case .legal: "Legal time"
-        }
-    }
-
-    /// Description complète, annoncée par VoiceOver.
-    var spokenTitle: LocalizedStringResource {
-        switch self {
-        case .trueSolar: "True solar time"
-        case .meanSolar: "Mean solar time"
-        case .latin: "Latin hours"
-        case .legal: "Legal time"
-        }
     }
 }

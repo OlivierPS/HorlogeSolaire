@@ -42,6 +42,8 @@ extension SettingsTab {
 /// Réglages, répartis en onglets.
 struct SettingsPanel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Le slot affiché dans cette fenêtre : c’est lui que les onglets Look et Display modifient.
+    let slot: ClockSlot
     @Binding var memory: PlaceMemory
     @Binding var exploration: PlaceRecord?
     @Binding var timeExploration: TimeExploration?
@@ -79,33 +81,34 @@ struct SettingsPanel: View {
     @ViewBuilder
     private var tabContent: some View {
         switch tab {
-        case .appearance: AppearanceSettings()
+        case .appearance: AppearanceSettings(slot: slot)
         case .place: PlaceSettings(memory: $memory, exploration: $exploration)
         case .time: TimeSettings(timeExploration: $timeExploration, timeZone: timeZone)
-        case .display: DisplaySettings()
+        case .display: DisplaySettings(slot: slot)
         }
     }
 }
 
-/// Affichages complémentaires optionnels, propres au cadran affiché.
+/// Affichages complémentaires optionnels, propres au slot affiché.
 struct DisplaySettings: View {
-    @AppStorage(PrefKey.dial) private var dialRawValue = ""
+    let slot: ClockSlot
 
     var body: some View {
-        let dial = TimeType(rawValue: dialRawValue) ?? .trueSolar
-        DialDisplayEditor(dial: dial)
-            .id(DialDisplay.key(for: dial))
+        DialDisplayEditor(slot: slot)
+            .id(slot.id)
     }
 }
 
 private struct DialDisplayEditor: View {
-    let dial: TimeType
+    let slot: ClockSlot
     @AppStorage private var options: DialDisplay
 
-    init(dial: TimeType) {
-        self.dial = dial
-        _options = AppStorage(wrappedValue: .stored(for: dial), DialDisplay.key(for: dial))
+    init(slot: ClockSlot) {
+        self.slot = slot
+        _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
     }
+
+    private var dial: TimeType { slot.timeType }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -173,11 +176,13 @@ private extension Binding where Value == DialDisplay {
 }
 
 #Preview {
-    SettingsPanel(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
+    SettingsPanel(slot: ClockSlotList.initial().firstActive,
+                  memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
                   exploration: .constant(nil),
                   timeExploration: .constant(nil),
                   timeZone: .current,
                   tab: .constant(.appearance))
+        .environment(ClockSlotStore(defaults: UserDefaults(suiteName: "preview.SettingsPanel")!))
         .frame(width: 300)
         .padding()
         .background(Palette.pageBackground)

@@ -9,20 +9,19 @@
 import SwiftUI
 import SolarCore
 
-/// Apparence : aiguilles, indicateur jour/nuit, anneau du ciel. Propre au cadran affiché,
+/// Apparence : aiguilles, indicateur jour/nuit, anneau du ciel. Propre au slot affiché,
 /// sauf « Black background » et les réglages de l’app, qui valent pour toute l’app.
 struct AppearanceSettings: View {
-    @AppStorage(PrefKey.dial) private var dialRawValue = ""
+    let slot: ClockSlot
 
     var body: some View {
-        let dial = TimeType(rawValue: dialRawValue) ?? .trueSolar
-        LookEditor(dial: dial)
-            .id(dial.settingsGroup)
+        LookEditor(slot: slot)
+            .id(slot.id)
     }
 }
 
 private struct LookEditor: View {
-    let dial: TimeType
+    let slot: ClockSlot
     @AppStorage private var handStyle: HandStyle
     @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
@@ -37,26 +36,29 @@ private struct LookEditor: View {
     @AppStorage private var twoHands: Bool
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
-    init(dial: TimeType) {
-        self.dial = dial
-        let look = DialLook.stored(for: dial)
-        _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: dial))
+    init(slot: ClockSlot) {
+        self.slot = slot
+        let look = DialLook.stored(for: slot)
+        _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: slot))
         _dialBackground = AppStorage(wrappedValue: look.dialBackground,
-                                     DialLook.key(PrefKey.dialBackground, for: dial))
-        _dayNight = AppStorage(wrappedValue: look.dayNight, DialLook.key(PrefKey.dayNight, for: dial))
+                                     DialLook.key(PrefKey.dialBackground, for: slot))
+        _dayNight = AppStorage(wrappedValue: look.dayNight, DialLook.key(PrefKey.dayNight, for: slot))
         _nightStart = AppStorage(wrappedValue: look.nightStart,
-                                 DialLook.key(PrefKey.nightStartsAt, for: dial))
+                                 DialLook.key(PrefKey.nightStartsAt, for: slot))
         _ringVisibility = AppStorage(wrappedValue: look.ring.visibility,
-                                     DialLook.key(PrefKey.ringVisibility, for: dial))
-        _ringTransitionDuration = AppStorage(wrappedValue: look.ring.transitionDuration, DialLook.key(PrefKey.ringTransitionDuration, for: dial))
+                                     DialLook.key(PrefKey.ringVisibility, for: slot))
+        _ringTransitionDuration = AppStorage(wrappedValue: look.ring.transitionDuration,
+                                             DialLook.key(PrefKey.ringTransitionDuration, for: slot))
         _showGoldenHour = AppStorage(wrappedValue: look.ring.showsGoldenHour,
-                                     DialLook.key(PrefKey.ringGolden, for: dial))
-        _ringUpTo = AppStorage(wrappedValue: look.ring.upTo, DialLook.key(PrefKey.ringUpTo, for: dial))
-        _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: dial))
+                                     DialLook.key(PrefKey.ringGolden, for: slot))
+        _ringUpTo = AppStorage(wrappedValue: look.ring.upTo, DialLook.key(PrefKey.ringUpTo, for: slot))
+        _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: slot))
         _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
-                                   DialLook.key(PrefKey.zeroPosition, for: dial))
-        _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: dial))
+                                   DialLook.key(PrefKey.zeroPosition, for: slot))
+        _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: slot))
     }
+
+    private var dial: TimeType { slot.timeType }
 
     /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
     private var zeroChoices: [ZeroPosition] {
@@ -74,7 +76,7 @@ private struct LookEditor: View {
             HStack(spacing: 4) {
                 Text("Dial:")
                     .foregroundStyle(Palette.textDim)
-                Text(dial.lookTitle)
+                Text(slot.displayTitle)
                     .fontWeight(.semibold)
                     .foregroundStyle(Palette.textMid)
             }
@@ -256,21 +258,10 @@ private extension TwilightLimit {
     }
 }
 
-private extension TimeType {
-    /// Nom du cadran (ou du groupe de cadrans) auquel s’appliquent les réglages affichés.
-    var lookTitle: LocalizedStringKey {
-        switch self {
-        case .trueSolar: "True solar time"
-        case .meanSolar: "Mean solar time"
-        case .latin: "Latin hours"
-        case .legal: "Legal time"
-        }
-    }
-}
-
 
 #Preview {
-    AppearanceSettings()
+    AppearanceSettings(slot: ClockSlotList.initial().firstActive)
+        .environment(ClockSlotStore(defaults: UserDefaults(suiteName: "preview.AppearanceSettings")!))
         .padding(16)
         .frame(width: 300)
         .foregroundStyle(Palette.ivory)
