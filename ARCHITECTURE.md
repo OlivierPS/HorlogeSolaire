@@ -1,10 +1,10 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 27 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`) et le renommage de `DialKind` en `TimeType`.
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 27 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType` et la mise en place des slots (modèle, magasin, migration, écran et panneaux).
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
-Vocabulaire : le §11 (Lexique) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code actuel, le mot « cadran » (et l’étiquette `dial:`) désigne encore un `TimeType` à de nombreux endroits (`DialLook`, `DialDisplay`, `EnabledDials`, commentaires). Ce vocabulaire se corrige au fil de la version 2.
+Vocabulaire : le §11 (Lexique) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code actuel, le mot « cadran » (et l’étiquette `dial:`) désigne encore un `TimeType` à de nombreux endroits (`DialLook`, `DialDisplay`, `ClockScreen`, commentaires). Ce vocabulaire se corrige au fil de la version 2.
 
 ## 1. Vue d’ensemble
 
@@ -16,7 +16,7 @@ L’app a deux couches.
 Le flux d’une seconde d’horloge est le suivant.
 
 ```
-instant + lieu (PlaceRecord) + préférences (UserDefaults)
+instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserDefaults)
   → ClockInput                          (SolarCore, Model)
   → ClockCalculator.state → ClockState  (SolarCore, Calculation)
   → SkyRingCalculator.frame (SkyRingConfig → SkyRingFrame : anneau + opacité),
@@ -30,13 +30,15 @@ instant + lieu (PlaceRecord) + préférences (UserDefaults)
 | Chemin | Rôle |
 | --- | --- |
 | `SolarCore/Sources/SolarCore/Calculation` | Éphéméride, heures, heures latines, zones du ciel (`SkyZones`), bande (`SkyStripCalculator`), opacité de l’anneau (`SkyRingOpacity`), détails |
-| `SolarCore/Sources/SolarCore/Model` | Types : `ClockInput`, `ClockState`, `TimeType`, `DialLayout` (avec `CycleHours` et `ZeroPosition`), `DialPhase`, `NightStart`, `PlaceRecord`, `SkyRing`, `LatinHour`, `LegacyDial`, `LegacySkyValues` |
-| `SolarCore/Sources/SolarCore` (racine) | `RingVisibility.swift` (`RingVisibility`, `RingFade`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
+| `SolarCore/Sources/SolarCore/Model` | Types : `ClockInput`, `ClockState`, `TimeType`, `DialLayout` (avec `CycleHours` et `ZeroPosition`), `DialPhase`, `NightStart`, `PlaceRecord`, `SkyRing`, `LatinHour`, `ClockSlot`, `ClockSlotList`, `LegacyDial`, `LegacySkyValues`, `LegacySlotMigration` |
+| `SolarCore/Sources/SolarCore` (racine) | `RingVisibility.swift` (`RingVisibility`, `RingTransitionDuration`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
 | `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs |
 | `SolarCore/Tests/SolarCoreTests` | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
-| `HorlogeSolaire/Clock` | Écran principal, panneaux, lieux, exploration, liste des cadrans actifs (`ActiveDialsList`) |
+| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles et navigation du cadran, exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`) |
+| `HorlogeSolaire/Panels` | Panneaux latéraux : Settings (Look, Display, Place, Time), Details, liste des slots actifs (`ActiveDialsList`), styles et composants |
+| `HorlogeSolaire/Place` | Lieux : catalogue de villes, recherche, saisie, mémoires (`PlaceStore`), localisation |
 | `HorlogeSolaire/Dial` | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
-| `HorlogeSolaire/Settings` | Préférences : clés, apparence par type d’heure, affichages, types d’heure actifs, migrations |
+| `HorlogeSolaire/Settings` | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), migrations |
 | `HorlogeSolaire/Theme` | `Palette`, `DialTheme`, couleurs OKLCH |
 | `HorlogeSolaireTests` | Tests de l’app (Swift Testing) et instantanés |
 | `Tools/make_cities.py` | Fabrique le JSON des villes (GeoNames) |
@@ -102,7 +104,7 @@ Le calcul des zones réelles du ciel (heures dorées, crépuscules civil, nautiq
 
 ```
 SkyRingConfig { visibility: RingVisibility,   // .never | .nearTwilight | .always
-                fade: RingFade,               // durée de la transition : .off, 10, 20, 30, 60 min
+                transitionDuration: RingTransitionDuration,  // durée de la transition : .off, 10, 20, 30, 60 min
                 showsGoldenHour: Bool,
                 upTo: TwilightLimit }         // .noTwilight, .civil, .nautical, .astronomical
 ```
@@ -112,7 +114,7 @@ SkyRingConfig { visibility: RingVisibility,   // .never | .nearTwilight | .alway
 Le calcul se fait en trois temps, tous dans SolarCore :
 
 - `SkyTransitions.transitions(latDeg:declRad:config:)` donne les zones de transition (`SkyTransition` : début et fin, en minutes solaires vraies) de la veille, du jour et du lendemain, fusionnées quand elles se touchent (nuit blanche, Soleil de minuit).
-- `SkyRingOpacity` est une fonction pure : chaque transition apparaît en fondu pendant `fade` avant son début, reste à 1 jusqu’à sa fin, puis disparaît en fondu pendant `fade`. Si deux fenêtres se chevauchent, la plus opaque l’emporte.
+- `SkyRingOpacity` est une fonction pure : chaque transition apparaît en fondu pendant `transitionDuration` avant son début, reste à 1 jusqu’à sa fin, puis disparaît en fondu pendant `transitionDuration`. Si deux fenêtres se chevauchent, la plus opaque l’emporte.
 - `SkyRingCalculator.frame(for:input:config:isExploring:)` calcule l’opacité d’abord ; l’anneau (360 échantillons) n’est calculé que s’il sera dessiné (`SkyRingFrame`, avec `fadedRing`). Le contenu vient de `SkyRingCalculator.ring(for:input:config:isExploring:)`, dans `SkyRingCalculator+Config.swift`.
 
 Règles :
@@ -137,36 +139,51 @@ Règles :
 
 Tests : `SkyRingTests`, `SkyRingConfigRingTests`, `SwitchingZeroTests`, `DialPhaseTests`.
 
-## 4. Les préférences
+## 4. Les slots et les préférences
 
 Toutes les préférences sont dans `UserDefaults`. Les clés sont dans `ClockPreferences.swift` (`PrefKey`) et `DisplayPreferences.swift` (`DisplayKey`).
 
-### Réglages par type d’heure
+### Le slot
 
-`DialLook` (apparence) : style des aiguilles, fond du cadran, repère jour/nuit, `cycleHours`, `zeroPosition`, `twoHands`, `ring` (`SkyRingConfig`) et `nightStart` (`NightStart`). La clé d’un réglage est de la forme `<base>.<groupe>`, où le groupe est `TimeType.settingsGroup` (la valeur brute du type d’heure), par exemple `look.cycleHours.latin`.
+Un **slot** (`ClockSlot`, dans SolarCore) est ce qu’on voit à l’écran au repos et ce qu’un balayage change. Il porte :
 
-| Base de clé | Champ de `DialLook` | Défaut |
+- `id` : identifiant opaque et stable (`slot01` à `slot04` au départ, puis `slot05`, etc.). Il ne dit rien du type d’heure, ne se réutilise jamais et termine les clés de réglages ;
+- `name` : nil pour le nom localisé par défaut du type d’heure, sinon le nom saisi (`ClockSlot.displayTitle`, dans `ClockSlot+Title.swift`) ;
+- `timeType`, `isActive` ;
+- `designID`, `handsID`, `variantID`, `place` : prévus par le modèle, stockés et copiés avec le slot, mais pas encore lus par le dessin ni par l’écran.
+
+`ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
+
+`ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture : la migration s’en sert aussi.
+
+À l’écran, chaque fenêtre garde son slot dans un `@State` (voir §6) ; le magasin ne retient que le dernier slot affiché, pour le prochain lancement et les nouvelles fenêtres.
+
+### Réglages d’un slot
+
+Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant du slot>`, par exemple `look.cycleHours.slot03`. `SlotSettingsKeys.entries` est la **seule liste** de ces bases, avec le type de chaque valeur (texte, entier ou booléen). Un `SlotSettingsSnapshot` est la copie brute des valeurs enregistrées d’un slot : `snapshot`, `apply` (qui remplace : les bases absentes sont effacées), `copy` et `remove` en découlent. Une base absente signifie « valeur par défaut ».
+
+| Base de clé | Champ | Défaut |
 | --- | --- | --- |
-| `clock.handStyle` | `handStyle` | `.dauphine` |
-| `look.dialBackground` | `dialBackground` | `.light` |
-| `sky.dayNight` | `dayNight` | `.symbol` |
-| `look.cycleHours` | `cycleHours` | `.twelve` |
-| `look.zeroPosition` | `zeroPosition` | `.bottom` |
-| `look.twoHands` | `twoHands` | faux |
+| `clock.handStyle` | `DialLook.handStyle` | `.dauphine` |
+| `look.dialBackground` | `DialLook.dialBackground` | `.light` |
+| `sky.dayNight` | `DialLook.dayNight` | `.symbol` |
+| `look.cycleHours` | `DialLook.cycleHours` | `.twelve` |
+| `look.zeroPosition` | `DialLook.zeroPosition` | `.bottom` |
+| `look.twoHands` | `DialLook.twoHands` | faux |
 | `ring.mode` | `ring.visibility` | `.nearTwilight` |
-| `ring.margin` | `ring.fade` (nom historique de la clé) | 30 min |
+| `ring.margin` | `ring.transitionDuration` (nom historique de la clé) | 30 min |
 | `ring.golden` | `ring.showsGoldenHour` | vrai |
 | `ring.upTo` | `ring.upTo` | `.civil` |
-| `night.startsAt` | `nightStart` | `.sunriseSunset` |
-| `display.options` | `DialDisplay` (voir ci-dessous) | selon le type |
+| `night.startsAt` | `DialLook.nightStart` | `.sunriseSunset` |
+| `display.options` | `DialDisplay` (voir ci-dessous) | selon le type d’heure du slot |
 
-`DialLook.stored(for:defaults:)` lit d’abord la clé du groupe, puis l’ancienne clé globale (sans suffixe), puis la valeur par défaut : aucun réglage existant n’est perdu. Le paramètre `defaults` (par défaut `UserDefaults.standard`) permet de tester avec des préférences isolées. `DialLook.forSavedDial(defaults:)` lit les réglages du dernier type d’heure affiché (`clock.dial`). `DialLook.layout(for:)` produit le `DialLayout` envoyé au calcul, en ne transmettant le zéro et les deux aiguilles que là où ils sont un choix.
+`DialLook.stored(for: ClockSlot, defaults:)` lit uniquement les clés du slot : **aucun repli** sur les anciennes clés (la migration les a copiées). Une valeur absente ou invalide donne la valeur par défaut. Le paramètre `defaults` (par défaut `UserDefaults.standard`) permet de tester avec des préférences isolées. `DialLook.layout(for:)` produit le `DialLayout` envoyé au calcul, en ne transmettant le zéro et les deux aiguilles que là où ils sont un choix (selon le type d’heure du slot).
 
-`DialDisplay` (affichages autour du cadran) est un `OptionSet`, enregistré sous la clé `display.options.<groupe>`. `DialDisplay.stored(for:)` lit encore `UserDefaults.standard` (pas de paramètre `defaults`).
+`DialDisplay` (affichages autour du cadran) est un `OptionSet`, enregistré sous `display.options.<identifiant du slot>`. `DialDisplay.stored(for: ClockSlot, defaults:)` donne, à défaut de valeur, les réglages du premier lancement du type d’heure du slot (`firstLaunch(for:)`).
 
 | Bit | Option | Sens |
 | --- | --- | --- |
-| 0 | `description` | Nom du cadran |
+| 0 | `description` | Nom du slot |
 | 1 | `readout` | Lecture numérique |
 | 2 | `legalTime` | Heure légale en texte |
 | 3 | `condition` | Condition du ciel |
@@ -181,16 +198,25 @@ Règle : une option qui doit être activée par défaut pour les réglages déj�
 
 ### Réglages globaux
 
-`look.blackBackground`, `display.keepAwake`, `dials.disabled` (liste des types d’heure désactivés, séparée par des virgules : un type ajouté plus tard est actif d’office, et au moins un reste actif), `clock.dial` (dernier type d’heure affiché).
+`look.blackBackground`, `display.keepAwake`, `slots.list`, `slots.current`.
 
-Clés d’avant la version 2, conservées pour la migration et le repli : `sky.ringMode`, `sky.showGoldenHour`, `sky.night` (l’ancien « Night begins at », devenu « Up to »). Ces clés ne sont plus écrites.
+### Clés de la version 1 et de l’ancien schéma
+
+Elles sont conservées, jamais effacées, et ne sont plus écrites :
+
+- le schéma « par type d’heure » : `<base>.<groupe>`, où le groupe est `TimeType.settingsGroup`, et les clés globales sans suffixe (`look.cycleHours`, etc.). `DialLook.stored(for: TimeType)`, `DialDisplay.stored(for: TimeType)` et `DialLook.key(_:for: TimeType)` les lisent encore, pour les migrations seulement ;
+- `clock.dial` (dernier type d’heure affiché) et `dials.disabled` (types d’heure désactivés, séparés par des virgules), exposées par `LegacyDialMigration.displayedKey` et `disabledKey` ;
+- `sky.ringMode`, `sky.showGoldenHour`, `sky.night` (l’ancien « Night begins at », devenu « Up to »).
 
 ### Migrations
 
-Deux migrations s’exécutent une fois, au lancement, chacune avec son drapeau. Aucune ne supprime d’ancienne clé.
+Trois migrations s’exécutent une fois, au lancement, dans `HorlogeSolaireApp.init`, chacune avec son drapeau, **dans cet ordre**. Le magasin de slots n’est créé qu’après. Aucune migration ne supprime d’ancienne clé : on peut revenir en arrière.
 
-- `LegacyDialMigration.run()` (drapeau `migration.latinDialsMerged`) fusionne les quatre anciens cadrans latins en `TimeType.latin`, en reprenant le cadran affiché, la position du zéro et l’état désactivé. `LegacyDial` (dans SolarCore) porte la logique pure, testable.
-- `SkyZonesMigration.run(_:)` (drapeau `migration.skyZonesPerDial`) convertit les anciens réglages du ciel : `sky.ringMode` et `sky.showGoldenHour` (valeur du type d’heure, sinon valeur globale) donnent `ring.mode` et `ring.golden` ; `sky.night` donne `ring.upTo`. La durée de la transition vaut 30 min, et le début de la nuit prend `sunriseSunset` pour tous. La correspondance est pure, dans SolarCore (`LegacySkySettings.migrate`, `LegacySkyValues`, `MigratedSkySettings`, fichier `LegacySkyValues.swift`), et testée ; l’app ne fait que lire et écrire `UserDefaults`.
+1. `LegacyDialMigration.run()` (drapeau `migration.latinDialsMerged`) fusionne les quatre anciens cadrans latins en `TimeType.latin`, en reprenant le cadran affiché, la position du zéro et l’état désactivé. `LegacyDial` (dans SolarCore) porte la logique pure.
+2. `SkyZonesMigration.run(_:)` (drapeau `migration.skyZonesPerDial`) convertit les anciens réglages du ciel : `sky.ringMode` et `sky.showGoldenHour` donnent `ring.mode` et `ring.golden` ; `sky.night` donne `ring.upTo`. La transition vaut 30 min et le début de la nuit prend `sunriseSunset`. La correspondance est pure, dans SolarCore (`LegacySkySettings.migrate`).
+3. `SlotsMigration.run(_:)` (drapeau `migration.clockSlots`, posé à la fin) forme la liste des slots et le slot affiché à partir de `dials.disabled` et `clock.dial` (`LegacySlotMigration.migrate`, pure, dans SolarCore), puis copie, pour chacun des quatre types d’heure, ses anciens réglages sous les clés de son slot (`SlotSettingsKeys.legacySnapshot(for:)`). Seuls les réglages réellement enregistrés sont copiés, sous leur valeur lisible ; les anciens affichages globaux deviennent des options explicites. Si une liste de slots existe déjà, elle l’emporte et rien n’est copié.
+
+Le test `SlotLookTests.afterTheMigrationASlotReadsLikeItsOldTimeType` garantit que, après la migration, lire un slot donne exactement ce que donnait la lecture par type d’heure.
 
 ## 5. Le dessin
 
@@ -206,7 +232,7 @@ Les couleurs viennent de `DialTheme.resolve(background:dayNight:isDaytime:)` ; `
 
 `ClockScreen` est le cœur de l’app. Un `TimelineView` le recalcule chaque seconde (`content(at:)`) : instant à afficher (heure réelle, ou date et heure explorées), `ClockInput`, `ClockState`, anneau (avec son opacité), bande, détails, condition du ciel, fenêtres du quantième, puis assemblage de l’écran.
 
-La colonne de l’horloge, de haut en bas : nom du cadran, cadran, nom de l’heure latine et lecture numérique, heure légale, ligne de date (cadran latin), condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
+La colonne de l’horloge, de haut en bas : nom du slot, cadran, nom de l’heure latine et lecture numérique, heure légale, ligne de date (cadran latin), condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
 
 Settings → Display suit cet ordre. Pour le cadran latin : Dial name, Latin hour name, Time readout, Legal time, Date, puis la suite. Pour les autres cadrans, la date est dans le cadran : Date et Weekday suivent directement le nom du cadran (et Second hand sur le cadran légal).
 
@@ -215,10 +241,11 @@ Settings → Look comporte une section « Sky ring » : Show ring, Transition du
 Autres points :
 
 - **Lieux** : `PlaceStore` garde trois mémoires, dont le lieu de référence (Main location). Le lieu exploré (`exploration`) et la date fixée (`timeExploration`) sont temporaires et jamais enregistrés.
-- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings : Look (`appearance`), Place, Time, Display. `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration.
-- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` et passe au type d’heure suivant si celui qui est affiché vient d’être désactivé.
+- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings : Look (`appearance`), Place, Time, Display. `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration. Les onglets Look et Display reçoivent le slot affiché par leur fenêtre.
+- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` du slot affiché (en mémoire, sans relire la liste) et passe au slot actif suivant si celui qui est affiché vient d’être désactivé ou supprimé.
 - **Retournement** : quand l’origine de l’échelle change alors que le type d’heure reste le même (lever et coucher en « switching », ou changement de « Zero position » ou de « Hours »), `ClockScreen` baisse l’opacité du cadran (`dialOpacity`, repéré par `DialFlip`) puis la ramène à 1 en 1.2 s (0,3 s avec Reduce Motion). Ce n’est pas un vrai fondu enchaîné entre deux états : il aurait fallu dessiner deux cadrans, pour un événement qui n’arrive que deux fois par jour.
-- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`. `EnabledDials.next(after:)` et `previous(before:)` donnent le type d’heure actif suivant ou précédent.
+- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`, qui demande à `ClockSlotList` le slot actif suivant ou précédent (`next(after:)`, `previous(before:)`). Chaque changement est mémorisé par `ClockSlotStore.select`.
+- **Fenêtres** : chaque fenêtre garde son slot dans un `@State` ; `ContentView` donne à une nouvelle fenêtre le dernier slot affiché. Les migrations ne sont plus lancées par l’écran, mais par `HorlogeSolaireApp`.
 - **Accessibilité** : le cadran est un seul élément VoiceOver (nom, heure, nom de l’heure latine) avec les actions Next Dial et Previous Dial ; les contrôles restent affichés avec VoiceOver et Switch Control ; Reduce Motion remplace le glissement par un fondu ; le texte suit Dynamic Type jusqu’à `accessibility1`.
 - **Captures** : `ScreenshotClock.apply(_:)` fige l’instant pour les captures.
 
@@ -232,29 +259,33 @@ Autres points :
 - Toute évolution fonctionnelle ou esthétique est jugée sur : ergonomie et élégance, originalité et pertinence, respect des Human Interface Guidelines, règles de l’art, économie des ressources (mémoire, CPU).
 - Un renommage d’identifiant ne change jamais une `rawValue` : ce sont elles qui forment les clés de préférences et les noms des instantanés.
 
-### Ajouter une option par type d’heure
+### Ajouter une option par slot
 
 1. Une clé dans `PrefKey` (apparence) ou un bit dans `DialDisplay` (affichage) ; bit inversé si l’option doit être active par défaut.
-2. Le champ dans `DialLook` (et `stored(for:defaults:)`) ou la propriété dans `ClockScreen`.
-3. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage, à la place qui reflète l’ordre de la colonne de l’horloge.
-4. La chaîne dans le catalogue, en anglais et en français (clé symbolique si le mot est ambigu).
-5. La mention dans `docs/` et dans `README.md`.
-6. Un test dans SolarCore si la règle est pure.
+2. **Une entrée dans `SlotSettingsKeys.entries`**, avec le type de la valeur enregistrée. Sans elle, la duplication, la suppression et la migration des slots oublieraient l’option. `SlotSettingsKeysTests` échoue tant que son jeu d’exemple (`sample`) ne couvre pas toutes les bases.
+3. Le champ dans `DialLook` (et `stored(for: ClockSlot, defaults:)`), ou la propriété dans `ClockScreen`. `lookHasExactlyTheFieldsTheInventoryKnows` compte les champs de `DialLook` et échoue si l’inventaire n’a pas suivi. Les lecteurs par type d’heure (`stored(for: TimeType)`) ne servent qu’à la migration depuis la version 1 : ils n’ont pas à connaître la nouvelle option.
+4. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage, à la place qui reflète l’ordre de la colonne de l’horloge. Chaque vue d’un onglet reçoit le slot ; donner à chacune un `.id(...)` **distinct** (par exemple `"look.\(slot.id)"` et `"display.\(slot.id)"`), car deux vues alternatives avec le même identifiant ne se remplacent pas correctement sur macOS.
+5. La chaîne dans le catalogue, en anglais et en français (clé symbolique si le mot est ambigu).
+6. La mention dans `docs/` et dans `README.md`.
+7. Un test dans SolarCore si la règle est pure.
 
 ### Ajouter un type d’heure
 
-Valable jusqu’à l’introduction des slots (version 2).
-
-1. Un cas dans `TimeType` (l’ordre des cas fixe l’ordre de défilement), avec ses propriétés.
-2. `screenTitle` et `spokenTitle` (textes localisés).
+1. Un cas dans `TimeType` (l’ordre des cas fixe l’ordre de la liste initiale), avec ses propriétés.
+2. `TimeType.defaultTitle` (texte localisé, dans `ClockSlot+Title.swift`).
 3. Les réglages de premier lancement dans `DialDisplay.firstLaunch(for:)`.
-4. `EnabledDials` prend en charge un nouveau type d’heure sans migration.
+4. Un nouveau type n’apparaît pas tout seul chez les utilisateurs existants : il faut créer un slot de ce type (`ClockSlotStore.add(timeType:name:)`). La migration depuis la version 1 ne le concerne pas.
+
+### Ajouter un slot ou en retirer
+
+Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface de gestion des slots n’existe pas encore.
 
 ### Tests
 
 - **SolarCore** : `cd SolarCore && swift test`.
 - **App** : cible `HorlogeSolaireTests` (Swift Testing, hébergée dans l’app), schéma partagé `HorlogeSolaire`. ⌘U sur My Mac, puis sur le simulateur iOS de référence, ou `xcodebuild test -scheme HorlogeSolaire -destination 'platform=macOS'`. Il n’y a pas d’intégration continue : on lance les tests avant un commit qui touche aux réglages ou au dessin.
 - **Préférences** : chaque test utilise un `UserDefaults(suiteName:)` unique, supprimé à la fin ; les vrais réglages ne sont jamais touchés.
+- **Slots** : `ClockSlotListTests`, `ClockSlotTests` et `LegacySlotMigrationTests` (SolarCore) ; `SlotSettingsKeysTests`, `SlotLookTests`, `ClockSlotStoreTests` et `SlotsMigrationTests` (app). Chacun utilise des `UserDefaults` isolés.
 - **Instantanés** : `DialSnapshot.render(dial:layout:instant:…)` rend un `DialView` avec `ImageRenderer`, à l’instant fixe du 21 juin 2026, 10:09:36 (heure légale de Zurich, coordonnées de Lausanne), à 240 pt et à l’échelle 2. Seul le cadran légal lit 10:09:36 ; les cadrans solaires lisent leur propre heure. Les références sont dans `HorlogeSolaireTests/Snapshots/<nom>-<plateforme>.png` et lues dans le bundle de tests. L’app étant sandboxée, un candidat est écrit dans le dossier temporaire du conteneur : on le copie à la main après contrôle visuel. Tolérance : 6/255 par canal et 0,2 % de pixels. Les références macOS sont enregistrées sur macOS 27.2.1 ; les références iOS, sur un simulateur fixe (pas un appareil réel : l’échelle et la taille d’écran changeraient le rendu). On ne les régénère qu’après un changement de dessin voulu, car chaque régénération alourdit l’historique Git.
 - **Fragilité connue** : la police serif du système (chiffres) et `DialDateText` (qui suit `Calendar.current`, donc la langue du système) rendent certains éléments dépendants de la machine. Les instantanés n’affichent donc pas le jour de la semaine.
 
@@ -278,25 +309,36 @@ Valable jusqu’à l’introduction des slots (version 2).
 - **« Keep screen on »** est un réglage de l’app entière : il est dans Look, section Whole app.
 - **Économie de ressources.** L’opacité de l’anneau se calcule avant l’anneau lui-même : l’échantillonnage de 360 points n’a lieu que si l’anneau est visible.
 
+- **Slots à identifiants opaques.** L’identifiant d’un slot (`slot01`, `slot02`…) ne contient ni le type d’heure ni la position, et n’est jamais réutilisé : changer le type d’heure d’un slot ne déplace aucune clé. Le prochain identifiant se calcule dans la liste.
+- **Le nom est un champ du slot.** `name` nil donne le nom localisé du type d’heure ; un nom saisi le remplace. La gestion des noms et des slots par l’interface reste à décider.
+- **Aucun repli par slot.** Un slot ne lit que ses clés. La reprise des anciens réglages se fait une fois, à la migration, qui copie des valeurs lisibles : un réglage jamais enregistré reste absent et prend sa valeur par défaut.
+- **Migrations réversibles.** Aucune ancienne clé n’est supprimée ; une liste de slots déjà enregistrée l’emporte sur la migration ; le drapeau est posé à la fin, pour qu’une interruption la relance.
+- **Un slot par fenêtre.** Chaque fenêtre garde le sien ; le magasin ne retient que le dernier slot affiché. Les panneaux modifient le slot de leur fenêtre.
+- **Magasin en mémoire.** La liste n’est lue qu’au lancement. Le calcul de chaque seconde ne relit ni la liste ni `dials.disabled` (l’ancien `EnabledDials.enabledCount` relisait les préférences à chaque tick).
+- **Vocabulaire de l’interface conservé pour l’instant.** « Active dials », « Next Dial » et « Previous Dial » gardent leur nom : le vocabulaire (slot, dial, time type) se décidera avec l’interface de gestion des slots.
+
 ## 9. Points à nettoyer
 
 Relevés à la lecture du code, sans conséquence fonctionnelle.
 
 - `DialView.swift` : deux surcharges sans thème semblent inutilisées, `drawFace(_:)` et `drawSymbol(_:isDay:)`.
-- En-têtes de fichier erronés ou dupliqués : `EnabledDials.swift` (en-tête en double), `SkyTransition.swift` (l’en-tête dit `SkyTransitions.swift`), `LegacySkyValues.swift` (l’en-tête dit `LegacySkySettings.swift`), `RingVisibility.swift` (l’en-tête dit `SkyRingConfig.swift`, et le fichier contient `RingVisibility`, `RingFade` et `SkyRingConfig`). À vérifier : `LegacyDial.swift`, `SwitchingZeroTests.swift`.
+- En-têtes de fichier erronés ou dupliqués : `SkyTransition.swift` (l’en-tête dit `SkyTransitions.swift`), `LegacySkyValues.swift` (l’en-tête dit `LegacySkySettings.swift`), `RingVisibility.swift` (l’en-tête dit `SkyRingConfig.swift`, et le fichier contient `RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`). À vérifier : `LegacyDial.swift`, `SwitchingZeroTests.swift`.
 - Organisation de SolarCore : `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` sont à la racine de `Sources/SolarCore`, alors que `Model` et `Calculation` existent. Les ranger.
-- Commentaires périmés : `DialDisplay.key(for:)` (« les quatre variantes latines »), `ClockInput.init(…dial:layout:)` (« le cadran d’origine »). `TimeType.settingsGroup` a un `switch` dont les deux branches renvoient la valeur brute (`latin` vaut `"latin"`) : le simplifier.
+- Commentaires périmés : `ClockInput.init(…dial:layout:)` (« le cadran d’origine »). `TimeType.settingsGroup` a un `switch` dont les deux branches renvoient la valeur brute (`latin` vaut `"latin"`) : le simplifier.
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
 - `PrefDefault` (« futurs réglages ») : commentaire à reformuler.
 - `ScreenshotClock` : à retirer ou à garder derrière un drapeau de compilation avant la publication.
+- Anciens lecteurs « par type d’heure » : `DialLook.stored(for: TimeType)`, `DialLook.key(_:for: TimeType)`, `DialDisplay.stored(for: TimeType)`, `DialDisplay.key(for: TimeType)` et `TimeType.settingsGroup` ne servent plus qu’aux migrations (`SlotSettingsKeys.legacySnapshot`, `SkyZonesMigration`, `LegacyDialMigration`) et à leurs tests. À retirer le jour où l’on abandonnera la reprise des réglages de la version 1.
+- `ContentView` observe le magasin (`store.currentSlot`) : à chaque balayage, il recrée `ClockScreen(initialSlot:)`, ce qui relit une fois les réglages du slot, sans effet visible. Une copie non observée du dernier slot affiché l’éviterait, si on le juge utile.
+- Vocabulaire « dial » encore employé pour un slot ou un type d’heure : `ClockScreen.dial`, `ActiveDialsList` (« Active dials »), `DialControls`, `ClockCommands` (menu « Dial », « Next Dial »), `ClockInput.init(…dial:layout:)`, `LegacyDialMigration`. À traiter avec l’interface de gestion des slots.
 
 ## 10. Pour la suite
 
-- **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails, et chaque changement de `UserDefaults` relit les préférences. Les mesures sont à faire dans leur propre chantier.
-- **Tests.** SolarCore est bien couvert (y compris le zéro « switching », l’anneau et `DialPhase`). L’app a une cible de tests, `HorlogeSolaireTests`, qui couvre `LegacyDialMigration`, `SkyZonesMigration`, `DialLook.layout(for:)`, `DialLook.stored(for:defaults:)` et des instantanés (macOS et iOS). Reste à couvrir : `EnabledDials`, `DialDisplay.stored(for:)` (il lit `UserDefaults.standard` : prévoir un paramètre `defaults`) et `DialDateText` (paramètre `calendar`). Le test qui garantit que « Night starts at » est ignoré pour le latin est à confirmer ou à ajouter.
+- **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; il ne relit plus ni la liste des slots ni `dials.disabled` (le magasin est en mémoire). Chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Les mesures sont à faire dans leur propre chantier.
+- **Tests.** SolarCore est bien couvert (y compris le zéro « switching », l’anneau, `DialPhase` et les slots : `ClockSlotTests`, `ClockSlotListTests`, `LegacySlotMigrationTests`). L’app a une cible de tests, `HorlogeSolaireTests`, qui couvre les trois migrations, l’inventaire et la copie des réglages d’un slot, `DialLook` et `DialDisplay` par slot, le magasin de slots et des instantanés (macOS et iOS). Le test qui garantit que « Night starts at » est ignoré pour le latin existe (`SlotLookTests`, avec `DialPhaseTests` dans SolarCore). Reste à couvrir : `DialDateText` (paramètre `calendar`) et l’interface, c’est-à-dire l’écran et les panneaux, qui n’ont aucun test automatique : on les vérifie à la main (balayage, panneaux, plusieurs fenêtres, iOS).
 - **Intégration continue.** Aucune pour l’instant. Un essai sur le runner `xcode-27` (branche `v2`, 24 décembre 2026) n’a jamais démarré : le job est resté en file d’attente. Le seul workflow du dépôt reste la publication de la documentation (`mk-docs-pages.yml`). À reprendre si le dépôt reçoit des contributions externes.
 - **Évolutions notées.** Page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`. Idée en réserve : une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
-- **Version 2.** Le slot comme unité de travail, la persistance par slot et la migration seront décrits ici quand ils existeront (étape 7 du fil « Slots : modèle »).
+- **Version 2.** Le slot comme unité de travail est en place : modèle, liste, magasin, persistance par slot, migration, écran et panneaux (étapes 1 à 7 du fil « Slots : modèle », documentation comprise). Restent : l’interface de gestion des slots (ajouter, dupliquer, supprimer, réordonner, renommer), les préréglages, les designs, jeux d’aiguilles et variantes (`designID`, `handsID` et `variantID` sont stockés mais ignorés par le dessin) et le lieu propre à un slot (`place`).
 
 ## 11. Lexique
 
@@ -306,10 +348,10 @@ Ce lexique fixe le vocabulaire de la version 2. La colonne « État » dit ce qu
 | --- | --- | --- | --- |
 | **Dial** | Cadran | L’objet qu’on lit, comme une montre ou une horloge réelle, indépendant de l’heure qu’il affiche : un design (avec sa variante), un jeu d’aiguilles, un nombre d’aiguilles, 12 h ou 24 h et, en 24 h, la position du zéro. Le terme est aujourd’hui encore employé pour un `TimeType`. | Sens cible ; non séparé dans le code |
 | **Time type** | Type d’heure | Ce que le cadran affiche : `TimeType` (`trueSolar`, `meanSolar`, `latin`, `legal`). Il combine deux axes : le système d’heures (normales ou latines) et l’échelle de temps (solaire vraie, solaire moyenne, légale). | Existe (`TimeType`) |
-| **Slot** | Emplacement | Une entrée de la liste que l’on parcourt : un cadran, un type d’heure, l’anneau du ciel, le début de la nuit, les indications, un nom facultatif et un lieu facultatif. | À venir |
-| **Design** | Design | Le dessin choisi dans le catalogue (`designID`). Facultativement bitmap ou dessiné ; il déclare les mises en page qu’il supporte (12 h ou 24 h, nombre d’aiguilles, positions du zéro). | À venir |
-| **Hands** | Aiguilles | Le jeu d’aiguilles (`handsID`, `nil` = jeu par défaut du design). À distinguer du nombre d’aiguilles (une ou deux), qui relève de la mise en page du cadran. Remplacera `HandStyle` (`clock.handStyle`). | À venir |
-| **Variant** | Variante | Le jeu de couleurs de jour d’un design (`variantID`). | À venir |
+| **Slot** | Emplacement | Une entrée de la liste que l’on parcourt : un cadran, un type d’heure, l’anneau du ciel, le début de la nuit, les indications, un nom facultatif et un lieu facultatif. | Existe (modèle, liste, magasin, migration, écran et panneaux) ; interface de gestion à venir |
+| **Design** | Design | Le dessin choisi dans le catalogue (`designID`). Facultativement bitmap ou dessiné ; il déclare les mises en page qu’il supporte (12 h ou 24 h, nombre d’aiguilles, positions du zéro). | `designID` stocké dans le slot ; ignoré par le dessin |
+| **Hands** | Aiguilles | Le jeu d’aiguilles (`handsID`, `nil` = jeu par défaut du design). À distinguer du nombre d’aiguilles (une ou deux), qui relève de la mise en page du cadran. Remplacera `HandStyle` (`clock.handStyle`). | `handsID` stocké dans le slot ; ignoré par le dessin (`HandStyle` reste en usage) |
+| **Variant** | Variante | Le jeu de couleurs de jour d’un design (`variantID`). | `variantID` stocké dans le slot ; ignoré par le dessin |
 | **Night variant** | Variante nuit | La contrepartie facultative de la variante pour la nuit ; elle n’a pas d’identifiant propre. Elle s’affiche quand `DialPhase` vaut `night`. Règle de repli quand elle manque : à décider. | Phase : existe (`DialPhase`) ; variante : à venir |
 | **Hours** | Heures (12 h ou 24 h) | Le réglage du nombre d’heures du tour de cadran : `CycleHours`, `DialLook.cycleHours`. À ne pas confondre avec les heures latines (*Latin hours*). | Existe |
 | **Zero position** | Position du zéro | L’origine de l’échelle : `ZeroPosition`. | Existe |
@@ -317,6 +359,8 @@ Ce lexique fixe le vocabulaire de la version 2. La colonne « État » dit ce qu
 | **Night starts at** | Début de la nuit | `NightStart` : l’instant où l’indicateur jour/nuit et la version du cadran passent à la nuit. N’agit ni sur l’anneau ni sur `ClockState.isDaytime`. Absent de l’interface et ignoré par le code pour le latin. | Existe |
 | **Sky ring** | Anneau du ciel | L’anneau de zones colorées (heure dorée, crépuscules) autour du cadran : `SkyRingConfig`, `SkyRingCalculator`. | Existe |
 | **Sky strip** | Bande du ciel | La bande de 24 h sous le cadran (`SkyStripCalculator`, `DialDisplay.skyStrip`). Toujours complète ; indépendante de l’anneau. | Existe |
-| **Transition duration** | Durée de la transition | `RingFade` : la durée du fondu d’apparition et de disparition de l’anneau en Near twilight (clé `ring.margin`). | Existe |
+| **Transition duration** | Durée de la transition | `RingTransitionDuration` : la durée du fondu d’apparition et de disparition de l’anneau en Near twilight (clé `ring.margin`). | Existe |
+
+Le mot « slot » a aussi servi pour les trois mémoires de lieux (`PlaceMemory`) : le nom du test `PlaceMemorySlotsTests` en garde la trace. Dans ce document et dans le code récent, « slot » ne désigne que `ClockSlot`.
 
 Mots de l’anneau : **Show ring** (`RingVisibility` : Never, Near twilight, Always), **Golden hour** (`showsGoldenHour`) et **Up to** (`TwilightLimit`, le crépuscule le plus sombre affiché).
