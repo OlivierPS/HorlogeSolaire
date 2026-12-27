@@ -130,12 +130,6 @@ struct DialLook: Equatable {
             nightStart: value(PrefKey.nightStartsAt, for: dial, in: defaults, fallback: .sunriseSunset))
     }
 
-    /// Réglages du dernier cadran affiché (au lancement).
-    static func forSavedDial(defaults: UserDefaults = .standard) -> DialLook {
-        let saved = TimeType(rawValue: defaults.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
-        return stored(for: saved, defaults: defaults)
-    }
-
     private static func value<T: RawRepresentable>(_ base: String, for dial: TimeType,
                                                    in defaults: UserDefaults, fallback: T) -> T {
         for candidate in [key(base, for: dial), base] {

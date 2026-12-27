@@ -20,8 +20,8 @@ import SolarCore
 enum SlotsMigration {
     static let doneKey = "migration.clockSlots"
     /// Anciennes clés lues par la migration (celles de la version 1).
-    static let legacyDisabledKey = "dials.disabled"
-    static let legacyDialKey = "clock.dial"
+    static let legacyDisabledKey = LegacyDialMigration.disabledKey
+    static let legacyDialKey = LegacyDialMigration.displayedKey
 
     static func run(_ defaults: UserDefaults = .standard) {
         guard !defaults.bool(forKey: doneKey) else { return }

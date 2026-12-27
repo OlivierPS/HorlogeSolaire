@@ -95,7 +95,7 @@ struct DisplaySettings: View {
 
     var body: some View {
         DialDisplayEditor(slot: slot)
-            .id(slot.id)
+            .id("display.\(slot.id)")
     }
 }
 

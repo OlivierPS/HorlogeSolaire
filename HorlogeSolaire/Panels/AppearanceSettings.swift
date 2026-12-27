@@ -16,7 +16,7 @@ struct AppearanceSettings: View {
 
     var body: some View {
         LookEditor(slot: slot)
-            .id(slot.id)
+            .id("look.\(slot.id)")
     }
 }
 

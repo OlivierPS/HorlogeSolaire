@@ -76,12 +76,4 @@ struct DialLookStoredTests {
             #expect(look.nightStart == .sunriseSunset)
         }
     }
-
-    @Test func forSavedDialReadsTheSavedDialSettings() {
-        withDefaults { d in
-            d.set(TimeType.latin.rawValue, forKey: PrefKey.dial)
-            d.set("never", forKey: DialLook.key(PrefKey.ringVisibility, for: .latin))
-            #expect(DialLook.forSavedDial(defaults: d).ring.visibility == .never)
-        }
-    }
 }

@@ -16,6 +16,8 @@ struct LegacyDialMigrationTests {
 
     private let doneKey = "migration.latinDialsMerged"
     private let zeroKey = DialLook.key(PrefKey.zeroPosition, for: .latin)
+    private let displayedKey = LegacyDialMigration.displayedKey
+    private let disabledKey = LegacyDialMigration.disabledKey
 
     /// Fournit des UserDefaults isolés, supprimés à la fin du test.
     private func withDefaults(_ body: (UserDefaults) -> Void) {
@@ -29,13 +31,18 @@ struct LegacyDialMigrationTests {
         defaults.object(forKey: zeroKey) as? ZeroPosition.RawValue
     }
 
+    @Test func legacyKeysKeepTheirVersionOneNames() {
+        #expect(displayedKey == "clock.dial")
+        #expect(disabledKey == "dials.disabled")
+    }
+
     @Test func freshInstallOnlySetsTheFlag() {
         withDefaults { d in
             LegacyDialMigration.run(d)
             #expect(d.bool(forKey: doneKey))
-            #expect(d.object(forKey: PrefKey.dial) == nil)
+            #expect(d.object(forKey: displayedKey) == nil)
             #expect(d.object(forKey: zeroKey) == nil)
-            #expect(d.object(forKey: EnabledDials.key) == nil)
+            #expect(d.object(forKey: disabledKey) == nil)
         }
     }
 
@@ -46,9 +53,9 @@ struct LegacyDialMigrationTests {
         ]
         for (legacy, expected) in cases {
             withDefaults { d in
-                d.set(legacy, forKey: PrefKey.dial)
+                d.set(legacy, forKey: displayedKey)
                 LegacyDialMigration.run(d)
-                #expect(d.string(forKey: PrefKey.dial) == TimeType.latin.rawValue, "from \(legacy)")
+                #expect(d.string(forKey: displayedKey) == TimeType.latin.rawValue, "from \(legacy)")
                 #expect(zero(d) == expected.rawValue, "from \(legacy)")
             }
         }
@@ -56,46 +63,46 @@ struct LegacyDialMigrationTests {
 
     @Test func nonLatinDialAndNothingDisabledIsLeftAlone() {
         withDefaults { d in
-            d.set(TimeType.legal.rawValue, forKey: PrefKey.dial)
+            d.set(TimeType.legal.rawValue, forKey: displayedKey)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: PrefKey.dial) == TimeType.legal.rawValue)
+            #expect(d.string(forKey: displayedKey) == TimeType.legal.rawValue)
             #expect(d.object(forKey: zeroKey) == nil)
         }
     }
 
     @Test func disabledLegacyDialGivesZeroOfFirstActiveOne() {
         withDefaults { d in
-            d.set(TimeType.legal.rawValue, forKey: PrefKey.dial)
-            d.set("latinIndexZeroBottom", forKey: EnabledDials.key)
+            d.set(TimeType.legal.rawValue, forKey: displayedKey)
+            d.set("latinIndexZeroBottom", forKey: disabledKey)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: PrefKey.dial) == TimeType.legal.rawValue)
+            #expect(d.string(forKey: displayedKey) == TimeType.legal.rawValue)
             #expect(zero(d) == ZeroPosition.top.rawValue)
-            #expect(d.string(forKey: EnabledDials.key) == "latinIndexZeroBottom")
+            #expect(d.string(forKey: disabledKey) == "latinIndexZeroBottom")
         }
     }
 
     @Test func latinIsDisabledOnlyWhenAllFourLegacyDialsWere() {
         withDefaults { d in
             let all = LegacyDial.latinRawValues.joined(separator: ",")
-            d.set(all, forKey: EnabledDials.key)
+            d.set(all, forKey: disabledKey)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: EnabledDials.key) == all + "," + TimeType.latin.rawValue)
+            #expect(d.string(forKey: disabledKey) == all + "," + TimeType.latin.rawValue)
             #expect(zero(d) == ZeroPosition.bottom.rawValue)
         }
         withDefaults { d in
             let three = LegacyDial.latinRawValues.dropLast().joined(separator: ",")
-            d.set(three, forKey: EnabledDials.key)
+            d.set(three, forKey: disabledKey)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: EnabledDials.key) == three)
+            #expect(d.string(forKey: disabledKey) == three)
         }
     }
 
     @Test func runsOnlyOnce() {
         withDefaults { d in
             LegacyDialMigration.run(d)
-            d.set("latinIndexZeroTop", forKey: PrefKey.dial)
+            d.set("latinIndexZeroTop", forKey: displayedKey)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: PrefKey.dial) == "latinIndexZeroTop")
+            #expect(d.string(forKey: displayedKey) == "latinIndexZeroTop")
         }
     }
 
@@ -103,7 +110,7 @@ struct LegacyDialMigrationTests {
         withDefaults { d in
             d.set(true, forKey: PrefKey.blackBackground)
             d.set("astronomical", forKey: PrefKey.night)
-            d.set("latinTwoHandsZeroTop", forKey: PrefKey.dial)
+            d.set("latinTwoHandsZeroTop", forKey: displayedKey)
             LegacyDialMigration.run(d)
             #expect(d.bool(forKey: PrefKey.blackBackground))
             #expect(d.string(forKey: PrefKey.night) == "astronomical")
