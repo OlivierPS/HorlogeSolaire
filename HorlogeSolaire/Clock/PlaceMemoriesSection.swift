@@ -24,7 +24,7 @@ struct PlaceMemoriesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SettingsSectionTitle("Memories")
-            ForEach(Array(PlaceSlot.allCases.enumerated()), id: \.offset) { index, slot in
+            ForEach(Array(PlaceRegister.allCases.enumerated()), id: \.offset) { index, slot in
                 if index > 0 {
                     Divider()
                         .overlay(Palette.rule)
@@ -34,7 +34,7 @@ struct PlaceMemoriesSection: View {
         }
     }
 
-    private func slotRow(_ slot: PlaceSlot) -> some View {
+    private func slotRow(_ slot: PlaceRegister) -> some View {
         let stored = memory[slot]
         return VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {

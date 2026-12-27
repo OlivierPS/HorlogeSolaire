@@ -17,7 +17,7 @@ import Testing
     }
 
     @Test func thereAreFiveSlotsInOrder() {
-        #expect(PlaceSlot.allCases == [.main, .second, .third, .fourth, .fifth])
+        #expect(PlaceRegister.allCases == [.main, .second, .third, .fourth, .fifth])
     }
 
     @Test func fourthAndFifthCanBeSavedAndCleared() {
@@ -64,7 +64,7 @@ import Testing
 
     @Test func fiveSlotRoundTrip() throws {
         var memory = PlaceMemory(main: record("Main", longitude: 0))
-        for (slot, lon) in [(PlaceSlot.second, 0.1), (.third, 0.2), (.fourth, 0.3), (.fifth, 0.4)] {
+        for (slot, lon) in [(PlaceRegister.second, 0.1), (.third, 0.2), (.fourth, 0.3), (.fifth, 0.4)] {
             memory.save(record(slot.rawValue, longitude: lon), in: slot)
         }
         let data = try JSONEncoder().encode(memory)

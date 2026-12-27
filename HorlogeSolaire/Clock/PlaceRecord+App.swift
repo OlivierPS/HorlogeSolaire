@@ -25,7 +25,7 @@ extension PlaceRecord {
     }
 }
 
-extension PlaceSlot {
+extension PlaceRegister {
     var title: LocalizedStringKey {
         switch self {
         case .main: "Main location"

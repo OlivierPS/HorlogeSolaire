@@ -16,7 +16,7 @@
 
 import Foundation
 
-public enum PlaceSlot: String, CaseIterable, Codable, Sendable {
+public enum PlaceRegister: String, CaseIterable, Codable, Sendable {
     case main
     case second
     case third
@@ -42,7 +42,7 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
         self.fifth = fifth
     }
 
-    public subscript(slot: PlaceSlot) -> PlaceRecord? {
+    public subscript(slot: PlaceRegister) -> PlaceRecord? {
         switch slot {
         case .main: main
         case .second: second
@@ -54,7 +54,7 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
 
     /// Enregistre un lieu dans une mémoire. Refuse (et renvoie false) un lieu invalide.
     @discardableResult
-    public mutating func save(_ record: PlaceRecord, in slot: PlaceSlot) -> Bool {
+    public mutating func save(_ record: PlaceRecord, in slot: PlaceRegister) -> Bool {
         let record = record.normalized()
         guard record.isValid else { return false }
         switch slot {
@@ -69,7 +69,7 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
 
     /// Vide une mémoire. La Main location ne peut pas être vidée (renvoie false).
     @discardableResult
-    public mutating func clear(_ slot: PlaceSlot) -> Bool {
+    public mutating func clear(_ slot: PlaceRegister) -> Bool {
         switch slot {
         case .main: return false
         case .second: second = nil
