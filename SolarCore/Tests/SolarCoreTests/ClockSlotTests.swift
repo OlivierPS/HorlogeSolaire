@@ -11,33 +11,6 @@ import Testing
 
 @Suite struct ClockSlotTests {
 
-    @Test func historicalIdentifiersAreFixed() {
-        #expect(ClockSlot.historicalID(for: .trueSolar) == "trueSolar00")
-        #expect(ClockSlot.historicalID(for: .meanSolar) == "meanSolar00")
-        #expect(ClockSlot.historicalID(for: .latin) == "latin00")
-        #expect(ClockSlot.historicalID(for: .legal) == "legal00")
-    }
-
-    @Test func onlyHistoricalIdentifiersMapBackToATimeType() {
-        for type in TimeType.allCases {
-            #expect(ClockSlot.historicalTimeType(forID: ClockSlot.historicalID(for: type)) == type)
-        }
-        #expect(ClockSlot.historicalTimeType(forID: "slot01") == nil)
-        #expect(ClockSlot.historicalTimeType(forID: "latin01") == nil)
-    }
-
-    @Test func historicalSlotHasTheCurrentDrawingAndNoNameOrPlace() {
-        let slot = ClockSlot.historical(.latin)
-        #expect(slot.id == "latin00")
-        #expect(slot.timeType == .latin)
-        #expect(slot.isActive)
-        #expect(slot.name == nil)
-        #expect(slot.place == nil)
-        #expect(slot.designID == "classic00")
-        #expect(slot.handsID == nil)
-        #expect(slot.variantID == "default")
-    }
-
     @Test func generatedIdentifiersAreOpaqueAndOrdered() {
         #expect(ClockSlot.generatedID(serial: 1) == "slot01")
         #expect(ClockSlot.generatedID(serial: 9) == "slot09")
@@ -47,6 +20,23 @@ import Testing
         #expect(ClockSlot.serial(inID: "slot123") == 123)
         #expect(ClockSlot.serial(inID: "latin00") == nil)
         #expect(ClockSlot.serial(inID: "slot") == nil)
+    }
+
+    @Test func identifierDoesNotDependOnTheTimeType() {
+        var slot = ClockSlot(id: "slot03", timeType: .latin)
+        slot.timeType = .legal
+        #expect(slot.id == "slot03")
+    }
+
+    @Test func newSlotHasTheCurrentDrawingAndNoNameOrPlace() {
+        let slot = ClockSlot(id: "slot01", timeType: .latin)
+        #expect(slot.timeType == .latin)
+        #expect(slot.isActive)
+        #expect(slot.name == nil)
+        #expect(slot.place == nil)
+        #expect(slot.designID == "classic00")
+        #expect(slot.handsID == nil)
+        #expect(slot.variantID == "default")
     }
 
     @Test func nameIsTrimmedAndEmptyMeansDefault() {
@@ -73,7 +63,8 @@ import Testing
         let slot = ClockSlot(id: "slot02", name: "Greenwich", timeType: .latin, isActive: false,
                              designID: "d2", handsID: "h2", variantID: "v2", place: .greenwich)
         let data = try JSONEncoder().encode(slot)
-        #expect(try JSONDecoder().decode(ClockSlot.self, from: data) == slot)
+        let decoded = try JSONDecoder().decode(ClockSlot.self, from: data)
+        #expect(decoded == slot)
     }
 
     @Test func missingOptionalFieldsTakeTheirDefaults() throws {

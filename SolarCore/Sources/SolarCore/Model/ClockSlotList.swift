@@ -40,9 +40,13 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         self.nextSerial = max(nextSerial, used + 1, 1)
     }
 
-    /// Un nouvel utilisateur : les quatre slots d’origine, dans l’ordre de défilement actuel.
+    /// Un nouvel utilisateur : un slot par type d’heure, dans l’ordre de défilement actuel
+    /// (`slot01` à `slot04`), tous actifs. Le compteur repart donc à 5.
     public static func initial() -> ClockSlotList {
-        ClockSlotList(validSlots: TimeType.allCases.map { ClockSlot.historical($0) }, nextSerial: 1)
+        let slots = TimeType.allCases.enumerated().map { pair in
+            ClockSlot(id: ClockSlot.generatedID(serial: pair.offset + 1), timeType: pair.element)
+        }
+        return ClockSlotList(validSlots: slots, nextSerial: slots.count + 1)
     }
 
     private static func isValid(_ slots: [ClockSlot]) -> Bool {

@@ -11,6 +11,7 @@ import Foundation
 /// Cette structure ne porte que l’identité et les choix de base. Les réglages détaillés (apparence,
 /// indications, anneau du ciel, début de la nuit) restent dans les clés « <base>.<identifiant> ».
 ///
+/// - `id` : opaque et stable. Il ne dit rien du type d’heure, qui peut changer sans toucher aux clés.
 /// - `name` : nil = nom localisé par défaut du type d’heure ; un nom saisi le remplace.
 /// - `place` : nil = suit « Main location ». Prévu dans le modèle, pas encore utilisé par l’écran.
 /// - `designID`, `handsID`, `variantID` : stockés et copiés avec le slot, mais ignorés par le dessin
@@ -46,24 +47,8 @@ public struct ClockSlot: Sendable, Equatable, Codable, Identifiable {
 
     // MARK: - Identifiants
 
-    /// Identifiant d’un des quatre slots d’origine : `trueSolar00`, `meanSolar00`, `latin00`, `legal00`.
-    public static func historicalID(for timeType: TimeType) -> String {
-        timeType.rawValue + "00"
-    }
-
-    /// Le slot d’origine d’un type d’heure : réglages actuels, actif, sans nom ni lieu.
-    public static func historical(_ timeType: TimeType) -> ClockSlot {
-        ClockSlot(id: historicalID(for: timeType), timeType: timeType)
-    }
-
-    /// Le type d’heure dont l’identifiant est celui d’un slot d’origine, sinon nil.
-    /// Seuls ces identifiants retombent sur les anciennes clés globales (sans suffixe).
-    public static func historicalTimeType(forID id: String) -> TimeType? {
-        TimeType.allCases.first { historicalID(for: $0) == id }
-    }
-
-    /// Identifiant d’un nouveau slot : « slot » et un numéro d’ordre sur deux chiffres au moins.
-    /// Le numéro ne dépend pas du type d’heure, qui pourra changer sans toucher aux clés.
+    /// Identifiant d’un slot : « slot » et un numéro d’ordre sur deux chiffres au moins.
+    /// Le numéro ne dépend ni du type d’heure ni de la position dans la liste.
     static func generatedID(serial: Int) -> String {
         serial < 10 ? "slot0\(serial)" : "slot\(serial)"
     }
