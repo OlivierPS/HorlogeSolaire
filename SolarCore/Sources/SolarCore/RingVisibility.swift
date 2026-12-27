@@ -1,5 +1,5 @@
 //
-//  SkyRingConfig.swift
+//  RingVisibility.swift
 //  SolarCore
 //
 //  Created by Olivier Spinnler on 26.12.2026.
@@ -12,9 +12,10 @@ public enum RingVisibility: String, Sendable, Codable, CaseIterable, Equatable {
     case always
 }
 
-/// Durée du fondu d’apparition et de disparition (mode « Near twilight »), en minutes.
-/// `off` : pas de fondu, l’anneau n’est visible que pendant la zone de transition elle-même.
-public enum RingFade: Int, Sendable, Codable, CaseIterable, Equatable {
+/// Durée de la transition d’apparition et de disparition de l’anneau (mode « Near twilight »),
+/// en minutes. Aujourd’hui, la transition est un fondu d’opacité (voir `SkyRingOpacity`).
+/// `off` : pas de transition, l’anneau n’est visible que pendant la zone de transition elle-même.
+public enum RingTransitionDuration: Int, Sendable, Codable, CaseIterable, Equatable {
     case off = 0
     case tenMinutes = 10
     case twentyMinutes = 20
@@ -28,14 +29,15 @@ public enum RingFade: Int, Sendable, Codable, CaseIterable, Equatable {
 /// Type pur et copiable : aucune dépendance à l’interface ni aux préférences.
 public struct SkyRingConfig: Sendable, Equatable, Codable {
     public var visibility: RingVisibility
-    public var fade: RingFade
+    public var transitionDuration: RingTransitionDuration
     public var showsGoldenHour: Bool
     public var upTo: TwilightLimit
 
-    public init(visibility: RingVisibility = .nearTwilight, fade: RingFade = .thirtyMinutes,
+    public init(visibility: RingVisibility = .nearTwilight,
+                transitionDuration: RingTransitionDuration = .thirtyMinutes,
                 showsGoldenHour: Bool = true, upTo: TwilightLimit = .civil) {
         self.visibility = visibility
-        self.fade = fade
+        self.transitionDuration = transitionDuration
         self.showsGoldenHour = showsGoldenHour
         self.upTo = upTo
     }

@@ -30,7 +30,7 @@ struct SkyZonesMigrationTests {
     }
 
     private func hasNewKeys(_ d: UserDefaults, for dial: TimeType) -> Bool {
-        [PrefKey.ringVisibility, PrefKey.ringFade, PrefKey.ringGolden, PrefKey.ringUpTo, PrefKey.nightStartsAt]
+        [PrefKey.ringVisibility, PrefKey.ringTransitionDuration, PrefKey.ringGolden, PrefKey.ringUpTo, PrefKey.nightStartsAt]
             .contains { d.object(forKey: DialLook.key($0, for: dial)) != nil }
     }
 
@@ -50,7 +50,7 @@ struct SkyZonesMigrationTests {
             d.set(false, forKey: PrefKey.showGoldenHour)
             d.set("astro", forKey: PrefKey.night)
             SkyZonesMigration.run(d)
-            let expected = SkyRingConfig(visibility: .always, fade: .thirtyMinutes,
+            let expected = SkyRingConfig(visibility: .always, transitionDuration: .thirtyMinutes,
                                          showsGoldenHour: false, upTo: .astronomical)
             for dial in TimeType.allCases {
                 let look = DialLook.stored(for: dial, defaults: d)

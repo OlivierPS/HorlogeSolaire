@@ -35,7 +35,7 @@ public enum LegacySkySettings {
         let visibility = visibility(dial.ringMode) ?? visibility(global.ringMode) ?? .nearTwilight
         let golden = dial.showGoldenHour ?? global.showGoldenHour ?? true
         let limit = limit(dial.night) ?? limit(global.night) ?? .civil
-        let ring = SkyRingConfig(visibility: visibility, fade: .thirtyMinutes,
+        let ring = SkyRingConfig(visibility: visibility, transitionDuration: .thirtyMinutes,
                                  showsGoldenHour: golden, upTo: limit)
         return MigratedSkySettings(ring: ring, nightStart: .sunriseSunset)
     }

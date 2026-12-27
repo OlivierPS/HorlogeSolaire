@@ -10,20 +10,20 @@ import Foundation
 /// Opacité de l’anneau du ciel (0 à 1) : fonction pure, sans état.
 public enum SkyRingOpacity {
     /// Opacité à une heure solaire vraie donnée (minutes, comme `SkyTransition`).
-    /// Chaque zone de transition apparaît en fondu pendant `fadeMinutes` avant son début,
-    /// reste à 1 jusqu’à sa fin, puis disparaît en fondu pendant `fadeMinutes`.
+    /// Chaque zone de transition apparaît en fondu pendant `transitionDurationMinutes` avant son début,
+    /// reste à 1 jusqu’à sa fin, puis disparaît en fondu pendant `transitionDurationMinutes`.
     /// Si deux fenêtres se chevauchent, la plus opaque l’emporte.
     public static func opacity(transitions: [SkyTransition], at minute: Double,
-                               fadeMinutes: Double) -> Double {
+                               transitionDurationMinutes: Double) -> Double {
         var best = 0.0
         for transition in transitions {
             if transition.contains(minute) { return 1 }
-            guard fadeMinutes > 0,
-                  minute >= transition.start - fadeMinutes,
-                  minute <= transition.end + fadeMinutes else { continue }
+            guard transitionDurationMinutes > 0,
+                  minute >= transition.start - transitionDurationMinutes,
+                  minute <= transition.end + transitionDurationMinutes else { continue }
             let progress = minute < transition.start
-                ? (minute - (transition.start - fadeMinutes)) / fadeMinutes
-                : ((transition.end + fadeMinutes) - minute) / fadeMinutes
+                ? (minute - (transition.start - transitionDurationMinutes)) / transitionDurationMinutes
+                : ((transition.end + transitionDurationMinutes) - minute) / transitionDurationMinutes
             best = max(best, smooth(progress))
         }
         return best
@@ -40,7 +40,7 @@ public enum SkyRingOpacity {
         guard !transitions.isEmpty else { return 0 }
         if visibility == .always { return 1 }
         let nowMin = floorMod(state.trueSeconds, 86_400) / 60
-        return opacity(transitions: transitions, at: nowMin, fadeMinutes: config.fade.minutes)
+        return opacity(transitions: transitions, at: nowMin, transitionDurationMinutes: config.transitionDuration.minutes)
     }
 
     /// Courbe douce de 0 à 1 (sans cassure aux extrémités).

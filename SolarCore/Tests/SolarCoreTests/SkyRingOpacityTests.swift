@@ -59,7 +59,7 @@ import Testing
     @Test func rampGeometry() {
         let transitions = [SkyTransition(start: 1000, end: 1100)]
         func at(_ minute: Double) -> Double {
-            SkyRingOpacity.opacity(transitions: transitions, at: minute, fadeMinutes: 30)
+            SkyRingOpacity.opacity(transitions: transitions, at: minute, transitionDurationMinutes: 30)
         }
         #expect(at(900) == 0)
         #expect(at(970) == 0)
@@ -77,13 +77,13 @@ import Testing
         var previous = 0.0
         var minute = 970.0
         while minute <= 1000 {
-            let value = SkyRingOpacity.opacity(transitions: transitions, at: minute, fadeMinutes: 30)
+            let value = SkyRingOpacity.opacity(transitions: transitions, at: minute, transitionDurationMinutes: 30)
             #expect(value >= previous)
             previous = value
             minute += 1
         }
         while minute <= 1130 {
-            let value = SkyRingOpacity.opacity(transitions: transitions, at: minute, fadeMinutes: 30)
+            let value = SkyRingOpacity.opacity(transitions: transitions, at: minute, transitionDurationMinutes: 30)
             #expect(value <= previous)
             previous = value
             minute += 1
@@ -92,14 +92,14 @@ import Testing
 
     @Test func overlappingWindowsTakeTheMaximum() {
         let transitions = [SkyTransition(start: 1000, end: 1010), SkyTransition(start: 1050, end: 1060)]
-        let value = SkyRingOpacity.opacity(transitions: transitions, at: 1030, fadeMinutes: 30)
+        let value = SkyRingOpacity.opacity(transitions: transitions, at: 1030, transitionDurationMinutes: 30)
         #expect(abs(value - SkyRingOpacity.smooth(1.0 / 3)) < 1e-9)
-        #expect(SkyRingOpacity.opacity(transitions: transitions, at: 1005, fadeMinutes: 30) == 1)
-        #expect(SkyRingOpacity.opacity(transitions: transitions, at: 1055, fadeMinutes: 30) == 1)
+        #expect(SkyRingOpacity.opacity(transitions: transitions, at: 1005, transitionDurationMinutes: 30) == 1)
+        #expect(SkyRingOpacity.opacity(transitions: transitions, at: 1055, transitionDurationMinutes: 30) == 1)
     }
 
     @Test func noTransitionMeansZero() {
-        #expect(SkyRingOpacity.opacity(transitions: [], at: 720, fadeMinutes: 30) == 0)
+        #expect(SkyRingOpacity.opacity(transitions: [], at: 720, transitionDurationMinutes: 30) == 0)
     }
 
     // MARK: - Continuité (six latitudes, équinoxe et solstices)
@@ -108,12 +108,12 @@ import Testing
     func opacityIsContinuousAndPeriodic(lat: Double) {
         for (month, day) in [(3, 20), (6, 21), (12, 21)] {
             let decl = declRad(month: month, day: day)
-            for fade in [RingFade.tenMinutes, .sixtyMinutes] {
+            for transitionDuration in [RingTransitionDuration.tenMinutes, .sixtyMinutes] {
                 for upTo in [TwilightLimit.civil, .astronomical] {
-                    let config = SkyRingConfig(fade: fade, upTo: upTo)
+                    let config = SkyRingConfig(transitionDuration: transitionDuration, upTo: upTo)
                     let transitions = SkyTransitions.transitions(latDeg: lat, declRad: decl, config: config)
                     func at(_ minute: Double) -> Double {
-                        SkyRingOpacity.opacity(transitions: transitions, at: minute, fadeMinutes: fade.minutes)
+                        SkyRingOpacity.opacity(transitions: transitions, at: minute, transitionDurationMinutes: transitionDuration.minutes)
                     }
                     var previous = at(0)
                     var worst = 0.0
@@ -124,8 +124,8 @@ import Testing
                         previous = value
                         minute += 0.5
                     }
-                    let bound = 1.5 * 0.5 / fade.minutes + 1e-9
-                    #expect(worst <= bound, "lat \(lat), \(month)/\(day), \(fade), \(upTo) : saut \(worst)")
+                    let bound = 1.5 * 0.5 / transitionDuration.minutes + 1e-9
+                    #expect(worst <= bound, "lat \(lat), \(month)/\(day), \(transitionDuration), \(upTo) : saut \(worst)")
                     #expect(abs(at(1440 - 1e-6) - at(0)) < 1e-4,
                             "lat \(lat), \(month)/\(day) : minuit non périodique")
                 }
@@ -137,7 +137,7 @@ import Testing
         // 60° N en juin : le Soleil descend à environ −6,6° ; autour de minuit, les deux
         // fenêtres de fondu de 60 min se rejoignent ou se chevauchent.
         let midnight = trueNoon(month: 6, day: 21).addingTimeInterval(12 * 3600)
-        let config = SkyRingConfig(fade: .sixtyMinutes, upTo: .civil)
+        let config = SkyRingConfig(transitionDuration: .sixtyMinutes, upTo: .civil)
         let before = opacity(midnight.addingTimeInterval(-1), lat: 60, config: config)
         let after = opacity(midnight.addingTimeInterval(1), lat: 60, config: config)
         #expect(abs(before - after) < 0.01)

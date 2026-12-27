@@ -548,16 +548,6 @@
         }
       }
     },
-    "Fade duration" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durée de la transition"
-          }
-        }
-      }
-    },
     "Fill from" : {
       "localizations" : {
         "fr" : {
@@ -1210,7 +1200,7 @@
         }
       }
     },
-    "ring.fade.none" : {
+    "ring.transition.none" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1514,6 +1504,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En haut"
+          }
+        }
+      }
+    },
+    "Transition duration" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée de la transition"
           }
         }
       }

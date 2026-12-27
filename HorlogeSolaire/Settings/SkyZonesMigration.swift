@@ -32,7 +32,7 @@ enum SkyZonesMigration {
             guard own != LegacySkyValues() || global != LegacySkyValues() else { continue }
             let migrated = LegacySkySettings.migrate(dial: own, global: global)
             defaults.set(migrated.ring.visibility.rawValue, forKey: DialLook.key(PrefKey.ringVisibility, for: dial))
-            defaults.set(migrated.ring.fade.rawValue, forKey: DialLook.key(PrefKey.ringFade, for: dial))
+            defaults.set(migrated.ring.transitionDuration.rawValue, forKey: DialLook.key(PrefKey.ringTransitionDuration, for: dial))
             defaults.set(migrated.ring.showsGoldenHour, forKey: DialLook.key(PrefKey.ringGolden, for: dial))
             defaults.set(migrated.ring.upTo.rawValue, forKey: DialLook.key(PrefKey.ringUpTo, for: dial))
             defaults.set(migrated.nightStart.rawValue, forKey: DialLook.key(PrefKey.nightStartsAt, for: dial))

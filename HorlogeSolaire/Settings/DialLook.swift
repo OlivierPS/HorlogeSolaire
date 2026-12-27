@@ -67,7 +67,7 @@ struct DialLook: Equatable {
             ring: SkyRingConfig(
                 visibility: value(PrefKey.ringVisibility, for: dial, in: defaults,
                                   fallback: standard.visibility),
-                fade: value(PrefKey.ringFade, for: dial, in: defaults, fallback: standard.fade),
+                transitionDuration: value(PrefKey.ringTransitionDuration, for: dial, in: defaults, fallback: standard.transitionDuration),
                 showsGoldenHour: flag(PrefKey.ringGolden, for: dial, in: defaults,
                                       fallback: standard.showsGoldenHour),
                 upTo: value(PrefKey.ringUpTo, for: dial, in: defaults, fallback: standard.upTo)),

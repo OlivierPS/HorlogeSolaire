@@ -46,14 +46,14 @@ import Testing
     }
 
     @Test func fadeIsThirtyMinutes() {
-        #expect(migrate().ring.fade == .thirtyMinutes)
+        #expect(migrate().ring.transitionDuration == .thirtyMinutes)
     }
 
     @Test func dialValueWinsOverTheGlobalOne() {
         let result = migrate(
             dial: LegacySkyValues(ringMode: "always", showGoldenHour: false),
             global: LegacySkyValues(ringMode: "off", showGoldenHour: true, night: "nautical"))
-        #expect(result.ring == SkyRingConfig(visibility: .always, fade: .thirtyMinutes,
+        #expect(result.ring == SkyRingConfig(visibility: .always, transitionDuration: .thirtyMinutes,
                                              showsGoldenHour: false, upTo: .nautical))
     }
 
@@ -74,7 +74,7 @@ import Testing
     @Test func fullLegacyScenario() {
         // Réglages d’un utilisateur : nuit astronomique, anneau toujours affiché, sans heure dorée.
         let result = migrate(global: LegacySkyValues(ringMode: "always", showGoldenHour: false, night: "astro"))
-        #expect(result.ring == SkyRingConfig(visibility: .always, fade: .thirtyMinutes,
+        #expect(result.ring == SkyRingConfig(visibility: .always, transitionDuration: .thirtyMinutes,
                                              showsGoldenHour: false, upTo: .astronomical))
         #expect(result.nightStart == .sunriseSunset)
     }

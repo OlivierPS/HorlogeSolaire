@@ -27,7 +27,7 @@ extension SkyRingCalculator {
         var active: [SkyTransition] = []
         if !always {
             let nowMin = floorMod(state.trueSeconds, 86_400) / 60
-            active = transitions.filter { $0.contains(nowMin, margin: config.fade.minutes) }
+            active = transitions.filter { $0.contains(nowMin, margin: config.transitionDuration.minutes) }
             guard !active.isEmpty else { return .empty }
         }
 

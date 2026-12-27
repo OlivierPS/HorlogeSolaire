@@ -23,7 +23,7 @@ struct DialLookStoredTests {
 
     @Test func keyNamesFollowTheDialSchema() {
         #expect(DialLook.key(PrefKey.ringVisibility, for: .latin) == "ring.mode.latin")
-        #expect(DialLook.key(PrefKey.ringFade, for: .latin) == "ring.margin.latin")
+        #expect(DialLook.key(PrefKey.ringTransitionDuration, for: .latin) == "ring.margin.latin")
         #expect(DialLook.key(PrefKey.ringGolden, for: .latin) == "ring.golden.latin")
         #expect(DialLook.key(PrefKey.ringUpTo, for: .latin) == "ring.upTo.latin")
         #expect(DialLook.key(PrefKey.nightStartsAt, for: .latin) == "night.startsAt.latin")
@@ -43,12 +43,12 @@ struct DialLookStoredTests {
     @Test func readsTheDialSpecificKeys() {
         withDefaults { d in
             d.set("always", forKey: DialLook.key(PrefKey.ringVisibility, for: .latin))
-            d.set(60, forKey: DialLook.key(PrefKey.ringFade, for: .latin))
+            d.set(60, forKey: DialLook.key(PrefKey.ringTransitionDuration, for: .latin))
             d.set(false, forKey: DialLook.key(PrefKey.ringGolden, for: .latin))
             d.set("astronomical", forKey: DialLook.key(PrefKey.ringUpTo, for: .latin))
             d.set("nautical", forKey: DialLook.key(PrefKey.nightStartsAt, for: .latin))
             let look = DialLook.stored(for: .latin, defaults: d)
-            #expect(look.ring == SkyRingConfig(visibility: .always, fade: .sixtyMinutes,
+            #expect(look.ring == SkyRingConfig(visibility: .always, transitionDuration: .sixtyMinutes,
                                                showsGoldenHour: false, upTo: .astronomical))
             #expect(look.nightStart == .nautical)
         }
@@ -68,7 +68,7 @@ struct DialLookStoredTests {
     @Test func invalidValuesFallBackToTheDefaults() {
         withDefaults { d in
             d.set("sometimes", forKey: DialLook.key(PrefKey.ringVisibility, for: .legal))
-            d.set(45, forKey: DialLook.key(PrefKey.ringFade, for: .legal))
+            d.set(45, forKey: DialLook.key(PrefKey.ringTransitionDuration, for: .legal))
             d.set("dusk", forKey: DialLook.key(PrefKey.ringUpTo, for: .legal))
             d.set("midnight", forKey: DialLook.key(PrefKey.nightStartsAt, for: .legal))
             let look = DialLook.stored(for: .legal, defaults: d)

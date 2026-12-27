@@ -12,7 +12,7 @@ struct DialSnapshotTests {
         DialSnapshot.assertMatches(image, named: "legal-12h-light")
     }
 
-    private static let duskRing = SkyRingConfig(visibility: .nearTwilight, fade: .thirtyMinutes,
+    private static let duskRing = SkyRingConfig(visibility: .nearTwilight, transitionDuration: .thirtyMinutes,
                                                 showsGoldenHour: true, upTo: .nautical)
 
     /// Instant situé `minutes` après (ou avant, si négatif) le début de la zone de transition du soir,

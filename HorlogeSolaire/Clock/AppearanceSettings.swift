@@ -28,7 +28,7 @@ private struct LookEditor: View {
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var nightStart: NightStart
     @AppStorage private var ringVisibility: RingVisibility
-    @AppStorage private var ringFade: RingFade
+    @AppStorage private var ringTransitionDuration: RingTransitionDuration
     @AppStorage private var showGoldenHour: Bool
     @AppStorage private var ringUpTo: TwilightLimit
     @AppStorage private var cycleHours: CycleHours
@@ -48,7 +48,7 @@ private struct LookEditor: View {
                                  DialLook.key(PrefKey.nightStartsAt, for: dial))
         _ringVisibility = AppStorage(wrappedValue: look.ring.visibility,
                                      DialLook.key(PrefKey.ringVisibility, for: dial))
-        _ringFade = AppStorage(wrappedValue: look.ring.fade, DialLook.key(PrefKey.ringFade, for: dial))
+        _ringTransitionDuration = AppStorage(wrappedValue: look.ring.transitionDuration, DialLook.key(PrefKey.ringTransitionDuration, for: dial))
         _showGoldenHour = AppStorage(wrappedValue: look.ring.showsGoldenHour,
                                      DialLook.key(PrefKey.ringGolden, for: dial))
         _ringUpTo = AppStorage(wrappedValue: look.ring.upTo, DialLook.key(PrefKey.ringUpTo, for: dial))
@@ -114,8 +114,8 @@ private struct LookEditor: View {
             pickerRow("Show ring", selection: $ringVisibility,
                       options: RingVisibility.allCases) { $0.title }
             if ringVisibility == .nearTwilight {
-                pickerRow("Fade duration", selection: $ringFade,
-                          options: RingFade.allCases) { $0.title }
+                pickerRow("Transition duration", selection: $ringTransitionDuration,
+                          options: RingTransitionDuration.allCases) { $0.title }
                     .padding(.leading, 12)
             }
             pickerRow("Up to", selection: $ringUpTo, options: TwilightLimit.allCases) { $0.title }
@@ -233,10 +233,10 @@ private extension RingVisibility {
     }
 }
 
-private extension RingFade {
+private extension RingTransitionDuration {
     var title: LocalizedStringKey {
         switch self {
-        case .off: "ring.fade.none"          // RingFade
+        case .off: "ring.transition.none"          // RingTransitionDuration
         case .tenMinutes: "10 minutes"
         case .twentyMinutes: "20 minutes"
         case .thirtyMinutes: "30 minutes"
