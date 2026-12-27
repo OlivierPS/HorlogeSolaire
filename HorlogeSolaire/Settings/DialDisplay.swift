@@ -27,9 +27,12 @@ struct DialDisplay: OptionSet, Hashable {
     /// Jour de la semaine : fenêtre à gauche du quantième (cadrans non latins), ou texte sous le cadran (latin).
     static let weekday = DialDisplay(rawValue: 1 << 9)
 
-    /// Clé UserDefaults propre au cadran. Les quatre variantes latines partagent le même jeu.
+    /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
+    static let keyBase = "display.options"
+
+    /// Clé UserDefaults propre au type d’heure (un jeu par type d’heure).
     static func key(for dial: TimeType) -> String {
-        "display.options.\(dial.settingsGroup)"
+        "\(keyBase).\(dial.settingsGroup)"
     }
 
     /// Réglages d’un premier lancement (aucun réglage antérieur).
@@ -47,36 +50,34 @@ struct DialDisplay: OptionSet, Hashable {
     }
 
     /// Vrai si d’anciens réglages globaux existent encore (versions de développement).
-    private static var hasLegacySettings: Bool {
-        let d = UserDefaults.standard
+    static func hasLegacySettings(in defaults: UserDefaults = .standard) -> Bool {
         let keys = [DisplayKey.showDescription, DisplayKey.showReadout, DisplayKey.showLegalTime,
                     DisplayKey.showCondition, DisplayKey.showPlace, DisplayKey.showSkyStrip,
                     DisplayKey.showSecondHand]
-        return keys.contains { d.object(forKey: $0) != nil }
+        return keys.contains { defaults.object(forKey: $0) != nil }
     }
 
     /// Valeur initiale d’un cadran jamais configuré, quand d’anciens réglages globaux existent : les reprend.
-    static func migrated() -> DialDisplay {
-        let d = UserDefaults.standard
+    static func migrated(in defaults: UserDefaults = .standard) -> DialDisplay {
         var o: DialDisplay = []
-        if d.bool(forKey: DisplayKey.showDescription) { o.insert(.description) }
-        if d.bool(forKey: DisplayKey.showReadout) { o.insert(.readout) }
-        if d.bool(forKey: DisplayKey.showLegalTime) { o.insert(.legalTime) }
-        if d.bool(forKey: DisplayKey.showCondition) { o.insert(.condition) }
-        if d.bool(forKey: DisplayKey.showPlace) { o.insert(.place) }
-        if d.bool(forKey: DisplayKey.showSkyStrip) { o.insert(.skyStrip) }
-        if d.object(forKey: DisplayKey.showSecondHand) as? Bool ?? true { o.insert(.secondHand) }
+        if defaults.bool(forKey: DisplayKey.showDescription) { o.insert(.description) }
+        if defaults.bool(forKey: DisplayKey.showReadout) { o.insert(.readout) }
+        if defaults.bool(forKey: DisplayKey.showLegalTime) { o.insert(.legalTime) }
+        if defaults.bool(forKey: DisplayKey.showCondition) { o.insert(.condition) }
+        if defaults.bool(forKey: DisplayKey.showPlace) { o.insert(.place) }
+        if defaults.bool(forKey: DisplayKey.showSkyStrip) { o.insert(.skyStrip) }
+        if defaults.object(forKey: DisplayKey.showSecondHand) as? Bool ?? true { o.insert(.secondHand) }
         return o
     }
 
-    /// Valeur enregistrée pour ce cadran. À défaut : les anciens réglages globaux s’il y en a,
-    /// sinon les réglages du premier lancement.
-    static func stored(for dial: TimeType) -> DialDisplay {
-        let key = key(for: dial)
-        guard UserDefaults.standard.object(forKey: key) != nil else {
-            return hasLegacySettings ? migrated() : firstLaunch(for: dial)
+    /// Valeur enregistrée pour ce type d’heure. À défaut : les anciens réglages globaux s’il y en a,
+    /// sinon les réglages du premier lancement. `defaults` permet de tester avec des préférences isolées.
+    static func stored(for dial: TimeType, defaults: UserDefaults = .standard) -> DialDisplay {
+        let storedKey = key(for: dial)
+        guard defaults.object(forKey: storedKey) != nil else {
+            return hasLegacySettings(in: defaults) ? migrated(in: defaults) : firstLaunch(for: dial)
         }
-        return DialDisplay(rawValue: UserDefaults.standard.integer(forKey: key))
+        return DialDisplay(rawValue: defaults.integer(forKey: storedKey))
     }
 }
 
