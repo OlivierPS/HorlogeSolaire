@@ -39,7 +39,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
         return noon.addingTimeInterval(-4 * h0 * 60)
     }
 
-    @Test func dialKindMappingAndCycle() {
+    @Test func timeTypeMappingAndCycle() {
         #expect(TimeType.allCases.count == 4)
         #expect(TimeType.allCases.last == .legal)
         #expect(TimeType.latin.style == .latinIndex)
