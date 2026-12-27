@@ -15,14 +15,14 @@ struct AppearanceSettings: View {
     @AppStorage(PrefKey.dial) private var dialRawValue = ""
 
     var body: some View {
-        let dial = DialKind(rawValue: dialRawValue) ?? .trueSolar
+        let dial = TimeType(rawValue: dialRawValue) ?? .trueSolar
         LookEditor(dial: dial)
             .id(dial.settingsGroup)
     }
 }
 
 private struct LookEditor: View {
-    let dial: DialKind
+    let dial: TimeType
     @AppStorage private var handStyle: HandStyle
     @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
@@ -37,7 +37,7 @@ private struct LookEditor: View {
     @AppStorage private var twoHands: Bool
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
-    init(dial: DialKind) {
+    init(dial: TimeType) {
         self.dial = dial
         let look = DialLook.stored(for: dial)
         _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: dial))
@@ -256,7 +256,7 @@ private extension TwilightLimit {
     }
 }
 
-private extension DialKind {
+private extension TimeType {
     /// Nom du cadran (ou du groupe de cadrans) auquel s’appliquent les réglages affichés.
     var lookTitle: LocalizedStringKey {
         switch self {

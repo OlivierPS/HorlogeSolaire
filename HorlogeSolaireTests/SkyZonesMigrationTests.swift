@@ -29,7 +29,7 @@ struct SkyZonesMigrationTests {
         body(defaults)
     }
 
-    private func hasNewKeys(_ d: UserDefaults, for dial: DialKind) -> Bool {
+    private func hasNewKeys(_ d: UserDefaults, for dial: TimeType) -> Bool {
         [PrefKey.ringVisibility, PrefKey.ringFade, PrefKey.ringGolden, PrefKey.ringUpTo, PrefKey.nightStartsAt]
             .contains { d.object(forKey: DialLook.key($0, for: dial)) != nil }
     }
@@ -38,7 +38,7 @@ struct SkyZonesMigrationTests {
         withDefaults { d in
             SkyZonesMigration.run(d)
             #expect(d.bool(forKey: PrefKey.skyZonesMigrationDone))
-            for dial in DialKind.allCases {
+            for dial in TimeType.allCases {
                 #expect(!hasNewKeys(d, for: dial), "\(dial)")
             }
         }
@@ -52,7 +52,7 @@ struct SkyZonesMigrationTests {
             SkyZonesMigration.run(d)
             let expected = SkyRingConfig(visibility: .always, fade: .thirtyMinutes,
                                          showsGoldenHour: false, upTo: .astronomical)
-            for dial in DialKind.allCases {
+            for dial in TimeType.allCases {
                 let look = DialLook.stored(for: dial, defaults: d)
                 #expect(look.ring == expected, "\(dial)")
                 #expect(look.nightStart == .sunriseSunset, "\(dial)")
@@ -80,7 +80,7 @@ struct SkyZonesMigrationTests {
             d.set("off", forKey: DialLook.key(PrefKey.ringMode, for: .latin))
             SkyZonesMigration.run(d)
             #expect(hasNewKeys(d, for: .latin))
-            for dial in [DialKind.trueSolar, .meanSolar, .legal] {
+            for dial in [TimeType.trueSolar, .meanSolar, .legal] {
                 #expect(!hasNewKeys(d, for: dial), "\(dial)")
                 #expect(DialLook.stored(for: dial, defaults: d).ring == SkyRingConfig.standard)
             }
@@ -102,7 +102,7 @@ struct SkyZonesMigrationTests {
             SkyZonesMigration.run(d)
             d.set("always", forKey: PrefKey.ringMode)
             SkyZonesMigration.run(d)
-            for dial in DialKind.allCases {
+            for dial in TimeType.allCases {
                 #expect(!hasNewKeys(d, for: dial), "\(dial)")
             }
         }

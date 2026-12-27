@@ -24,8 +24,8 @@ struct DialLookLayoutTests {
     }
 
     /// En 12 h, le zéro n’est un choix que pour le latin ; jamais de deuxième aiguille de minutes.
-    @Test(arguments: DialKind.allCases)
-    func twelveHourLayout(dial: DialKind) {
+    @Test(arguments: TimeType.allCases)
+    func twelveHourLayout(dial: TimeType) {
         let layout = look(cycle: .twelve, zero: .top, twoHands: true).layout(for: dial)
         let expectedZero: ZeroPosition? = dial == .latin ? .top : nil
         #expect(layout.cycleHours == .twelve)
@@ -35,8 +35,8 @@ struct DialLookLayoutTests {
 
     /// En 24 h, le zéro est un choix pour les solaires et le légal, pas pour le latin ;
     /// les deux aiguilles sont un choix pour les mêmes cadrans.
-    @Test(arguments: DialKind.allCases)
-    func twentyFourHourLayout(dial: DialKind) {
+    @Test(arguments: TimeType.allCases)
+    func twentyFourHourLayout(dial: TimeType) {
         let layout = look(cycle: .twentyFour, zero: .top, twoHands: true).layout(for: dial)
         let expectedZero: ZeroPosition? = dial == .latin ? nil : .top
         #expect(layout.cycleHours == .twentyFour)
@@ -44,8 +44,8 @@ struct DialLookLayoutTests {
         #expect(layout.minuteHand == (dial != .latin))
     }
 
-    @Test(arguments: DialKind.allCases)
-    func twoHandsOffMeansNoMinuteHand(dial: DialKind) {
+    @Test(arguments: TimeType.allCases)
+    func twoHandsOffMeansNoMinuteHand(dial: TimeType) {
         let layout = look(cycle: .twentyFour, twoHands: false).layout(for: dial)
         #expect(layout.minuteHand == false)
     }

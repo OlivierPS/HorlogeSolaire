@@ -28,14 +28,14 @@ struct DialDisplay: OptionSet, Hashable {
     static let weekday = DialDisplay(rawValue: 1 << 9)
 
     /// Clé UserDefaults propre au cadran. Les quatre variantes latines partagent le même jeu.
-    static func key(for dial: DialKind) -> String {
+    static func key(for dial: TimeType) -> String {
         "display.options.\(dial.settingsGroup)"
     }
 
     /// Réglages d’un premier lancement (aucun réglage antérieur).
     /// Le lieu et l’heure légale expliquent d’emblée le point de départ (Greenwich) ;
     /// la lecture numérique aide à déchiffrer les heures latines.
-    static func firstLaunch(for dial: DialKind) -> DialDisplay {
+    static func firstLaunch(for dial: TimeType) -> DialDisplay {
         var options: DialDisplay = [.place, .legalTime, .condition, .secondHand]
         switch dial {
         case .latin:
@@ -71,7 +71,7 @@ struct DialDisplay: OptionSet, Hashable {
 
     /// Valeur enregistrée pour ce cadran. À défaut : les anciens réglages globaux s’il y en a,
     /// sinon les réglages du premier lancement.
-    static func stored(for dial: DialKind) -> DialDisplay {
+    static func stored(for dial: TimeType) -> DialDisplay {
         let key = key(for: dial)
         guard UserDefaults.standard.object(forKey: key) != nil else {
             return hasLegacySettings ? migrated() : firstLaunch(for: dial)
@@ -80,7 +80,7 @@ struct DialDisplay: OptionSet, Hashable {
     }
 }
 
-extension DialKind {
+extension TimeType {
     /// Vrai pour les cadrans qui peuvent afficher une heure latine.
     var isLatin: Bool { self == .latin }
 }

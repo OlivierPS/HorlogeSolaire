@@ -117,7 +117,7 @@ struct DetailsPanel: View {
 }
 
 @MainActor
-private func detailsPreview(_ dial: DialKind) -> some View {
+private func detailsPreview(_ dial: TimeType) -> some View {
     let input = PlaceRecord.greenwich.input(at: .now, dial: dial)
     let state = ClockCalculator.state(for: input)
     return DetailsPanel(details: TimeDetailsCalculator.details(for: state, input: input))

@@ -41,7 +41,7 @@ import SolarCore
 /// Réglage visuel de la largeur des repères d’heure d’un cadran de 24 h (`TickMetrics.hourWidth24`).
 private struct TickWidthTuner: View {
     @State private var width = TickMetrics.standard.hourWidth24
-    @State private var dial = DialKind.trueSolar
+    @State private var dial = TimeType.trueSolar
 
     var body: some View {
         VStack(spacing: 12) {
@@ -49,8 +49,8 @@ private struct TickWidthTuner: View {
                      metrics: TickMetrics(hourWidth24: width))
                 .frame(width: 440, height: 440)
             Picker("Dial", selection: $dial) {
-                Text("Solar").tag(DialKind.trueSolar)
-                Text("Latin").tag(DialKind.latin)
+                Text("Solar").tag(TimeType.trueSolar)
+                Text("Latin").tag(TimeType.latin)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -70,7 +70,7 @@ private struct TickWidthTuner: View {
 }
 
 @MainActor
-private func preview24(_ dial: DialKind, layout: DialLayout) -> some View {
+private func preview24(_ dial: TimeType, layout: DialLayout) -> some View {
     makeDial(dial, layout: layout)
         .padding(24)
         .frame(width: 480, height: 480)
@@ -78,7 +78,7 @@ private func preview24(_ dial: DialKind, layout: DialLayout) -> some View {
 }
 
 @MainActor
-private func makeDial(_ dial: DialKind, layout: DialLayout,
+private func makeDial(_ dial: TimeType, layout: DialLayout,
                       metrics: TickMetrics = .standard) -> DialView {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,

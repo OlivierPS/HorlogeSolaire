@@ -29,7 +29,7 @@ import Testing
         return 4 * h0 * 60
     }
 
-    private func make(_ instant: Date, dial: DialKind = .trueSolar, layout: DialLayout = DialLayout(),
+    private func make(_ instant: Date, dial: TimeType = .trueSolar, layout: DialLayout = DialLayout(),
                       lat: Double = SkyRingConfigRingTests.lat, lon: Double = 0,
                       timeZone: TimeZone = SkyRingConfigRingTests.london,
                       config: SkyRingConfig, fixed: Bool = false) -> (ClockState, SkyRing) {

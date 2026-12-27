@@ -24,14 +24,14 @@ import Testing
         return (trueNoon, trueNoon.addingTimeInterval(-4 * h0 * 60), trueNoon.addingTimeInterval(4 * h0 * 60))
     }
 
-    private func state(_ dial: DialKind, _ instant: Date, lat: Double? = DaytimeTests.lat) -> ClockState {
+    private func state(_ dial: TimeType, _ instant: Date, lat: Double? = DaytimeTests.lat) -> ClockState {
         ClockCalculator.state(for: ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: lat,
                                               timeZone: Self.london, dial: dial))
     }
 
     @Test func allDialsAtNoonAndMidnight() {
         let k = keyInstants()
-        for dial in DialKind.allCases {
+        for dial in TimeType.allCases {
             #expect(state(dial, k.noon).isDaytime == true, "noon \(dial)")
             #expect(state(dial, k.noon.addingTimeInterval(12 * 3600)).isDaytime == false, "midnight \(dial)")
         }
@@ -39,7 +39,7 @@ import Testing
 
     @Test func boundariesFollowTheSunNotTheDisplayedTime() {
         let k = keyInstants()
-        for dial in [DialKind.trueSolar, .meanSolar, .latin, .latin] {
+        for dial in [TimeType.trueSolar, .meanSolar, .latin, .latin] {
             #expect(state(dial, k.sunrise.addingTimeInterval(-120)).isDaytime == false, "before sunrise \(dial)")
             #expect(state(dial, k.sunrise.addingTimeInterval(120)).isDaytime == true, "after sunrise \(dial)")
             #expect(state(dial, k.sunset.addingTimeInterval(-120)).isDaytime == true, "before sunset \(dial)")

@@ -22,31 +22,31 @@ import SolarCore
 enum EnabledDials {
     static let key = "dials.disabled"
 
-    static func parse(_ raw: String) -> Set<DialKind> {
-        let set = Set(raw.split(separator: ",").compactMap { DialKind(rawValue: String($0)) })
-        return set.count < DialKind.allCases.count ? set : []
+    static func parse(_ raw: String) -> Set<TimeType> {
+        let set = Set(raw.split(separator: ",").compactMap { TimeType(rawValue: String($0)) })
+        return set.count < TimeType.allCases.count ? set : []
     }
 
-    static func encode(_ set: Set<DialKind>) -> String {
-        DialKind.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
+    static func encode(_ set: Set<TimeType>) -> String {
+        TimeType.allCases.filter { set.contains($0) }.map(\.rawValue).joined(separator: ",")
     }
 
-    static func disabled() -> Set<DialKind> {
+    static func disabled() -> Set<TimeType> {
         parse(UserDefaults.standard.string(forKey: key) ?? "")
     }
 
-    static func isEnabled(_ dial: DialKind) -> Bool { !disabled().contains(dial) }
+    static func isEnabled(_ dial: TimeType) -> Bool { !disabled().contains(dial) }
 
-    static var enabledCount: Int { DialKind.allCases.count - disabled().count }
+    static var enabledCount: Int { TimeType.allCases.count - disabled().count }
 
     /// Cadran actif suivant (dans l’ordre habituel), en sautant les cadrans désactivés.
-    static func next(after dial: DialKind) -> DialKind { step(from: dial, by: 1) }
+    static func next(after dial: TimeType) -> TimeType { step(from: dial, by: 1) }
 
     /// Cadran actif précédent.
-    static func previous(before dial: DialKind) -> DialKind { step(from: dial, by: -1) }
+    static func previous(before dial: TimeType) -> TimeType { step(from: dial, by: -1) }
 
-    private static func step(from dial: DialKind, by direction: Int) -> DialKind {
-        let all = DialKind.allCases
+    private static func step(from dial: TimeType, by direction: Int) -> TimeType {
+        let all = TimeType.allCases
         let off = disabled()
         guard var index = all.firstIndex(of: dial) else { return dial }
         for _ in all.indices {

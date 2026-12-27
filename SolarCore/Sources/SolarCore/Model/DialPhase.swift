@@ -30,7 +30,7 @@ public enum DialPhase: String, Sendable, Codable, Equatable {
     }
 }
 
-extension DialKind {
+extension TimeType {
     /// « Night starts at » est un réglage sauf pour le cadran latin, dont la nuit est celle du Soleil couché.
     public var allowsNightStartChoice: Bool {
         self != .latin

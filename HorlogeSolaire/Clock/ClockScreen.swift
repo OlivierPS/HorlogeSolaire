@@ -37,7 +37,7 @@ struct ClockScreen: View {
     // MARK: - Cadran affiché
 
     /// Cadran actuellement affiché. Mémorisé dans les préférences à chaque changement.
-    @State private var dial: DialKind
+    @State private var dial: TimeType
     /// Côté d’où arrive le prochain cadran (animation de glissement).
     @State private var slideEdge: Edge = .trailing
     /// Éléments affichés autour du cadran, propres à chaque cadran (voir `DialDisplay.stored(for:)`).
@@ -47,7 +47,7 @@ struct ClockScreen: View {
 
     /// Ce qui, d’une seconde à l’autre, signale un retournement : même cadran, autre origine de l’échelle.
     private struct DialFlip: Equatable {
-        let dial: DialKind
+        let dial: TimeType
         let origin: Double
     }
 
@@ -137,7 +137,7 @@ struct ClockScreen: View {
     init() {
         LegacyDialMigration.run()
         SkyZonesMigration.run()
-        let saved = DialKind(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
+        let saved = TimeType(rawValue: UserDefaults.standard.string(forKey: PrefKey.dial) ?? "") ?? .trueSolar
         _dial = State(initialValue: saved)
         _options = State(initialValue: DialDisplay.stored(for: saved))
         _look = State(initialValue: DialLook.stored(for: saved))
@@ -690,7 +690,7 @@ private extension View {
     }
 }
 
-private extension DialKind {
+private extension TimeType {
     /// Nom court affiché brièvement à l’écran.
     var screenTitle: LocalizedStringResource {
         switch self {

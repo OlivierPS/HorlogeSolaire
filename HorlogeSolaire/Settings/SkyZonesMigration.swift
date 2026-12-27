@@ -23,7 +23,7 @@ enum SkyZonesMigration {
             showGoldenHour: defaults.object(forKey: PrefKey.showGoldenHour) as? Bool,
             night: defaults.string(forKey: PrefKey.night))
 
-        for dial in DialKind.allCases {
+        for dial in TimeType.allCases {
             let own = LegacySkyValues(
                 ringMode: defaults.string(forKey: DialLook.key(PrefKey.ringMode, for: dial)),
                 showGoldenHour: defaults.object(

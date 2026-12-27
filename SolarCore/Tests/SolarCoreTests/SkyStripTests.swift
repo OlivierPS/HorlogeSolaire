@@ -16,7 +16,7 @@ import Testing
     /// 2026-12-14 12:00 UTC.
     private let instant = Date(timeIntervalSince1970: 1_797_249_600)
 
-    private func makeInput(dial: DialKind, latitude: Double? = SkyStripTests.lat) -> ClockInput {
+    private func makeInput(dial: TimeType, latitude: Double? = SkyStripTests.lat) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: latitude,
                    timeZone: TimeZone(identifier: "Europe/London")!, dial: dial)
     }
@@ -90,7 +90,7 @@ import Testing
     }
 
     @Test func cursorFollowsShownTime() throws {
-        for dial in [DialKind.trueSolar, .legal] {
+        for dial in [TimeType.trueSolar, .legal] {
             let input = makeInput(dial: dial)
             let state = ClockCalculator.state(for: input)
             let strip = try #require(SkyStripCalculator.strip(for: state, input: input))

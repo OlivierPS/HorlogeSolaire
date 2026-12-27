@@ -92,17 +92,17 @@ struct DisplaySettings: View {
     @AppStorage(PrefKey.dial) private var dialRawValue = ""
 
     var body: some View {
-        let dial = DialKind(rawValue: dialRawValue) ?? .trueSolar
+        let dial = TimeType(rawValue: dialRawValue) ?? .trueSolar
         DialDisplayEditor(dial: dial)
             .id(DialDisplay.key(for: dial))
     }
 }
 
 private struct DialDisplayEditor: View {
-    let dial: DialKind
+    let dial: TimeType
     @AppStorage private var options: DialDisplay
 
-    init(dial: DialKind) {
+    init(dial: TimeType) {
         self.dial = dial
         _options = AppStorage(wrappedValue: .stored(for: dial), DialDisplay.key(for: dial))
     }

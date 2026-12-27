@@ -13,7 +13,7 @@ import Testing
 @Suite struct TimeDetailsTests {
     private let instant = Date(timeIntervalSince1970: 1_797_249_600)
 
-    private func make(_ dial: DialKind, latitude: Double? = 51.47722) -> (TimeDetails, ClockState) {
+    private func make(_ dial: TimeType, latitude: Double? = 51.47722) -> (TimeDetails, ClockState) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: latitude,
                                timeZone: TimeZone(identifier: "Europe/London")!, dial: dial)
         let state = ClockCalculator.state(for: input)

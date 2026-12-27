@@ -456,7 +456,7 @@ private extension SRGBColor {
 }
 
 @MainActor
-private func previewDial(_ dial: DialKind, hands: HandStyle) -> some View {
+private func previewDial(_ dial: TimeType, hands: HandStyle) -> some View {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, dial: dial)

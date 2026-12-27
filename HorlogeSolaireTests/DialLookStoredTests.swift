@@ -32,7 +32,7 @@ struct DialLookStoredTests {
 
     @Test func emptyDefaultsGiveTheStandardRing() {
         withDefaults { d in
-            for dial in DialKind.allCases {
+            for dial in TimeType.allCases {
                 let look = DialLook.stored(for: dial, defaults: d)
                 #expect(look.ring == SkyRingConfig.standard, "\(dial)")
                 #expect(look.nightStart == .sunriseSunset, "\(dial)")
@@ -79,7 +79,7 @@ struct DialLookStoredTests {
 
     @Test func forSavedDialReadsTheSavedDialSettings() {
         withDefaults { d in
-            d.set(DialKind.latin.rawValue, forKey: PrefKey.dial)
+            d.set(TimeType.latin.rawValue, forKey: PrefKey.dial)
             d.set("never", forKey: DialLook.key(PrefKey.ringVisibility, for: .latin))
             #expect(DialLook.forSavedDial(defaults: d).ring.visibility == .never)
         }

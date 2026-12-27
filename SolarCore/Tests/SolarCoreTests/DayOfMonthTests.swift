@@ -15,7 +15,7 @@ import Testing
     static let lon = 0.0
     static let lat = 51.47722
 
-    private func day(_ instant: Date, _ dial: DialKind) -> Int {
+    private func day(_ instant: Date, _ dial: TimeType) -> Int {
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
                                timeZone: Self.london, dial: dial)
         return ClockCalculator.dayOfMonth(for: ClockCalculator.state(for: input), input: input)
@@ -49,7 +49,7 @@ import Testing
 
     @Test func trueSolarDateChangesAtTrueMidnight() {
         let midnight = trueNoon.addingTimeInterval(-12 * 3600)
-        for dial in [DialKind.trueSolar, .latin, .latin] {
+        for dial in [TimeType.trueSolar, .latin, .latin] {
             #expect(day(midnight.addingTimeInterval(-120), dial) == 13, "\(dial) avant")
             #expect(day(midnight.addingTimeInterval(120), dial) == 14, "\(dial) après")
         }

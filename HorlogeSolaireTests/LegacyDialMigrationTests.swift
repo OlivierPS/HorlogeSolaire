@@ -48,7 +48,7 @@ struct LegacyDialMigrationTests {
             withDefaults { d in
                 d.set(legacy, forKey: PrefKey.dial)
                 LegacyDialMigration.run(d)
-                #expect(d.string(forKey: PrefKey.dial) == DialKind.latin.rawValue, "from \(legacy)")
+                #expect(d.string(forKey: PrefKey.dial) == TimeType.latin.rawValue, "from \(legacy)")
                 #expect(zero(d) == expected.rawValue, "from \(legacy)")
             }
         }
@@ -56,19 +56,19 @@ struct LegacyDialMigrationTests {
 
     @Test func nonLatinDialAndNothingDisabledIsLeftAlone() {
         withDefaults { d in
-            d.set(DialKind.legal.rawValue, forKey: PrefKey.dial)
+            d.set(TimeType.legal.rawValue, forKey: PrefKey.dial)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: PrefKey.dial) == DialKind.legal.rawValue)
+            #expect(d.string(forKey: PrefKey.dial) == TimeType.legal.rawValue)
             #expect(d.object(forKey: zeroKey) == nil)
         }
     }
 
     @Test func disabledLegacyDialGivesZeroOfFirstActiveOne() {
         withDefaults { d in
-            d.set(DialKind.legal.rawValue, forKey: PrefKey.dial)
+            d.set(TimeType.legal.rawValue, forKey: PrefKey.dial)
             d.set("latinIndexZeroBottom", forKey: EnabledDials.key)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: PrefKey.dial) == DialKind.legal.rawValue)
+            #expect(d.string(forKey: PrefKey.dial) == TimeType.legal.rawValue)
             #expect(zero(d) == ZeroPosition.top.rawValue)
             #expect(d.string(forKey: EnabledDials.key) == "latinIndexZeroBottom")
         }
@@ -79,7 +79,7 @@ struct LegacyDialMigrationTests {
             let all = LegacyDial.latinRawValues.joined(separator: ",")
             d.set(all, forKey: EnabledDials.key)
             LegacyDialMigration.run(d)
-            #expect(d.string(forKey: EnabledDials.key) == all + "," + DialKind.latin.rawValue)
+            #expect(d.string(forKey: EnabledDials.key) == all + "," + TimeType.latin.rawValue)
             #expect(zero(d) == ZeroPosition.bottom.rawValue)
         }
         withDefaults { d in

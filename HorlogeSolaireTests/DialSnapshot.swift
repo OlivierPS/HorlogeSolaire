@@ -48,7 +48,7 @@ enum DialSnapshot {
 
     // MARK: Rendu
 
-    static func render(dial: DialKind,
+    static func render(dial: TimeType,
                        layout: DialLayout = DialLayout(),
                        instant: Date = Fixture.instant,
                        ringConfig: SkyRingConfig = SkyRingConfig(visibility: .always),

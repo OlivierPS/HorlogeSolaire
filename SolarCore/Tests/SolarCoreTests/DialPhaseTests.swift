@@ -20,14 +20,14 @@ import Testing
     }
 
     private func context(_ instant: Date, lat: Double? = DialPhaseTests.lat,
-                         dial: DialKind = .trueSolar) -> (ClockState, ClockInput) {
+                         dial: TimeType = .trueSolar) -> (ClockState, ClockInput) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: lat,
                                timeZone: Self.london, dial: dial)
         return (ClockCalculator.state(for: input), input)
     }
 
     private func phase(_ instant: Date, _ startsAt: NightStart, lat: Double? = DialPhaseTests.lat,
-                       dial: DialKind = .trueSolar) -> DialPhase? {
+                       dial: TimeType = .trueSolar) -> DialPhase? {
         let (state, input) = context(instant, lat: lat, dial: dial)
         return DialPhase.resolve(state: state, input: input, startsAt: startsAt)
     }
@@ -42,7 +42,7 @@ import Testing
 
     @Test func sunriseAndSunsetEqualsTheGeometricDaytime() {
         let noon = trueNoon(month: 12, day: 14)
-        for dial in DialKind.allCases {
+        for dial in TimeType.allCases {
             for k in -36...36 {
                 let instant = noon.addingTimeInterval(Double(k) * 1200)
                 let (state, _) = context(instant, dial: dial)
@@ -123,6 +123,6 @@ import Testing
     }
 
     @Test func onlyTheLatinDialHasNoNightChoice() {
-        #expect(DialKind.allCases.filter { !$0.allowsNightStartChoice } == [.latin])
+        #expect(TimeType.allCases.filter { !$0.allowsNightStartChoice } == [.latin])
     }
 }

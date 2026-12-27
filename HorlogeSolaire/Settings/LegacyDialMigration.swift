@@ -22,14 +22,14 @@ enum LegacyDialMigration {
 
         let displayedWasLatin = displayed.map { legacy.contains($0) } ?? false
         if displayedWasLatin {
-            defaults.set(DialKind.latin.rawValue, forKey: PrefKey.dial)
+            defaults.set(TimeType.latin.rawValue, forKey: PrefKey.dial)
         }
         if displayedWasLatin || !disabled.isDisjoint(with: legacy) {
             let zero = LegacyDial.latinZeroPosition(displayed: displayed, disabled: disabled)
             defaults.set(zero.rawValue, forKey: DialLook.key(PrefKey.zeroPosition, for: .latin))
         }
         if LegacyDial.latinIsDisabled(disabled) {
-            defaults.set(disabledRaw + "," + DialKind.latin.rawValue, forKey: EnabledDials.key)
+            defaults.set(disabledRaw + "," + TimeType.latin.rawValue, forKey: EnabledDials.key)
         }
     }
 }

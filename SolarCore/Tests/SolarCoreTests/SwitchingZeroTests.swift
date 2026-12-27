@@ -33,7 +33,7 @@ import Testing
         return 4 * h0 * 60
     }
 
-    private func input(_ instant: Date, dial: DialKind = .latin, layout: DialLayout) -> ClockInput {
+    private func input(_ instant: Date, dial: TimeType = .latin, layout: DialLayout) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: Self.lat,
                    timeZone: Self.london, dial: dial, layout: layout)
     }

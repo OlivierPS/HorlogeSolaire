@@ -19,7 +19,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     static let lon = 0.0
     static let lat = 51.47722
 
-    private func state(_ instant: Date, _ dial: DialKind, zero: ZeroPosition? = nil) -> ClockState {
+    private func state(_ instant: Date, _ dial: TimeType, zero: ZeroPosition? = nil) -> ClockState {
         ClockCalculator.state(for: ClockInput(instant: instant, longitudeDeg: Self.lon,
                                               latitudeDeg: Self.lat, timeZone: Self.london, dial: dial,
                                               layout: DialLayout(zeroPosition: zero)))
@@ -40,18 +40,18 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     }
 
     @Test func dialKindMappingAndCycle() {
-        #expect(DialKind.allCases.count == 4)
-        #expect(DialKind.allCases.last == .legal)
-        #expect(DialKind.latin.style == .latinIndex)
-        #expect(DialKind.meanSolar.solarMode == .meanTime)
-        #expect(DialKind.legal.style == .solar)
-        #expect(DialKind.legal.usesLegalTime)
-        #expect(DialKind.meanSolar.usesLegalTime == false)
-        #expect(DialKind.trueSolar.previous == .legal)
-        #expect(DialKind.legal.next == .trueSolar)
-        #expect(DialKind.latin.next == .legal)
-        #expect(DialKind.legal.previous == .latin)
-        #expect(DialKind.trueSolar.next.previous == .trueSolar)
+        #expect(TimeType.allCases.count == 4)
+        #expect(TimeType.allCases.last == .legal)
+        #expect(TimeType.latin.style == .latinIndex)
+        #expect(TimeType.meanSolar.solarMode == .meanTime)
+        #expect(TimeType.legal.style == .solar)
+        #expect(TimeType.legal.usesLegalTime)
+        #expect(TimeType.meanSolar.usesLegalTime == false)
+        #expect(TimeType.trueSolar.previous == .legal)
+        #expect(TimeType.legal.next == .trueSolar)
+        #expect(TimeType.latin.next == .legal)
+        #expect(TimeType.legal.previous == .latin)
+        #expect(TimeType.trueSolar.next.previous == .trueSolar)
     }
 
     @Test func solarAnglesMatchPrototypeSnapshot() {

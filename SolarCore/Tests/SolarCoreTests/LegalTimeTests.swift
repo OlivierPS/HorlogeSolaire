@@ -15,7 +15,7 @@ import Testing
     static let lon = 0.0
     static let lat = 51.47722
 
-    private func input(_ dial: DialKind, y: Int, m: Int, d: Int, hour: Int, minute: Int = 0) -> ClockInput {
+    private func input(_ dial: TimeType, y: Int, m: Int, d: Int, hour: Int, minute: Int = 0) -> ClockInput {
         let instant = civilToInstant(year: y, month: m, day: d, hour: hour, minute: minute, timeZone: Self.london)
         return ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
                           timeZone: Self.london, dial: dial)

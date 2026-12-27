@@ -13,7 +13,7 @@
 
 import Foundation
 
-/// Les quatre anciens cadrans latins, fusionnés en `DialKind.latin` (migration des réglages enregistrés).
+/// Les quatre anciens cadrans latins, fusionnés en `TimeType.latin` (migration des réglages enregistrés).
 public enum LegacyDial {
     /// Anciens identifiants, dans l’ancien ordre.
     public static let latinRawValues = [

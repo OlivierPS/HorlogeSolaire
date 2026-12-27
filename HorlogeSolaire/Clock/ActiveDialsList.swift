@@ -23,10 +23,10 @@ struct ActiveDialsList: View {
 
     var body: some View {
         let disabled = EnabledDials.parse(disabledRaw)
-        let activeCount = DialKind.allCases.count - disabled.count
+        let activeCount = TimeType.allCases.count - disabled.count
         SettingsField("Active dials") {
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(DialKind.allCases, id: \.self) { dial in
+                ForEach(TimeType.allCases, id: \.self) { dial in
                     Toggle(dial.listTitle, isOn: binding(for: dial))
                         .disabled(!disabled.contains(dial) && activeCount <= 1)
                 }
@@ -36,7 +36,7 @@ struct ActiveDialsList: View {
         }
     }
 
-    private func binding(for dial: DialKind) -> Binding<Bool> {
+    private func binding(for dial: TimeType) -> Binding<Bool> {
         Binding(
             get: { !EnabledDials.parse(disabledRaw).contains(dial) },
             set: { on in
@@ -47,7 +47,7 @@ struct ActiveDialsList: View {
     }
 }
 
-private extension DialKind {
+private extension TimeType {
     var listTitle: LocalizedStringKey {
         switch self {
         case .trueSolar: "True solar time"
