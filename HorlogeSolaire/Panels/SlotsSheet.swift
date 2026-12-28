@@ -11,7 +11,7 @@ import SolarCore
 /// La liste des slots, dans une sheet. Chaque modification passe par `ClockSlotStore` (jamais par
 /// `UserDefaults` directement) : le magasin persiste la liste et choisit le slot à afficher si besoin.
 /// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé), renommage,
-/// réordonnancement (l’ordre de la liste est celui du balayage), ajout et duplication.
+/// réordonnancement (l’ordre de la liste est celui du balayage), ajout, duplication et suppression.
 ///
 /// La liste est un `ScrollView` et non un `List` : sur Mac, le premier clic sur un interrupteur dans
 /// un `List` de sheet était perdu (cycle de mise à jour du tableau AppKit).
@@ -26,6 +26,8 @@ struct SlotsSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Le slot dont le nom est en cours de modification (un seul à la fois).
     @State private var editingID: String?
+    /// Le slot dont la suppression attend confirmation.
+    @State private var slotToDelete: ClockSlot?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -56,6 +58,7 @@ struct SlotsSheet: View {
                                     onRename: { editingID = slot.id },
                                     onDuplicate: { duplicate(slot) },
                                     onMove: { move(slot, by: $0) },
+                                    onDelete: { slotToDelete = slot },
                                     onEditingDone: { editingID = nil })
                                 .padding(.horizontal, 16)
                             Divider()
@@ -72,6 +75,15 @@ struct SlotsSheet: View {
         .background(Palette.pageBackground)
         .foregroundStyle(Palette.ivory)
         .preferredColorScheme(.dark)
+        .alert("Delete this slot?",
+               isPresented: Binding(get: { slotToDelete != nil },
+                                    set: { if !$0 { slotToDelete = nil } }),
+               presenting: slotToDelete) { slot in
+            Button("Delete", role: .destructive) { delete(slot) }
+            Button("Cancel", role: .cancel) {}
+        } message: { slot in
+            Text("“\(slot.displayTitle)” and its settings will be erased. This cannot be undone.")
+        }
         #if os(macOS)
         .frame(minWidth: 360, minHeight: 420)
         #endif
@@ -121,6 +133,18 @@ struct SlotsSheet: View {
         return String(localized: "\(shortened) copy")
     }
 
+    /// Supprime un slot et ses réglages (après confirmation). Si c’était le slot affiché, un autre s’affiche.
+    private func delete(_ slot: ClockSlot) {
+        if editingID == slot.id { editingID = nil }
+        var removed = false
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+            removed = store.remove(id: slot.id)
+        }
+        if removed {
+            AccessibilityNotification.Announcement(String(localized: "Slot deleted")).post()
+        }
+    }
+
     /// Déplace un slot d’un cran (`step` : -1 vers le haut, 1 vers le bas) et annonce sa nouvelle position.
     private func move(_ slot: ClockSlot, by step: Int) {
         guard let index = store.list.index(of: slot.id) else { return }
@@ -148,6 +172,7 @@ private struct SlotRow: View {
     let onDuplicate: () -> Void
     /// -1 : monter d’un cran ; 1 : descendre d’un cran.
     let onMove: (Int) -> Void
+    let onDelete: () -> Void
     let onEditingDone: () -> Void
 
     @Environment(ClockSlotStore.self) private var store
@@ -159,6 +184,11 @@ private struct SlotRow: View {
         #else
         28
         #endif
+    }
+
+    /// Le modèle refuse de supprimer le dernier slot, et le seul slot actif.
+    private var canDelete: Bool {
+        store.list.count > 1 && !(slot.isActive && store.activeCount <= 1)
     }
 
     var body: some View {
@@ -195,6 +225,9 @@ private struct SlotRow: View {
                         .disabled(isFirst)
                     Button("Move down", systemImage: "arrow.down") { onMove(1) }
                         .disabled(isLast)
+                    Divider()
+                    Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+                        .disabled(!canDelete)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .imageScale(.large)

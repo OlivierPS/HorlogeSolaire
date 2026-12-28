@@ -126,7 +126,8 @@ struct ClockScreen: View {
     private func reloadOptions() {
         guard let current = store.list.slot(id: slot.id), current.isActive else {
             slideEdge = .trailing
-            show(store.list.next(after: slot.id))
+            // Slot supprimé : le magasin a déjà choisi son successeur. Slot désactivé : le suivant actif.
+            show(store.list.slot(id: slot.id) == nil ? store.currentSlot : store.list.next(after: slot.id))
             return
         }
         if current != slot { slot = current }
