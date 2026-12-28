@@ -1,0 +1,61 @@
+# Conventions de travail
+
+[← Sommaire de l’architecture](../ARCHITECTURE.md)
+
+- Petites étapes testables, une à la fois ; code complet d’un fichier dès que plus de trois modifications y sont nécessaires.
+- Commit à la fin d’un chantier, pas à chaque étape.
+- Commentaires et noms de variables en français quand c’est un commentaire ; identifiants en anglais.
+- Chaînes d’interface en anglais, traduites dans le catalogue ; apostrophes courbes dans les textes français. Les traductions sont adaptées au contexte, pas littérales.
+- Quand un même mot anglais demande deux traductions (genre, sens), on utilise des clés symboliques, avec l’anglais et le français saisis dans le catalogue : par exemple `ring.transition.none` (« Aucune », durée) et `ring.upTo.none` (« Aucun », crépuscule). Le catalogue identifie un texte par son anglais : sans clé distincte, une seule traduction est possible.
+- Toute évolution fonctionnelle ou esthétique est jugée sur : ergonomie et élégance, originalité et pertinence, respect des Human Interface Guidelines, règles de l’art, économie des ressources (mémoire, CPU).
+- Un renommage d’identifiant ne change jamais une `rawValue` : ce sont elles qui forment les clés de préférences et les noms des instantanés.
+
+## Ajouter une option par slot
+
+1. Une clé dans `PrefKey` (apparence) ou un bit dans `DialDisplay` (affichage) ; bit inversé si l’option doit être active par défaut.
+2. **Une entrée dans `SlotSettingsKeys.entries`**, avec le type de la valeur enregistrée. Sans elle, la duplication, la suppression et la migration des slots oublieraient l’option. `SlotSettingsKeysTests` échoue tant que son jeu d’exemple (`sample`) ne couvre pas toutes les bases.
+3. Le champ dans `DialLook` (et `stored(for: ClockSlot, defaults:)`), ou la propriété dans `ClockScreen`. `lookHasExactlyTheFieldsTheInventoryKnows` compte les champs de `DialLook` et échoue si l’inventaire n’a pas suivi. Les lecteurs par type d’heure (`stored(for: TimeType)`) ne servent qu’à la migration depuis la version 1 : ils n’ont pas à connaître la nouvelle option.
+4. La ligne dans `SettingsPanel` ou `AppearanceSettings`, avec ses conditions d’affichage, à la place qui reflète l’ordre de la colonne de l’horloge. Chaque vue d’un onglet reçoit le slot ; donner à chacune un `.id(...)` **distinct** (par exemple `"look.\(slot.id)"` et `"display.\(slot.id)"`), car deux vues alternatives avec le même identifiant ne se remplacent pas correctement sur macOS.
+5. La chaîne dans le catalogue, en anglais et en français (clé symbolique si le mot est ambigu).
+6. La mention dans `docs/` et dans `README.md`.
+7. Un test dans SolarCore si la règle est pure.
+
+## Ajouter un type d’heure
+
+1. Un cas dans `TimeType` (l’ordre des cas fixe l’ordre de la liste initiale), avec ses propriétés.
+2. `TimeType.defaultTitle` (texte localisé, dans `ClockSlot+Title.swift`).
+3. Les réglages de premier lancement dans `DialDisplay.firstLaunch(for:)`.
+4. Un nouveau type n’apparaît pas tout seul chez les utilisateurs existants : il faut créer un slot de ce type (`ClockSlotStore.add(timeType:name:)`). La migration depuis la version 1 ne le concerne pas.
+
+## Ajouter un slot ou en retirer
+
+Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface est décrite dans la sous-section suivante.
+
+## Gérer les slots dans l’interface
+
+L’onglet Slots (`SlotsSettings`) montre la liste des slots actifs (`ActiveSlotsList`), dans l’ordre du balayage ; un tap affiche le slot dans la fenêtre, sans fermer le panneau. Le bouton « Manage slots… » ouvre `SlotsSheet`, qui sert uniquement à gérer : la sheet n’est pas un outil de navigation, ce qui laisse la place au glisser-déposer plus tard sans geste ambigu.
+
+- **Nom** : le nom d’un slot est un texte libre, dont l’utilisateur garde la cohérence. L’éditeur (« Rename… ») s’ouvre dans la ligne, avec un mémento « About this slot » (type d’heure, lieu) et un bouton « Use as name » qui remplit le champ avec « type · lieu » (le lieu est raccourci par « … » au-delà de 40 caractères). Un nom vide redonne le nom par défaut du type d’heure.
+- **Ajout** : « New » propose les quatre types d’heure. **Duplication** : la copie suit l’original, nommée « <nom> copy ». Dans les deux cas, l’éditeur de nom s’ouvre aussitôt.
+- **Suppression** : après confirmation ; refusée pour le dernier slot et pour le seul slot actif (le menu grise l’action).
+- **Ordre** : « Move up » et « Move down », grisés aux extrémités ; VoiceOver annonce la nouvelle position.
+- **Plafond** : 20 slots (`ClockSlotList.maxCount`) ; « New » et « Duplicate » se grisent.
+- Le présentateur de la sheet n’observe pas le magasin : seule `ActiveSlotsList` (et la sheet elle-même) lit la liste.
+
+
+## Pièges SwiftUI et macOS
+
+- **`List` dans une sheet de macOS** : le premier clic sur un `Toggle` était perdu (« Cycle detected through attribute », tableau AppKit sous-jacent). La sheet des slots utilise donc un `ScrollView` avec une `VStack`, ce qui convient pour 20 lignes au plus. Conséquence : `onMove` (propre à `List`) n’est pas disponible ; l’ordre se règle par « Move up » et « Move down », plus accessibles de toute façon.
+- **Changement de slot animé** : tout ce qui dépend du slot (`slot`, `options`, `look`) change dans la même mise à jour (`ClockScreen.show(_:)`). Sinon la vue entrante est dessinée un instant avec les réglages du slot sortant.
+- **Valeur d’environnement qui porte une fermeture** : `ClockScreen` est recalculé chaque seconde par son `TimelineView` et recrée la fermeture. La valeur doit se déclarer égale à elle-même (`ShowSlotAction`), sinon toutes les vues qui la lisent sont recalculées chaque seconde.
+- **Section repliable** : le contenu replié reste monté, à hauteur nulle (`PanelDisclosureStyle`) ; un `if` le détruirait avec ses saisies provisoires.
+- **Aides VoiceOver** : un verbe à la troisième personne du singulier, sans l’impératif, qui finit par un point (« Displays this slot. »).
+
+## Tests
+
+- **SolarCore** : `cd SolarCore && swift test`.
+- **App** : cible `HorlogeSolaireTests` (Swift Testing, hébergée dans l’app), schéma partagé `HorlogeSolaire`. ⌘U sur My Mac, puis sur le simulateur iOS de référence, ou `xcodebuild test -scheme HorlogeSolaire -destination 'platform=macOS'`. Il n’y a pas d’intégration continue : on lance les tests avant un commit qui touche aux réglages ou au dessin.
+- **Préférences** : chaque test utilise un `UserDefaults(suiteName:)` unique, supprimé à la fin ; les vrais réglages ne sont jamais touchés.
+- **Slots** : `ClockSlotListTests`, `ClockSlotTests` et `LegacySlotMigrationTests` (SolarCore) ; `SlotSettingsKeysTests`, `SlotLookTests`, `ClockSlotStoreTests` et `SlotsMigrationTests` (app). Chacun utilise des `UserDefaults` isolés.
+- **Instantanés** : `DialSnapshot.render(dial:layout:instant:…)` rend un `DialView` avec `ImageRenderer`, à l’instant fixe du 21 juin 2026, 10:09:36 (heure légale de Zurich, coordonnées de Lausanne), à 240 pt et à l’échelle 2. Seul le cadran légal lit 10:09:36 ; les cadrans solaires lisent leur propre heure. Les références sont dans `HorlogeSolaireTests/Snapshots/<nom>-<plateforme>.png` et lues dans le bundle de tests. L’app étant sandboxée, un candidat est écrit dans le dossier temporaire du conteneur : on le copie à la main après contrôle visuel. Tolérance : 6/255 par canal et 0,2 % de pixels. Les références macOS sont enregistrées sur macOS 27.2.1 ; les références iOS, sur un simulateur fixe (pas un appareil réel : l’échelle et la taille d’écran changeraient le rendu). On ne les régénère qu’après un changement de dessin voulu, car chaque régénération alourdit l’historique Git.
+- **Fragilité connue** : la police serif du système (chiffres) et `DialDateText` (qui suit `Calendar.current`, donc la langue du système) rendent certains éléments dépendants de la machine. Les instantanés n’affichent donc pas le jour de la semaine.

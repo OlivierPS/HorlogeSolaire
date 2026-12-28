@@ -1,0 +1,22 @@
+# L’écran principal
+
+[← Sommaire de l’architecture](../ARCHITECTURE.md)
+
+`ClockScreen` est le cœur de l’app. Un `TimelineView` le recalcule chaque seconde (`content(at:)`) : instant à afficher (heure réelle, ou date et heure explorées), `ClockInput`, `ClockState`, anneau (avec son opacité), bande, détails, condition du ciel, fenêtres du quantième, puis assemblage de l’écran.
+
+La colonne de l’horloge, de haut en bas : nom du slot, cadran, nom de l’heure latine et lecture numérique, heure légale, ligne de date (cadran latin), condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
+
+Settings → Look → Additional information (`DisplaySettings`) suit cet ordre. Pour le cadran latin : Dial name, Latin hour name, Time readout, Legal time, Date, puis la suite. Pour les autres cadrans, la date est dans le cadran : Date et Weekday suivent directement le nom du cadran (et Second hand sur le cadran légal).
+
+Settings → Look comporte quatre sections ouvrables : Dial (Hours, Zero position, Number of hands, Hands style, Dial background), Day and night (l’indicateur jour/nuit et « Night starts at », premier choix : Sunset), Sky ring (Show ring, Transition duration, Up to, Golden hour : l’interrupteur de l’heure dorée est placé avec les crépuscules, pour grouper tout ce qui touche à l’anneau) et Additional information. Fermée, une section rappelle sa valeur à droite de son titre (`PanelSectionLabel`).
+
+Autres points :
+
+- **Lieux** : `PlaceStore` garde trois mémoires, dont le lieu de référence (Main location). Le lieu exploré (`exploration`) et la date fixée (`timeExploration`) sont temporaires et jamais enregistrés.
+- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings (`SettingsTab`) : Look (`appearance`, le slot affiché), Explore (lieu et temps explorés, temporaires), Slots (liste des slots actifs et gestion) et Settings (réglages de toute l’app). `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration (valeurs provisoires). Look reçoit le slot affiché par sa fenêtre. Les sections ouvrables de Look et d’Explore (`PanelDisclosureStyle`) mémorisent leur état par fenêtre (`@SceneStorage`) ; une section fermée garde son contenu monté, à hauteur nulle, invisible, désactivé et masqué à VoiceOver : une saisie en cours (lieu, date) n’est pas perdue.
+- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` du slot affiché (en mémoire, sans relire la liste) et passe à un autre slot si celui qui est affiché vient d’être désactivé ou supprimé : le suivant actif s’il existe encore, sinon le successeur que le magasin a choisi (`ClockSlotStore.currentSlot`).
+- **Retournement** : quand l’origine de l’échelle change alors que le type d’heure reste le même (lever et coucher en « switching », ou changement de « Zero position » ou de « Hours »), `ClockScreen` baisse l’opacité du cadran (`dialOpacity`, repéré par `DialFlip`) puis la ramène à 1 en 1.2 s (0,3 s avec Reduce Motion). Ce n’est pas un vrai fondu enchaîné entre deux états : il aurait fallu dessiner deux cadrans, pour un événement qui n’arrive que deux fois par jour.
+- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`, qui demande à `ClockSlotList` le slot actif suivant ou précédent (`next(after:)`, `previous(before:)`). La liste des slots actifs de l’onglet Slots passe par `showFromList(_:)`, atteinte par la valeur d’environnement `showSlot` (`ShowSlotAction`). Les deux affichent le slot par `show(_:)`, qui change dans la même mise à jour le slot, `options` et `look` : sinon le cadran entrant serait dessiné un instant avec l’apparence du cadran sortant. Chaque changement est mémorisé par `ClockSlotStore.select`.
+- **Fenêtres** : chaque fenêtre garde son slot dans un `@State` ; `ContentView` donne à une nouvelle fenêtre le dernier slot affiché. Les migrations ne sont plus lancées par l’écran, mais par `HorlogeSolaireApp`.
+- **Accessibilité** : le cadran est un seul élément VoiceOver (nom, heure, nom de l’heure latine) avec les actions Next Dial et Previous Dial ; les contrôles restent affichés avec VoiceOver et Switch Control ; Reduce Motion remplace le glissement par un fondu ; le texte suit Dynamic Type jusqu’à `accessibility1`.
+- **Captures** : `ScreenshotClock.apply(_:)` fige l’instant pour les captures.
