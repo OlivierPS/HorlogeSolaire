@@ -1,10 +1,10 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 28 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType`, la mise en place des slots (modèle, magasin, migration, écran), la refonte du panneau Settings en quatre onglets, la gestion des slots dans l’interface, le changement de type d’heure d’un slot, la zone de saisie des lieux (ville la plus proche) et la section Home location de Settings.
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 28 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType`, la mise en place des slots (modèle, magasin, migration, écran), la refonte du panneau Settings en quatre onglets, la gestion des slots dans l’interface, le changement de type d’heure d’un slot, la zone de saisie des lieux (ville la plus proche), la section Home location de Settings et l’alignement du vocabulaire du code (`timeType`, `Slot…`).
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
-Vocabulaire : le [Lexique](Architecture/glossary.md) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code actuel, le mot « cadran » (et l’étiquette `dial:`) désigne encore un `TimeType` à de nombreux endroits (`DialLook`, `DialDisplay`, `ClockScreen`, commentaires). Ce vocabulaire se corrige au fil de la version 2.
+Vocabulaire : le [Lexique](Architecture/glossary.md) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code, un `TimeType` s’appelle `timeType` (étiquette, variable) et un slot `slot` ; les noms en `Dial` (`DialView`, `DialPainter`, `DialLayout`, `DialPhase`, `DialArea`) désignent l’objet qu’on lit. Restent quelques exceptions : les anciens lecteurs de la version 1 (`DialLook`, `DialDisplay`), des variables d’aperçus et de tests, et des commentaires (voir « Nettoyage du code » dans [CHANTIERS.md](CHANTIERS.md)).
 
 Le document est réparti en plusieurs fichiers, dans `Architecture/` (table « Documents » plus bas), pour rester lisible et de taille raisonnable.
 
@@ -38,7 +38,7 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | `SolarCore/Sources/SolarCore` (racine) | `RingVisibility.swift` (`RingVisibility`, `RingTransitionDuration`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
 | `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs |
 | `SolarCore/Tests/SolarCoreTests` | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
-| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles et navigation du cadran, exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`), action d’affichage d’un slot (`ShowSlotAction`) |
+| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles (`SlotControls`) et navigation entre slots (`SlotKeyboardNavigation`), exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`), action d’affichage d’un slot (`ShowSlotAction`) |
 | `HorlogeSolaire/Panels` | Panneaux latéraux : Settings (onglets Look, Explore, Slots, Settings), Details ; liste des slots actifs et bouton de gestion (`SlotsSettings`), sheet de gestion des slots (`SlotsSheet`) ; section Home location de l’onglet Settings (`AppSettings`, `HomeLocationSettings`) ; section ouvrable (`PanelDisclosureStyle`, `PanelSectionLabel`) et composants communs |
 | `HorlogeSolaire/Place` | Lieux : catalogue de villes (`CityCatalog`), recherche (`CitySearchView`), zone de saisie (`PlaceEntryZone`, `PlaceDraft`), mémoires (`PlaceStore`, `PlaceMemoriesSection`), localisation (`LocationFetcher`) ; voir [Les lieux](Architecture/places.md) |
 | `HorlogeSolaire/Dial` | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |

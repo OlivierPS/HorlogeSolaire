@@ -4,7 +4,7 @@ Ce document liste les chantiers à venir, un par fiche, et sert de point d’ent
 
 Mis à jour au 28 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
 
-Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : les slots (modèle, magasin, migration) et leur gestion dans l’interface, le changement de type d’heure d’un slot (ligne « Time type » de Look), la zone de saisie des lieux avec la ville la plus proche, et la section Home location de l’onglet Settings.
+Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : les slots (modèle, magasin, migration) et leur gestion dans l’interface, le changement de type d’heure d’un slot (ligne « Time type » de Look), la zone de saisie des lieux avec la ville la plus proche, la section Home location de l’onglet Settings, et la mise en accord du vocabulaire du code avec le lexique (étiquettes `timeType:`, composants `Slot…`).
 
 ## Socle commun
 
@@ -43,22 +43,11 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Vocabulaire (fiche 1) : « Dial » dans l’interface et le code. Court, et il vaut mieux le faire avant les designs.
-2. Préréglages (fiche 3) et lieu par slot (fiche 4), maintenant que la gestion des slots et la zone de saisie des lieux sont en place.
-3. Designs : moteur (fiche 2), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
-4. Nettoyage (fiche 5), tests et intégration continue (fiche 6), performance (fiche 7), évolutions (fiche 8) et publication (fiche 9), au fil de l’eau.
+1. Préréglages (fiche 2) et lieu par slot (fiche 3), maintenant que la gestion des slots et la zone de saisie des lieux sont en place.
+2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
+3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
-## 1. Vocabulaire : dial, slot, type d’heure
-
-**Objectif.** Faire coïncider le vocabulaire du code et de l’interface avec le lexique (`Architecture/glossary.md`) : *Dial* est l’objet qu’on lit (design, aiguilles, mise en page), *Time type* ce qu’il affiche, *Slot* l’entrée que l’on parcourt.
-
-**État.** Les mots de l’interface sont faits (menu « Slot », « Next Slot », « Previous Slot », « Slot: », « Slot name »). Reste le code, où « dial » désigne encore un slot ou un type d’heure : `SlotControls`, `ClockCommands` (`nextSlot()`, `previousSlot()`), `SlotKeyboardNavigation`, les paramètres `for dial: TimeType` des anciens lecteurs de `DialLook` et `DialDisplay`, des commentaires, puis `README.md` et `docs/`.
-
-**À décider d’abord.** Les mots de l’interface en anglais et leur traduction (le catalogue identifie un texte par son anglais : clés symboliques si un même mot demande deux traductions). Règle déjà posée : ce qui est affiché s’appelle un slot, jamais « clock » ni « horloge », sauf en exploration. Un renommage d’identifiant ne change jamais une `rawValue`. À faire en étapes séparées d’un seul type de renommage chacune.
-
-**À lire.** `Architecture/glossary.md`, `Architecture/clock-screen.md`, `Architecture/design-decisions.md` ; les fichiers cités ci-dessus.
-
-## 2. Designs : moteur
+## 1. Designs : moteur
 
 **Objectif.** Séparer ce qu’on affiche (le quoi et le quand) de la manière de le dessiner, pour offrir plusieurs designs, jeux d’aiguilles et variantes.
 
@@ -78,7 +67,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **À lire.** `Architecture/time-types.md`, `Architecture/drawing.md`, `Architecture/glossary.md` ; `HorlogeSolaire/Dial/` ; `HorlogeSolaire/Theme/` ; `SolarCore/Sources/SolarCore/Model/ClockSlot.swift`.
 
-## 3. Préréglages (*presets*)
+## 2. Préréglages (*presets*)
 
 **Objectif.** Créer un slot à partir d’un préréglage.
 
@@ -88,7 +77,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **À lire.** `Architecture/slots-and-preferences.md`, `Architecture/conventions.md` (« Gérer les slots dans l’interface ») ; `HorlogeSolaire/Panels/SlotsSheet.swift`.
 
-## 4. Lieu par slot
+## 3. Lieu par slot
 
 **Objectif.** Permettre à un slot d’avoir son propre lieu (par exemple un cadran pour une autre ville).
 
@@ -98,7 +87,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **À lire.** `Architecture/places.md`, `Architecture/slots-and-preferences.md`, `Architecture/clock-screen.md`.
 
-## 5. Nettoyage du code
+## 4. Nettoyage du code
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
@@ -111,26 +100,27 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
 - `PlaceEntryZone.swift` est long (résultats, offre de ville, actions) : envisager de sortir la logique de l’offre et des résultats dans un type testable.
+- Vocabulaire restant : variables et paramètres `dial` qui contiennent un `TimeType` (aperçus de `Dial/`, tests, anciens lecteurs ci-dessus), et commentaires qui parlent encore de « cadran » pour un type d’heure ou un slot. Un renommage d’identifiant ne change jamais une `rawValue`.
 
-## 6. Tests et intégration continue
+## 5. Tests et intégration continue
 
 - À couvrir : `DialDateText` (ajouter un paramètre `calendar`), puis l’interface (écran et panneaux : aucun test automatique aujourd’hui ; la zone de saisie des lieux se vérifie à la main).
 - Intégration continue : aucune. Un essai sur le runner `xcode-27` (branche `v2`, 24 décembre 2026) n’a jamais démarré (le job est resté en file d’attente). Le seul workflow est `mk-docs-pages.yml`. À reprendre si le dépôt reçoit des contributions externes.
 
-## 7. Performance
+## 6. Performance
 
 Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Le coût mesuré reste à établir (Instruments), dans son propre chantier, avant toute optimisation.
 
-## 8. Évolutions notées
+## 7. Évolutions notées
 
 - Page de préférences de design pour `TickMetrics` ; valeur définitive de `fiveMinuteWidth` ; réglage des hauteurs de `panelsNeededHeight` (celle de l’onglet Settings, 900, est une estimation).
 - Une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
 - Éditeur de nom des slots (`SlotsSheet`) : vérifier la fermeture du clavier sur iPhone, comme dans la zone de saisie des lieux.
 - La section Home location est repliée par défaut, même quand le domicile est encore Greenwich : l’ouvrir d’office dans ce cas demanderait un état de plus.
 
-## 9. Publication
+## 8. Publication
 
 - Retirer `ScreenshotClock` ou le garder derrière un drapeau de compilation.
 - `README.md` décrit la version 2 (mis à jour le 28 décembre 2026).
-- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire une fois le vocabulaire (fiche 1) fixé, avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche.
+- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche.
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
