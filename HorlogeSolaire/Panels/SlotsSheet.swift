@@ -10,13 +10,20 @@ import SolarCore
 
 /// La liste des slots, dans une sheet. Chaque modification passe par `ClockSlotStore` (jamais par
 /// `UserDefaults` directement) : le magasin persiste la liste et choisit le slot à afficher si besoin.
-/// Pour l’instant : lecture et activation (le dernier slot actif ne peut pas être désactivé).
+/// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé) et renommage.
+///
+/// La liste est un `ScrollView` et non un `List` : sur Mac, le premier clic sur un interrupteur dans
+/// un `List` de sheet était perdu (cycle de mise à jour du tableau AppKit).
 struct SlotsSheet: View {
     /// L’identifiant du slot affiché dans la fenêtre qui a ouvert la sheet.
     let displayedID: String
+    /// Le nom du lieu de référence (Main location), rappelé dans l’éditeur de nom.
+    let placeName: String
 
     @Environment(ClockSlotStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// Le slot dont le nom est en cours de modification (un seul à la fois).
+    @State private var editingID: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,14 +41,23 @@ struct SlotsSheet: View {
             .padding(16)
             Divider()
                 .overlay(Palette.rule)
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(store.list.slots) { slot in
-                        SlotRow(slot: slot, isDisplayed: slot.id == displayedID)
-                            .padding(.horizontal, 16)
-                        Divider()
-                            .overlay(Palette.rule)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(store.list.slots) { slot in
+                            SlotRow(slot: slot, isDisplayed: slot.id == displayedID,
+                                    placeName: placeName, isEditing: editingID == slot.id,
+                                    onRename: { editingID = slot.id },
+                                    onEditingDone: { editingID = nil })
+                                .padding(.horizontal, 16)
+                            Divider()
+                                .overlay(Palette.rule)
+                        }
                     }
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: editingID) { _, id in
+                    if let id { proxy.scrollTo(id, anchor: .center) }
                 }
             }
         }
@@ -55,37 +71,67 @@ struct SlotsSheet: View {
 }
 
 /// Une ligne : le nom du slot (et son type d’heure s’il porte un nom saisi), sa marque « affiché »,
-/// son interrupteur d’activation.
+/// son interrupteur d’activation, son menu d’actions. En édition, l’éditeur de nom s’ouvre dessous.
 private struct SlotRow: View {
     let slot: ClockSlot
     let isDisplayed: Bool
+    let placeName: String
+    let isEditing: Bool
+    let onRename: () -> Void
+    let onEditingDone: () -> Void
 
     @Environment(ClockSlotStore.self) private var store
 
+    /// Zone de toucher du bouton d’actions : 44 pt sur iOS (HIG), plus compacte sur Mac.
+    private var actionsSize: CGFloat {
+        #if os(iOS)
+        44
+        #else
+        28
+        #endif
+    }
+
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(slot.displayTitle)
-                    .fontWeight(isDisplayed ? .semibold : .regular)
-                    .foregroundStyle(Palette.ivory)
-                if slot.name != nil {
-                    Text(String(localized: slot.timeType.defaultTitle))
-                        .font(.footnote)
-                        .foregroundStyle(Palette.textDim)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(slot.displayTitle)
+                        .fontWeight(isDisplayed ? .semibold : .regular)
+                        .foregroundStyle(Palette.ivory)
+                    if slot.name != nil {
+                        Text(String(localized: slot.timeType.defaultTitle))
+                            .font(.footnote)
+                            .foregroundStyle(Palette.textDim)
+                    }
                 }
+                .opacity(slot.isActive ? 1 : 0.55)
+                Spacer(minLength: 8)
+                if isDisplayed {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Palette.gold)
+                        .accessibilityLabel("Displayed")
+                }
+                Toggle(slot.displayTitle, isOn: isActive)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .tint(Palette.gold)
+                    .disabled(slot.isActive && store.activeCount <= 1)
+                Menu {
+                    Button("Rename…", action: onRename)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .imageScale(.large)
+                        .frame(minWidth: actionsSize, minHeight: actionsSize)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel("Actions for \(slot.displayTitle)")
             }
-            .opacity(slot.isActive ? 1 : 0.55)
-            Spacer(minLength: 8)
-            if isDisplayed {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Palette.gold)
-                    .accessibilityLabel("Displayed")
+            if isEditing {
+                SlotNameEditor(slot: slot, placeName: placeName, onDone: onEditingDone)
             }
-            Toggle(slot.displayTitle, isOn: isActive)
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .tint(Palette.gold)
-                .disabled(slot.isActive && store.activeCount <= 1)
         }
         .padding(.vertical, 4)
     }
@@ -97,7 +143,93 @@ private struct SlotRow: View {
     }
 }
 
+/// L’éditeur du nom d’un slot : un champ, un mémento de ce que le slot est aujourd’hui (le nom est un
+/// texte libre : c’est à l’utilisateur d’en garder la cohérence), puis Cancel et Rename.
+/// Un nom vide redonne le nom par défaut du type d’heure (voir `ClockSlot.normalizedName`).
+private struct SlotNameEditor: View {
+    /// Longueur maximale d’un nom : il doit tenir sous le cadran et dans une ligne de la liste.
+    static let maxLength = 40
+
+    let slot: ClockSlot
+    let placeName: String
+    let onDone: () -> Void
+
+    @Environment(ClockSlotStore.self) private var store
+    @State private var draft: String
+    @FocusState private var isFocused: Bool
+
+    init(slot: ClockSlot, placeName: String, onDone: @escaping () -> Void) {
+        self.slot = slot
+        self.placeName = placeName
+        self.onDone = onDone
+        _draft = State(initialValue: slot.name ?? "")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            field
+            reminder
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Button("Cancel", action: onDone)
+                Button("Rename", action: commit)
+                    .fontWeight(.semibold)
+            }
+            .buttonStyle(.bordered)
+            .tint(Palette.gold)
+        }
+        .padding(.bottom, 4)
+        .onAppear { isFocused = true }
+    }
+
+    private var field: some View {
+        let field = TextField("Name", text: $draft,
+                              prompt: Text(String(localized: slot.timeType.defaultTitle)))
+            .textFieldStyle(.roundedBorder)
+            .focused($isFocused)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .onSubmit(commit)
+            .onChange(of: draft) { _, new in
+                if new.count > Self.maxLength { draft = String(new.prefix(Self.maxLength)) }
+            }
+        #if os(macOS)
+        return field.onExitCommand(perform: onDone)
+        #else
+        return field
+        #endif
+    }
+
+    private var reminder: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("About this slot")
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.textDim)
+            line("Time type", String(localized: slot.timeType.defaultTitle))
+            line("Place", placeName)
+        }
+        .font(.footnote)
+    }
+
+    private func line(_ label: LocalizedStringKey, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(label)
+                .foregroundStyle(Palette.textDim)
+            Text(value)
+                .foregroundStyle(Palette.textMid)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func commit() {
+        if ClockSlot.normalizedName(draft) != slot.name {
+            store.rename(id: slot.id, to: draft)
+        }
+        onDone()
+    }
+}
+
 #Preview {
-    SlotsSheet(displayedID: "slot01")
+    SlotsSheet(displayedID: "slot01", placeName: "Genève")
         .environment(ClockSlotStore(defaults: UserDefaults(suiteName: "preview.SlotsSheet")!))
 }

@@ -89,7 +89,7 @@ struct SettingsPanel: View {
             ExploreSettings(memory: $memory, exploration: $exploration,
                             timeExploration: $timeExploration, timeZone: timeZone)
         case .slots:
-            SlotsSettings(displayedID: slot.id)
+            SlotsSettings(displayedID: slot.id, placeName: memory.main.label)
         case .app:
             AppSettings()
         }
