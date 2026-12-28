@@ -11,6 +11,7 @@ import SolarCore
 
 /// Apparence et informations affichées, propres au slot affiché : aiguilles, indicateur jour/nuit,
 /// anneau du ciel, éléments autour du cadran. Les réglages de toute l’app sont dans `AppSettings`.
+/// Quatre sections ouvrables, dont l’état est mémorisé par fenêtre ; fermée, une section rappelle sa valeur.
 struct AppearanceSettings: View {
     let slot: ClockSlot
 
@@ -33,6 +34,11 @@ private struct LookEditor: View {
     @AppStorage private var cycleHours: CycleHours
     @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage private var twoHands: Bool
+
+    @SceneStorage("panel.look.dial") private var dialOpen = true
+    @SceneStorage("panel.look.dayNight") private var dayNightOpen = false
+    @SceneStorage("panel.look.skyRing") private var skyRingOpen = false
+    @SceneStorage("panel.look.information") private var informationOpen = false
 
     init(slot: ClockSlot) {
         self.slot = slot
@@ -83,6 +89,47 @@ private struct LookEditor: View {
             .padding(.top, 4)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+
+            DisclosureGroup(isExpanded: $dialOpen) {
+                dialSection
+            } label: {
+                PanelSectionLabel("Dial") { Text(cycleHours.title) }
+            }
+
+            Divider()
+                .overlay(Palette.rule)
+            DisclosureGroup(isExpanded: $dayNightOpen) {
+                dayNightSection
+            } label: {
+                PanelSectionLabel("Day and night") { Text(dayNight.title) }
+            }
+
+            Divider()
+                .overlay(Palette.rule)
+            DisclosureGroup(isExpanded: $skyRingOpen) {
+                skyRingSection
+            } label: {
+                PanelSectionLabel("Sky ring") { Text(ringVisibility.title) }
+            }
+
+            Divider()
+                .overlay(Palette.rule)
+            DisclosureGroup(isExpanded: $informationOpen) {
+                DisplaySettings(slot: slot)
+            } label: {
+                PanelSectionLabel("Additional information")
+            }
+        }
+        .disclosureGroupStyle(PanelDisclosureStyle())
+        .toggleStyle(.trailingSwitch)
+        .tint(Palette.gold)
+        .animation(.easeInOut(duration: 0.2), value: dayNight)
+        .animation(.easeInOut(duration: 0.2), value: ringVisibility)
+        .animation(.easeInOut(duration: 0.2), value: cycleHours)
+    }
+
+    private var dialSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
             if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
@@ -96,10 +143,11 @@ private struct LookEditor: View {
             pickerRow("Hands style", selection: $handStyle, options: HandStyle.allCases) { $0.title }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
+        }
+    }
 
-            Divider()
-                .overlay(Palette.rule)
-            SettingsSectionTitle("Day and night")
+    private var dayNightSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             pickerRow("Day/night indicator", selection: $dayNight,
                       options: [.off, .symbol, .background]) { $0.title }
             if showsNightStart {
@@ -107,10 +155,11 @@ private struct LookEditor: View {
                           options: NightStart.allCases) { $0.title }
                     .padding(.leading, 12)
             }
+        }
+    }
 
-            Divider()
-                .overlay(Palette.rule)
-            SettingsSectionTitle("Sky ring")
+    private var skyRingSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             pickerRow("Show ring", selection: $ringVisibility,
                       options: RingVisibility.allCases) { $0.title }
             if ringVisibility == .nearTwilight {
@@ -120,17 +169,7 @@ private struct LookEditor: View {
             }
             pickerRow("Up to", selection: $ringUpTo, options: TwilightLimit.allCases) { $0.title }
             Toggle("Golden hour", isOn: $showGoldenHour)
-
-            Divider()
-                .overlay(Palette.rule)
-            SettingsSectionTitle("Information")
-            DisplaySettings(slot: slot)
         }
-        .toggleStyle(.trailingSwitch)
-        .tint(Palette.gold)
-        .animation(.easeInOut(duration: 0.2), value: dayNight)
-        .animation(.easeInOut(duration: 0.2), value: ringVisibility)
-        .animation(.easeInOut(duration: 0.2), value: cycleHours)
     }
 
     private func pickerRow<Value: Hashable>(

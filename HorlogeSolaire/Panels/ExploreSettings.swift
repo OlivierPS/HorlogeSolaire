@@ -25,42 +25,27 @@ struct ExploreSettings: View {
             DisclosureGroup(isExpanded: $placeOpen) {
                 PlaceSettings(memory: $memory, exploration: $exploration)
             } label: {
-                placeLabel
+                PanelSectionLabel("Place") {
+                    if !placeOpen, let exploration {
+                        Text(exploration.label)
+                            .foregroundStyle(Palette.gold)
+                    }
+                }
             }
             Divider()
                 .overlay(Palette.rule)
             DisclosureGroup(isExpanded: $timeOpen) {
                 TimeSettings(timeExploration: $timeExploration, timeZone: timeZone)
             } label: {
-                timeLabel
+                PanelSectionLabel("Time") {
+                    if !timeOpen, timeExploration != nil {
+                        Image(systemName: "calendar.badge.clock")
+                            .foregroundStyle(Palette.gold)
+                            .accessibilityHidden(true)
+                    }
+                }
             }
         }
         .disclosureGroupStyle(PanelDisclosureStyle())
-    }
-
-    private var placeLabel: some View {
-        HStack(spacing: 6) {
-            SettingsSectionTitle("Place")
-            if !placeOpen, let exploration {
-                Text(exploration.label)
-                    .font(.footnote)
-                    .foregroundStyle(Palette.gold)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var timeLabel: some View {
-        HStack(spacing: 6) {
-            SettingsSectionTitle("Time")
-            if !timeOpen, timeExploration != nil {
-                Image(systemName: "calendar.badge.clock")
-                    .font(.footnote)
-                    .foregroundStyle(Palette.gold)
-                    .accessibilityHidden(true)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }

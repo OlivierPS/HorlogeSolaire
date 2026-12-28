@@ -132,6 +132,16 @@
         }
       }
     },
+    "Additional information" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informations complémentaires"
+          }
+        }
+      }
+    },
     "Always" : {
       "localizations" : {
         "fr" : {
@@ -336,7 +346,14 @@
       }
     },
     "Collapsed" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replié"
+          }
+        }
+      }
     },
     "Current time" : {
       "localizations" : {
@@ -532,7 +549,14 @@
       }
     },
     "Expanded" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplié"
+          }
+        }
+      }
     },
     "Exploration: the clock shows this place in real time. Main location is unchanged." : {
       "localizations" : {
@@ -549,7 +573,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exploration"
+            "value" : "Explorer"
           }
         }
       }
@@ -689,9 +713,6 @@
           }
         }
       }
-    },
-    "Information" : {
-
     },
     "Invalid latitude (−90° to 90°)." : {
       "localizations" : {
@@ -1342,7 +1363,14 @@
       }
     },
     "Slots" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slots"
+          }
+        }
+      }
     },
     "Solar" : {
       "localizations" : {
