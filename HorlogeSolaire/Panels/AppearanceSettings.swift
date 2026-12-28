@@ -9,9 +9,10 @@
 import SwiftUI
 import SolarCore
 
-/// Apparence et informations affichées, propres au slot affiché : aiguilles, indicateur jour/nuit,
-/// anneau du ciel, éléments autour du cadran. Les réglages de toute l’app sont dans `AppSettings`.
-/// Quatre sections ouvrables, dont l’état est mémorisé par fenêtre ; fermée, une section rappelle sa valeur.
+/// Apparence et informations affichées, propres au slot affiché : type d’heure, aiguilles, indicateur
+/// jour/nuit, anneau du ciel, éléments autour du cadran. Les réglages de toute l’app sont dans `AppSettings`.
+/// Le type d’heure est une ligne en tête ; le reste est en quatre sections ouvrables, dont l’état est
+/// mémorisé par fenêtre ; fermée, une section rappelle sa valeur.
 struct AppearanceSettings: View {
     let slot: ClockSlot
 
@@ -23,6 +24,7 @@ struct AppearanceSettings: View {
 
 private struct LookEditor: View {
     let slot: ClockSlot
+    @Environment(ClockSlotStore.self) private var store
     @AppStorage private var handStyle: HandStyle
     @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
@@ -90,6 +92,10 @@ private struct LookEditor: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
+            timeTypeRow
+
+            Divider()
+                .overlay(Palette.rule)
             DisclosureGroup(isExpanded: $dialOpen) {
                 dialSection
             } label: {
@@ -126,6 +132,17 @@ private struct LookEditor: View {
         .animation(.easeInOut(duration: 0.2), value: dayNight)
         .animation(.easeInOut(duration: 0.2), value: ringVisibility)
         .animation(.easeInOut(duration: 0.2), value: cycleHours)
+        .animation(.easeInOut(duration: 0.2), value: dial)
+    }
+
+    /// Le type d’heure du slot affiché. Changer de type ne réinitialise rien : les réglages restent sous
+    /// les clés du slot, ceux qui n’ont pas de sens pour le nouveau type sont ignorés, et revenir au type
+    /// précédent retrouve tout (`ClockSlotStore.setTimeType`).
+    private var timeTypeRow: some View {
+        pickerRowCore("Time type",
+                      selection: Binding(get: { slot.timeType },
+                                         set: { store.setTimeType($0, id: slot.id) }),
+                      options: TimeType.allCases) { Text(String(localized: $0.defaultTitle)) }
     }
 
     private var dialSection: some View {
@@ -172,12 +189,22 @@ private struct LookEditor: View {
         }
     }
 
+    /// Une ligne « libellé et menu » dont les choix sont des clés de localisation.
     private func pickerRow<Value: Hashable>(
         _ label: LocalizedStringKey, selection: Binding<Value>, options: [Value],
         title: @escaping (Value) -> LocalizedStringKey
     ) -> some View {
+        pickerRowCore(label, selection: selection, options: options) { Text(title($0)) }
+    }
+
+    /// Une ligne « libellé et menu » dont les choix sont des textes déjà prêts (par exemple un nom localisé
+    /// obtenu d’un `LocalizedStringResource`). Le libellé passe à la ligne si la largeur manque.
+    private func pickerRowCore<Value: Hashable>(
+        _ label: LocalizedStringKey, selection: Binding<Value>, options: [Value],
+        text: @escaping (Value) -> Text
+    ) -> some View {
         let picker = Picker(label, selection: selection) {
-            ForEach(options, id: \.self) { Text(title($0)).tag($0) }
+            ForEach(options, id: \.self) { text($0).tag($0) }
         }
         .labelsHidden()
         .pickerStyle(.menu)
