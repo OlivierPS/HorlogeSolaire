@@ -6,15 +6,15 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 
 ## Features
 
-- **Four dials**, switched with the arrow buttons or a horizontal swipe: true solar time, mean solar time, Latin hours and legal time. Each can be read on a **12-hour or a 24-hour** layout.
-- **Layout options, set separately for each dial**: 12 or 24 hours, the position of the zero (top or bottom; on the 12-hour Latin dial, also *Switching*, which turns the dial at sunrise and sunset so that noon stays at the top) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
-- **Sky ring, set separately for each dial**: golden hour and twilight sectors around the dial. You choose when it is shown (never, near twilight, always), whether it includes the golden hour, how far into the twilights it goes (civil −6°, nautical −12° or astronomical −18°) and how long its transition lasts. When you explore another place or time, it is always fully visible.
+- **Slots**: a list of dials you move through with the arrow buttons or a horizontal swipe. Each slot shows one of four time types (true solar time, mean solar time, Latin hours or legal time) and can be read on a **12-hour or a 24-hour** layout. You can add, duplicate, rename, reorder, deactivate and delete slots (up to 20), and change the time type of a slot.
+- **Layout options, set separately for each slot**: 12 or 24 hours, the position of the zero (top or bottom; on the 12-hour Latin dial, also *Switching*, which turns the dial at sunrise and sunset so that noon stays at the top) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
+- **Sky ring, set separately for each slot**: golden hour and twilight sectors around the dial. You choose when it is shown (never, near twilight, always), whether it includes the golden hour, how far into the twilights it goes (civil −6°, nautical −12° or astronomical −18°) and how long its transition lasts. When you explore another place or time, it is always fully visible.
 - **Day and night**: a day/night indicator, and the choice of the instant when the night begins (sunset, or the end of civil, nautical or astronomical twilight).
 - **Details panel**: legal time, deviation of mean solar time, equation of time, true solar minus legal time, true solar time, sun altitude, sunrise and sunset, day length, and the actual duration in minutes of a Latin hour, by day and by night.
-- **Settings panel** with four tabs: Look, Place, Time and Display.
-- **Place**: any city from a bundled list, remembered places, and an exploration mode to look at another location without changing your own.
+- **Settings panel** with four tabs: Look (the displayed slot: time type, dial, day and night, sky ring and additional information), Explore (place and time), Slots (the list and its management) and Settings (Home location, black background, keep screen on).
+- **Places**: a Home location that you set once (from the device location, a city of the bundled list, or any coordinates), five remembered places, and an exploration mode to look at another location without changing your own. When you enter coordinates, the app tells you how far the nearest listed city is, and lets you reuse its name or its time zone.
 - **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.
-- **Optional displays, set separately for each dial**: dial name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
+- **Optional displays, set separately for each slot**: dial name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
 - **Keep screen on**: an optional setting that prevents the display from going to sleep while the app is in the foreground.
 
 
@@ -38,11 +38,14 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so Xcode 27 or late
 
 | Path | Content |
 | --- | --- |
-| `HorlogeSolaire/` | The app: `Clock` (screens and panels), `Dial` (drawing), `Settings` (preferences), `Theme` |
+| `HorlogeSolaire/` | The app: `Clock` (main screen), `Panels` (side panels), `Place` (places), `Dial` (drawing), `Settings` (preferences and slots), `Theme` |
 | `SolarCore/` | Swift package with all calculations, free of any UI code |
 | `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas and the sky ring |
-| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migration, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
+| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migrations, slots, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
 | `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
+| `ARCHITECTURE.md`, `Architecture/` | How the code is built and why (in French) |
+| `CHANTIERS.md` | The work still to do (in French) |
+| `docs/` | The user guide (MkDocs, published from `main`; it describes the released version 1 until version 2 is merged) |
 
 `SolarCore` is organized into `Calculation`, `Color`, `Formatting`, `Model` and `Time`.
 

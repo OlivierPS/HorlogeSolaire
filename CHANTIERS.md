@@ -131,5 +131,6 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 ## 9. Publication
 
 - Retirer `ScreenshotClock` ou le garder derrière un drapeau de compilation.
-- Mettre à jour `docs/` (guide de l’utilisateur) et `README.md` quand une fonction visible apparaît : la gestion des slots, la ligne « Time type », la section Home location, la ville la plus proche.
+- `README.md` décrit la version 2 (mis à jour le 28 décembre 2026).
+- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire une fois le vocabulaire (fiche 1) fixé, avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche.
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
