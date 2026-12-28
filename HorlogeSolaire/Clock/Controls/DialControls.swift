@@ -21,10 +21,10 @@ struct DialControls: View {
     var body: some View {
         ZStack {
             HStack {
-                controlButton("chevron.left", label: "Previous Dial",
+                controlButton("chevron.left", label: "Previous Slot",
                               visible: isVisible && showsChevrons, action: onPrevious)
                 Spacer()
-                controlButton("chevron.right", label: "Next Dial",
+                controlButton("chevron.right", label: "Next Slot",
                               visible: isVisible && showsChevrons, action: onNext)
             }
             VStack {

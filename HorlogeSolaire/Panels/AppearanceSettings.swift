@@ -80,7 +80,7 @@ private struct LookEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
-                Text("Dial:")
+                Text("Slot:")
                     .foregroundStyle(Palette.textDim)
                 Text(slot.displayTitle)
                     .fontWeight(.semibold)

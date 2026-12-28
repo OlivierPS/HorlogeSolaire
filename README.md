@@ -14,7 +14,7 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 - **Settings panel** with four tabs: Look (the displayed slot: time type, dial, day and night, sky ring and additional information), Explore (place and time), Slots (the list and its management) and Settings (Home location, black background, keep screen on).
 - **Places**: a Home location that you set once (from the device location, a city of the bundled list, or any coordinates), five remembered places, and an exploration mode to look at another location without changing your own. When you enter coordinates, the app tells you how far the nearest listed city is, and lets you reuse its name or its time zone.
 - **Time exploration**: fix a date and time to see how the dials behave on another day, for example at a solstice or an equinox.
-- **Optional displays, set separately for each slot**: dial name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
+- **Optional displays, set separately for each slot**: slot name, numeric readout, Latin hour name, date and weekday (in a window on the solar and legal dials, under the dial on the Latin one), legal time, twilight and golden hour label, place name, 24-hour sky strip and, on the legal time dial, second hand. The twilight and golden hour label is never shown by day or by night.
 - **Keep screen on**: an optional setting that prevents the display from going to sleep while the app is in the foreground.
 
 

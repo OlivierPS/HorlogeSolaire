@@ -48,11 +48,11 @@ struct ClockCommands: Commands {
                 .disabled(actions == nil)
         }
         // Menu Dial : ⌥⌘← et ⌥⌘→, indépendants de la disposition du clavier.
-        CommandMenu("Dial") {
-            Button("Next Dial") { actions?.nextDial() }
+        CommandMenu("Slot") {
+            Button("Next Slot") { actions?.nextDial() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                 .disabled(actions == nil)
-            Button("Previous Dial") { actions?.previousDial() }
+            Button("Previous Slot") { actions?.previousDial() }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
                 .disabled(actions == nil)
         }

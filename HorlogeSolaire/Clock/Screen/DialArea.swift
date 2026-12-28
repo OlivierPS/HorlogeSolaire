@@ -89,8 +89,8 @@ struct DialArea: View {
             .accessibilityLabel(slotTitle)
             .accessibilityValue(spokenValue)
             .accessibilityAddTraits(.updatesFrequently)
-            .accessibilityAction(named: "Next Dial") { onStep(1) }
-            .accessibilityAction(named: "Previous Dial") { onStep(-1) }
+            .accessibilityAction(named: "Next Slot") { onStep(1) }
+            .accessibilityAction(named: "Previous Slot") { onStep(-1) }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .overlay {

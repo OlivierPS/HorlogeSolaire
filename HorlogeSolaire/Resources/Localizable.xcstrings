@@ -548,22 +548,22 @@
         }
       }
     },
-    "Dial name" : {
+    "Slot name" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom du cadran"
+            "value" : "Nom du slot"
           }
         }
       }
     },
-    "Dial:" : {
+    "Slot:" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cadran :"
+            "value" : "Slot :"
           }
         }
       }
@@ -684,6 +684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remplir depuis"
+          }
+        }
+      }
+    },
+    "Slot" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot"
           }
         }
       }
@@ -1228,12 +1238,12 @@
         }
       }
     },
-    "Next Dial" : {
+    "Next Slot" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cadran suivant"
+            "value" : "Slot suivant"
           }
         }
       }
@@ -1384,12 +1394,12 @@
         }
       }
     },
-    "Previous Dial" : {
+    "Previous Slot" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cadran précédent"
+            "value" : "Slot précédent"
           }
         }
       }
