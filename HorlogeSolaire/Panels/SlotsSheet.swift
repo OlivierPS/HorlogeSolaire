@@ -10,8 +10,8 @@ import SolarCore
 
 /// La liste des slots, dans une sheet. Chaque modification passe par `ClockSlotStore` (jamais par
 /// `UserDefaults` directement) : le magasin persiste la liste et choisit le slot à afficher si besoin.
-/// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé), renommage
-/// et réordonnancement (l’ordre de la liste est celui du balayage).
+/// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé), renommage,
+/// réordonnancement (l’ordre de la liste est celui du balayage), ajout et duplication.
 ///
 /// La liste est un `ScrollView` et non un `List` : sur Mac, le premier clic sur un interrupteur dans
 /// un `List` de sheet était perdu (cycle de mise à jour du tableau AppKit).
@@ -29,12 +29,13 @@ struct SlotsSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 8) {
                 Text("Slots")
                     .font(.headline)
                     .foregroundStyle(Palette.ivory)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
+                newMenu
                 Button("Close") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .buttonStyle(.bordered)
@@ -51,7 +52,9 @@ struct SlotsSheet: View {
                             SlotRow(slot: slot, isDisplayed: slot.id == displayedID,
                                     placeName: placeName, isEditing: editingID == slot.id,
                                     isFirst: index == 0, isLast: index == slots.count - 1,
+                                    canDuplicate: store.list.canAdd,
                                     onRename: { editingID = slot.id },
+                                    onDuplicate: { duplicate(slot) },
                                     onMove: { move(slot, by: $0) },
                                     onEditingDone: { editingID = nil })
                                 .padding(.horizontal, 16)
@@ -72,6 +75,50 @@ struct SlotsSheet: View {
         #if os(macOS)
         .frame(minWidth: 360, minHeight: 420)
         #endif
+    }
+
+    /// « New » : un menu des types d’heure. Grisé au plafond du nombre de slots.
+    private var newMenu: some View {
+        Menu {
+            ForEach(TimeType.allCases, id: \.self) { type in
+                Button(String(localized: type.defaultTitle)) { add(type) }
+            }
+        } label: {
+            Label("New", systemImage: "plus")
+        }
+        .menuIndicator(.hidden)
+        .buttonStyle(.bordered)
+        .tint(Palette.gold)
+        .fixedSize()
+        .disabled(!store.list.canAdd)
+        .accessibilityLabel("New slot")
+        .accessibilityHint(store.list.canAdd
+                           ? Text(verbatim: "")
+                           : Text("Maximum of \(ClockSlotList.maxCount) slots"))
+    }
+
+    /// Ajoute un slot du type choisi, à la fin de la liste, et ouvre son éditeur de nom.
+    private func add(_ type: TimeType) {
+        guard let slot = store.add(timeType: type) else { return }
+        editingID = slot.id
+    }
+
+    /// Duplique un slot (juste après lui), le nomme « <nom> copy » et ouvre son éditeur de nom.
+    private func duplicate(_ source: ClockSlot) {
+        guard let copy = store.duplicate(id: source.id) else { return }
+        store.rename(id: copy.id, to: copyName(of: source))
+        editingID = copy.id
+    }
+
+    /// « <nom> copy », le nom d’origine raccourci par « … » si le total dépasse la longueur maximale.
+    private func copyName(of slot: ClockSlot) -> String {
+        let base = slot.displayTitle
+        let full = String(localized: "\(base) copy")
+        let overflow = full.count - SlotNameEditor.maxLength
+        guard overflow > 0, base.count > overflow + 1 else { return full }
+        let shortened = String(base.prefix(base.count - overflow - 1))
+            .trimmingCharacters(in: .whitespaces) + "…"
+        return String(localized: "\(shortened) copy")
     }
 
     /// Déplace un slot d’un cran (`step` : -1 vers le haut, 1 vers le bas) et annonce sa nouvelle position.
@@ -95,7 +142,10 @@ private struct SlotRow: View {
     let isEditing: Bool
     let isFirst: Bool
     let isLast: Bool
+    /// Faux au plafond du nombre de slots.
+    let canDuplicate: Bool
     let onRename: () -> Void
+    let onDuplicate: () -> Void
     /// -1 : monter d’un cran ; 1 : descendre d’un cran.
     let onMove: (Int) -> Void
     let onEditingDone: () -> Void
@@ -138,6 +188,8 @@ private struct SlotRow: View {
                     .disabled(slot.isActive && store.activeCount <= 1)
                 Menu {
                     Button("Rename…", systemImage: "pencil", action: onRename)
+                    Button("Duplicate", systemImage: "plus.square.on.square", action: onDuplicate)
+                        .disabled(!canDuplicate)
                     Divider()
                     Button("Move up", systemImage: "arrow.up") { onMove(-1) }
                         .disabled(isFirst)
