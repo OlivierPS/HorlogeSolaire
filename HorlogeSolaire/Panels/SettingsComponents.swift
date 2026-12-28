@@ -18,8 +18,8 @@ struct SettingsSectionTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Palette.textMid)
+            .font(.headline)
+            .foregroundStyle(Palette.ivory)
             .padding(.top, 4)
     }
 }

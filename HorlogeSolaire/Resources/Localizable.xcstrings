@@ -335,6 +335,9 @@
         }
       }
     },
+    "Collapsed" : {
+
+    },
     "Current time" : {
       "localizations" : {
         "fr" : {
@@ -527,6 +530,9 @@
           }
         }
       }
+    },
+    "Expanded" : {
+
     },
     "Exploration: the clock shows this place in real time. Main location is unchanged." : {
       "localizations" : {
