@@ -478,16 +478,6 @@
         }
       }
     },
-    "Display" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affichage"
-          }
-        }
-      }
-    },
     "Empty" : {
       "localizations" : {
         "fr" : {
@@ -544,6 +534,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exploration : l’horloge affiche ce lieu en temps réel. Le lieu principal n’est pas modifié."
+          }
+        }
+      }
+    },
+    "Explore" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exploration"
           }
         }
       }
@@ -683,6 +683,9 @@
           }
         }
       }
+    },
+    "Information" : {
+
     },
     "Invalid latitude (−90° to 90°)." : {
       "localizations" : {
@@ -1332,6 +1335,9 @@
         }
       }
     },
+    "Slots" : {
+
+    },
     "Solar" : {
       "localizations" : {
         "fr" : {
@@ -1604,16 +1610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour de la semaine"
-          }
-        }
-      }
-    },
-    "Whole app" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toute l’app"
           }
         }
       }

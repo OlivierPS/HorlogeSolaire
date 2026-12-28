@@ -1,0 +1,95 @@
+//
+//  DisplaySettings.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 28.12.2026.
+//
+
+import SwiftUI
+import SolarCore
+
+/// Affichages complémentaires optionnels, propres au slot affiché (section « Information » de l’onglet Look).
+struct DisplaySettings: View {
+    let slot: ClockSlot
+
+    var body: some View {
+        DialDisplayEditor(slot: slot)
+            .id("display.\(slot.id)")
+    }
+}
+
+private struct DialDisplayEditor: View {
+    let slot: ClockSlot
+    @AppStorage private var options: DialDisplay
+
+    init(slot: ClockSlot) {
+        self.slot = slot
+        _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
+    }
+
+    private var dial: TimeType { slot.timeType }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("Dial name", isOn: $options.flag(.description))
+            if dial.isLatin {
+                // Cadran latin : l’ordre de la colonne de l’horloge. La date se lit sous l’heure légale
+                // et comprend toujours le jour de la semaine.
+                Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
+                Toggle("Time readout", isOn: $options.flag(.readout))
+                Toggle("Legal time", isOn: $options.flag(.legalTime))
+                Toggle("Date", isOn: $options.dateShown)
+            } else {
+                // Autres cadrans : la date est dans le cadran.
+                if dial == .legal {
+                    Toggle("Second hand", isOn: $options.flag(.secondHand))
+                }
+                Toggle("Date", isOn: $options.dateShown)
+                Toggle("Weekday", isOn: $options.flag(.weekday))
+                    .disabled(options.contains(.dateHidden))
+                    .padding(.leading, 12)
+                Toggle("Time readout", isOn: $options.flag(.readout))
+                if dial != .legal {
+                    Toggle("Legal time", isOn: $options.flag(.legalTime))
+                }
+            }
+            Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
+            Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
+            Toggle("Place", isOn: $options.flag(.place))
+        }
+        .toggleStyle(.trailingSwitch)
+        .tint(Palette.gold)
+    }
+}
+
+private extension Binding where Value == DialDisplay {
+    /// Expose une option de l’`OptionSet` comme un Bool pour un `Toggle`.
+    func flag(_ option: DialDisplay) -> Binding<Bool> {
+        Binding<Bool>(
+            get: { wrappedValue.contains(option) },
+            set: { on in
+                if on { wrappedValue.insert(option) } else { wrappedValue.remove(option) }
+            })
+    }
+    /// Variante inversée de `flag` : vrai quand l’option est absente.
+    func absent(_ option: DialDisplay) -> Binding<Bool> {
+        Binding<Bool>(
+            get: { !wrappedValue.contains(option) },
+            set: { on in
+                if on { wrappedValue.remove(option) } else { wrappedValue.insert(option) }
+            })
+    }
+    /// Quantième affiché. Éteint, il éteint aussi le jour de la semaine, qui en dépend.
+    var dateShown: Binding<Bool> {
+        Binding<Bool>(
+            get: { !wrappedValue.contains(.dateHidden) },
+            set: { on in
+                if on {
+                    wrappedValue.remove(.dateHidden)
+                } else {
+                    wrappedValue.insert(.dateHidden)
+                    wrappedValue.remove(.weekday)
+                }
+            })
+    }
+}

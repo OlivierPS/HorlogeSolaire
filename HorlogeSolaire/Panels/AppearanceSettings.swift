@@ -9,8 +9,8 @@
 import SwiftUI
 import SolarCore
 
-/// Apparence : aiguilles, indicateur jour/nuit, anneau du ciel. Propre au slot affiché,
-/// sauf « Black background » et les réglages de l’app, qui valent pour toute l’app.
+/// Apparence et informations affichées, propres au slot affiché : aiguilles, indicateur jour/nuit,
+/// anneau du ciel, éléments autour du cadran. Les réglages de toute l’app sont dans `AppSettings`.
 struct AppearanceSettings: View {
     let slot: ClockSlot
 
@@ -32,9 +32,7 @@ private struct LookEditor: View {
     @AppStorage private var ringUpTo: TwilightLimit
     @AppStorage private var cycleHours: CycleHours
     @AppStorage private var zeroPosition: ZeroPosition
-    @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage private var twoHands: Bool
-    @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
     init(slot: ClockSlot) {
         self.slot = slot
@@ -125,13 +123,8 @@ private struct LookEditor: View {
 
             Divider()
                 .overlay(Palette.rule)
-            SettingsSectionTitle("Whole app")
-            Toggle("Black background", isOn: $blackBackground)
-            ActiveDialsList()
-            Toggle("Keep screen on", isOn: $keepAwake)
-            #if os(iOS)
-            AboutRow()
-            #endif
+            SettingsSectionTitle("Information")
+            DisplaySettings(slot: slot)
         }
         .toggleStyle(.trailingSwitch)
         .tint(Palette.gold)
