@@ -11,11 +11,16 @@ import SolarCore
 import CoreLocation
 
 /// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton « Go ».
-/// Les boutons de remplissage (Greenwich, My location, Cities…, Find nearby city) renseignent les champs
-/// qu’ils connaissent en écrasant la saisie ; ceux qu’ils ont changés clignotent brièvement.
-/// « Find nearby city » remplit les quatre champs comme si la ville avait été choisie dans « Cities… ».
+/// Les boutons de remplissage (Greenwich, My location, Cities…) renseignent les champs qu’ils connaissent
+/// en écrasant la saisie ; ceux qu’ils ont changés clignotent brièvement.
 /// « Find nearby city » et « Use device time zone » ne sont proposés que lorsque les coordonnées
 /// ont été modifiées à la main depuis le dernier remplissage.
+///
+/// « Find nearby city » et « My location » cherchent la ville la plus proche et gardent les coordonnées.
+/// À `NearestCity.exactDistanceKm` ou moins, la ville tient lieu du lieu : son nom (et, pour « Find nearby
+/// city », son fuseau) est repris sans rien demander. Au-delà, le message donne la distance et l’écart de
+/// temps solaire, et l’utilisateur choisit : la ville entière, son fuseau, ou son nom entre parenthèses
+/// (ce n’est pas le nom exact du lieu).
 struct PlaceEntryZone: View {
     @Binding var draft: PlaceDraft
     /// Lieu actuellement affiché sur l’horloge : « Go » est grisé quand la saisie est déjà affichée.
@@ -35,11 +40,6 @@ struct PlaceEntryZone: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Field: Hashable { case name, latitude, longitude, timeZone }
-
-    /// Une ville est « proche » selon `NearestCity.proximity(longitudeDeg:)` (SolarCore).
-    private static func isNearby(_ match: NearestCity, longitude: Double) -> Bool {
-        match.isNearby(longitudeDeg: longitude)
-    }
 
     private static let zoneIDs = TimeZone.knownTimeZoneIdentifiers.sorted()
 
@@ -226,32 +226,61 @@ struct PlaceEntryZone: View {
 
     // MARK: Résultat
 
+    /// La ville la plus proche des coordonnées, quand elle est à plus de `NearestCity.exactDistanceKm` :
+    /// de quoi informer l’utilisateur et lui laisser le choix.
+    private struct CityOffer {
+        let city: City
+        let km: Double
+        let solarMinutes: Double
+
+        init(match: NearestCity, longitude: Double) {
+            city = match.city
+            km = match.distanceKm
+            solarMinutes = match.solarMinutesDifference(longitudeDeg: longitude)
+        }
+
+        /// Le nom entre parenthèses : ce n’est pas le nom exact du lieu.
+        var parenthesizedName: String { "(\(city.name))" }
+
+        var message: LocalizedStringKey {
+            let distance = formattedDistance(km)
+            let minutes = Int(solarMinutes.rounded())
+            if minutes == 0 {
+                return "The nearest listed city, \(city.name), is \(distance) away; its solar time is nearly the same."
+            }
+            return "The nearest listed city, \(city.name), is \(distance) away; its solar time differs by \(minutes) min."
+        }
+    }
+
     /// Résultat de « Find nearby city » et de « My location ».
     private enum FindResult {
-        case found(city: String, km: Int)
-        case far(city: String, km: Int)
-        case located(city: String?, km: Int)
+        /// « Find nearby city », ville à 5 km ou moins : nom et fuseau repris.
+        case found(city: String, km: Double)
+        /// « My location » : `city` est la ville dont le nom a été repris (à 5 km ou moins), nil sinon.
+        case located(city: String?, km: Double)
+        /// Ville à plus de 5 km : l’utilisateur choisit. `fromDevice` : l’offre suit « My location ».
+        case offer(CityOffer, fromDevice: Bool)
         case unavailable
         case locationDenied
         case locationFailed
 
         var isWarning: Bool {
             switch self {
-            case .found, .located: false
-            case .far, .unavailable, .locationDenied, .locationFailed: true
+            case .found, .located, .offer: false
+            case .unavailable, .locationDenied, .locationFailed: true
             }
         }
 
         var message: LocalizedStringKey {
             switch self {
             case let .found(city, km):
-                "Filled from \(city), the nearest listed city, \(km) km away."
-            case let .far(city, km):
-                "The nearest listed city, \(city), is \(km) km away: too far to be used."
+                "Name and time zone taken from \(city), the nearest listed city, \(formattedDistance(km)) away."
             case let .located(city?, km):
-                "Position set; time zone taken from this device. Nearest listed city: \(city), \(km) km."
+                "Position set; time zone taken from this device. Name taken from \(city), \(formattedDistance(km)) away."
             case .located:
                 "Position set; time zone taken from this device."
+            case let .offer(offer, _):
+                offer.message
             case .unavailable:
                 "City data unavailable."
             case .locationDenied:
@@ -265,11 +294,61 @@ struct PlaceEntryZone: View {
     @ViewBuilder
     private var findMessage: some View {
         if let findResult {
-            Text(findResult.message)
-                .font(.caption)
-                .foregroundStyle(findResult.isWarning ? Color.orange.opacity(0.9) : Palette.textDim)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                if case .offer(_, fromDevice: true) = findResult {
+                    resultText("Position set; time zone taken from this device.", warning: false)
+                }
+                resultText(findResult.message, warning: findResult.isWarning)
+                if case let .offer(offer, _) = findResult {
+                    offerButtons(offer)
+                }
+            }
         }
+    }
+
+    private func resultText(_ key: LocalizedStringKey, warning: Bool) -> some View {
+        Text(key)
+            .font(.caption)
+            .foregroundStyle(warning ? Color.orange.opacity(0.9) : Palette.textDim)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func offerButtons(_ offer: CityOffer) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { cityButton(offer); zoneButton(offer); nameButton(offer) }
+            VStack(alignment: .leading, spacing: 8) { cityButton(offer); zoneButton(offer); nameButton(offer) }
+        }
+        .goldBordered()
+        .lineLimit(1)
+    }
+
+    /// La ville entière, comme si elle avait été choisie dans « Cities… ».
+    private func cityButton(_ offer: CityOffer) -> some View {
+        Button {
+            commit { $0.fill(offer.city.placeRecord) }
+            findAnchor = draft.coordinateKey
+            findResult = nil
+        } label: {
+            Label("Use this city", systemImage: "building.2")
+        }
+    }
+
+    private func zoneButton(_ offer: CityOffer) -> some View {
+        Button {
+            commit { $0.timeZoneID = offer.city.timeZoneIdentifier }
+        } label: {
+            Label("Use its time zone", systemImage: "globe")
+        }
+        .disabled(draft.timeZoneID == offer.city.timeZoneIdentifier)
+    }
+
+    private func nameButton(_ offer: CityOffer) -> some View {
+        Button {
+            commit { $0.name = offer.parenthesizedName }
+        } label: {
+            Label("Use its name", systemImage: "tag")
+        }
+        .disabled(draft.name == offer.parenthesizedName)
     }
 
     private func clearResultIfCoordinatesChanged() {
@@ -311,9 +390,9 @@ struct PlaceEntryZone: View {
         await CityCatalog.load()?.nearest(latitudeDeg: latitude, longitudeDeg: longitude)
     }
 
-    /// Remplit les quatre champs avec la ville de la base la plus proche, comme si elle avait été choisie
-    /// dans « Cities… », si elle est « proche » (voir `isNearby`). Sinon les champs ne changent pas.
-    /// Une fois la ville reprise, le bouton disparaît (les coordonnées comptent comme remplies).
+    /// Cherche la ville la plus proche des coordonnées saisies, qui restent telles quelles. À
+    /// `NearestCity.exactDistanceKm` ou moins, le nom et le fuseau de la ville sont repris ; au-delà,
+    /// l’utilisateur est informé de la distance et de l’écart de temps solaire, et choisit.
     private func findNearbyCity() {
         guard let latitude = working?.latitudeDeg, let longitude = working?.longitudeDeg else { return }
         isFinding = true
@@ -324,20 +403,21 @@ struct PlaceEntryZone: View {
                 findResult = .unavailable
                 return
             }
-            let km = Int(match.distanceKm.rounded())
-            guard Self.isNearby(match, longitude: longitude) else {
-                findResult = .far(city: match.city.name, km: km)
-                return
+            if match.isExact {
+                commit { updated in
+                    updated.name = match.city.name
+                    updated.timeZoneID = match.city.timeZoneIdentifier
+                }
+                findResult = .found(city: match.city.name, km: match.distanceKm)
+            } else {
+                findResult = .offer(CityOffer(match: match, longitude: longitude), fromDevice: false)
             }
-            commit { $0.fill(match.city.placeRecord) }
-            findAnchor = draft.coordinateKey
-            findResult = .found(city: match.city.name, km: km)
         }
     }
 
     /// Position actuelle : renseigne les quatre champs d’après la position, en écrasant la saisie :
-    /// fuseau de l’appareil, et nom de la ville proche (voir `isNearby`).
-    /// Sans ville assez proche, le nom reste vide.
+    /// fuseau de l’appareil, et nom de la ville la plus proche si elle est à `NearestCity.exactDistanceKm`
+    /// ou moins (sinon le nom reste vide et l’utilisateur choisit, comme pour « Find nearby city »).
     private func useMyLocation() {
         isLocating = true
         findResult = nil
@@ -348,16 +428,22 @@ struct PlaceEntryZone: View {
                 let latitude = location.coordinate.latitude
                 let longitude = location.coordinate.longitude
                 let match = await nearestCity(to: latitude, longitude)
-                let nearCity = match.flatMap { Self.isNearby($0, longitude: longitude) ? $0.city : nil }
+                let exactCity = match.flatMap { $0.isExact ? $0.city : nil }
                 commit { updated in
                     updated.latitudeText = PlaceDraft.decimal(latitude)
                     updated.longitudeText = PlaceDraft.decimal(longitude)
                     updated.timeZoneID = TimeZone.current.identifier
-                    updated.name = nearCity?.name ?? ""
+                    updated.name = exactCity?.name ?? ""
                     updated.markCoordinatesFilled()
                 }
                 findAnchor = draft.coordinateKey
-                findResult = .located(city: match?.city.name, km: Int((match?.distanceKm ?? 0).rounded()))
+                if let match {
+                    findResult = match.isExact
+                        ? .located(city: match.city.name, km: match.distanceKm)
+                        : .offer(CityOffer(match: match, longitude: longitude), fromDevice: true)
+                } else {
+                    findResult = .located(city: nil, km: 0)
+                }
             } catch LocationFetcher.Failure.denied {
                 findResult = .locationDenied
             } catch {
@@ -365,6 +451,15 @@ struct PlaceEntryZone: View {
             }
         }
     }
+}
+
+/// Distance dans l’unité de la langue de l’utilisateur (km ou miles) : sans décimale, sauf sous 10 km.
+private func formattedDistance(_ km: Double) -> String {
+    let digits: FloatingPointFormatStyle<Double> = km < 10
+        ? .number.precision(.fractionLength(0...1))
+        : .number.precision(.fractionLength(0))
+    return Measurement(value: km, unit: UnitLength.kilometers)
+        .formatted(.measurement(width: .abbreviated, usage: .road, numberFormatStyle: digits))
 }
 
 private extension View {

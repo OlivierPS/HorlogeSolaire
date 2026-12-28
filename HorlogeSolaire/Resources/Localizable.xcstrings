@@ -689,6 +689,7 @@
       }
     },
     "Filled from %@, the nearest listed city, %lld km away." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -780,6 +781,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masquer les détails"
+          }
+        }
+      }
+    },
+    "Home location" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domicile"
+          }
+        }
+      }
+    },
+    "Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le domicile est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Domicile."
           }
         }
       }
@@ -1034,26 +1055,6 @@
         }
       }
     },
-    "Home location" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domicile"
-          }
-        }
-      }
-    },
-    "Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le domicile est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Domicile."
-          }
-        }
-      }
-    },
     "Manage slots…" : {
       "localizations" : {
         "fr" : {
@@ -1160,6 +1161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom (facultatif)"
+          }
+        }
+      }
+    },
+    "Name and time zone taken from %@, the nearest listed city, %@ away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom et fuseau horaire repris de %@, la ville la plus proche, à %@."
           }
         }
       }
@@ -1360,7 +1371,18 @@
         }
       }
     },
+    "Position set; time zone taken from this device. Name taken from %@, %@ away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position définie ; fuseau horaire repris de cet appareil. Nom repris de %@, à %@."
+          }
+        }
+      }
+    },
     "Position set; time zone taken from this device. Nearest listed city: %@, %lld km." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1698,7 +1720,28 @@
         }
       }
     },
+    "The nearest listed city, %@, is %@ away; its solar time differs by %lld min." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ville la plus proche, %@, est à %@ ; son heure solaire diffère de %lld min."
+          }
+        }
+      }
+    },
+    "The nearest listed city, %@, is %@ away; its solar time is nearly the same." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ville la plus proche, %@, est à %@ ; son heure solaire est presque la même."
+          }
+        }
+      }
+    },
     "The nearest listed city, %@, is %lld km away: too far to be used." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1860,6 +1903,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser le fuseau de l’appareil."
+          }
+        }
+      }
+    },
+    "Use its name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser son nom"
+          }
+        }
+      }
+    },
+    "Use its time zone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser son fuseau horaire"
+          }
+        }
+      }
+    },
+    "Use this city" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser cette ville"
           }
         }
       }
