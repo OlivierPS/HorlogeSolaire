@@ -350,7 +350,7 @@ Relevés à la lecture du code, sans conséquence fonctionnelle.
 - `ScreenshotClock` : à retirer ou à garder derrière un drapeau de compilation avant la publication.
 - Anciens lecteurs « par type d’heure » : `DialLook.stored(for: TimeType)`, `DialLook.key(_:for: TimeType)`, `DialDisplay.stored(for: TimeType)`, `DialDisplay.key(for: TimeType)` et `TimeType.settingsGroup` ne servent plus qu’aux migrations (`SlotSettingsKeys.legacySnapshot`, `SkyZonesMigration`, `LegacyDialMigration`) et à leurs tests. À retirer le jour où l’on abandonnera la reprise des réglages de la version 1.
 - `ContentView` observe le magasin (`store.currentSlot`) : à chaque balayage, il recrée `ClockScreen(initialSlot:)`, ce qui relit une fois les réglages du slot, sans effet visible. Une copie non observée du dernier slot affiché l’éviterait, si on le juge utile.
-- Vocabulaire « dial » encore employé pour un slot ou un type d’heure : `ClockScreen.dial`, `ActiveDialsList` (« Active dials »), `DialControls`, `ClockCommands` (menu « Dial », « Next Dial »), `ClockInput.init(…dial:layout:)`, `LegacyDialMigration`. À traiter avec l’interface de gestion des slots.
+- Vocabulaire « dial » encore employé pour un slot ou un type d’heure : `ClockScreen.dial`, `DialControls`, `ClockCommands` (menu « Dial », « Next Dial »), les actions VoiceOver « Next Dial » et « Previous Dial » de `DialArea`, `ClockInput.init(…dial:layout:)`, `LegacyDialMigration`, et la ligne « Dial: » en tête de Look. À traiter avec la révision du vocabulaire de l’interface.
 
 ## 10. Pour la suite
 
@@ -368,7 +368,7 @@ Ce lexique fixe le vocabulaire de la version 2. La colonne « État » dit ce qu
 | --- | --- | --- | --- |
 | **Dial** | Cadran | L’objet qu’on lit, comme une montre ou une horloge réelle, indépendant de l’heure qu’il affiche : un design (avec sa variante), un jeu d’aiguilles, un nombre d’aiguilles, 12 h ou 24 h et, en 24 h, la position du zéro. Le terme est aujourd’hui encore employé pour un `TimeType`. | Sens cible ; non séparé dans le code |
 | **Time type** | Type d’heure | Ce que le cadran affiche : `TimeType` (`trueSolar`, `meanSolar`, `latin`, `legal`). Il combine deux axes : le système d’heures (normales ou latines) et l’échelle de temps (solaire vraie, solaire moyenne, légale). | Existe (`TimeType`) |
-| **Slot** | Emplacement | Une entrée de la liste que l’on parcourt : un cadran, un type d’heure, l’anneau du ciel, le début de la nuit, les indications, un nom facultatif et un lieu facultatif. | Existe (modèle, liste, magasin, migration, écran et panneaux) ; interface de gestion à venir |
+| **Slot** | Slot (emplacement) | Une entrée de la liste que l’on parcourt : un cadran, un type d’heure, l’anneau du ciel, le début de la nuit, les indications, un nom facultatif (texte libre de l’utilisateur) et un lieu facultatif. Le mot « slot » désigne tout ce qui est affiché : le cadran et ses indications complémentaires. | Existe (modèle, liste, magasin, migration, écran, panneaux et interface de gestion) |
 | **Design** | Design | Le dessin choisi dans le catalogue (`designID`). Facultativement bitmap ou dessiné ; il déclare les mises en page qu’il supporte (12 h ou 24 h, nombre d’aiguilles, positions du zéro). | `designID` stocké dans le slot ; ignoré par le dessin |
 | **Hands** | Aiguilles | Le jeu d’aiguilles (`handsID`, `nil` = jeu par défaut du design). À distinguer du nombre d’aiguilles (une ou deux), qui relève de la mise en page du cadran. Remplacera `HandStyle` (`clock.handStyle`). | `handsID` stocké dans le slot ; ignoré par le dessin (`HandStyle` reste en usage) |
 | **Variant** | Variante | Le jeu de couleurs de jour d’un design (`variantID`). | `variantID` stocké dans le slot ; ignoré par le dessin |
@@ -379,8 +379,11 @@ Ce lexique fixe le vocabulaire de la version 2. La colonne « État » dit ce qu
 | **Night starts at** | Début de la nuit | `NightStart` : l’instant où l’indicateur jour/nuit et la version du cadran passent à la nuit. N’agit ni sur l’anneau ni sur `ClockState.isDaytime`. Absent de l’interface et ignoré par le code pour le latin. | Existe |
 | **Sky ring** | Anneau du ciel | L’anneau de zones colorées (heure dorée, crépuscules) autour du cadran : `SkyRingConfig`, `SkyRingCalculator`. | Existe |
 | **Sky strip** | Bande du ciel | La bande de 24 h sous le cadran (`SkyStripCalculator`, `DialDisplay.skyStrip`). Toujours complète ; indépendante de l’anneau. | Existe |
+| **Additional information** | Informations complémentaires | Les indications autour du cadran (nom du slot, lecture numérique, heure légale, date, condition du ciel, lieu, bande du ciel, trotteuse), réglées pour chaque slot : `DialDisplay`. Section de Look. | Existe |
 | **Transition duration** | Durée de la transition | `RingTransitionDuration` : la durée du fondu d’apparition et de disparition de l’anneau en Near twilight (clé `ring.margin`). | Existe |
 
 Le mot « slot » a aussi servi pour les trois mémoires de lieux (`PlaceMemory`) : le nom du test `PlaceMemorySlotsTests` en garde la trace. Dans ce document et dans le code récent, « slot » ne désigne que `ClockSlot`.
+
+Règle de vocabulaire de l’interface : ce qui est affiché (le cadran et ses indications complémentaires) s’appelle un **slot**, jamais « clock » ni « horloge ». Seule l’exploration emploie ce mot, dans son sens propre (« Changing the time freezes the clock »). Le nom d’un slot n’est pas une information de l’app : c’est un texte libre, dont l’utilisateur garde la cohérence (voir « Gérer les slots dans l’interface »).
 
 Mots de l’anneau : **Show ring** (`RingVisibility` : Never, Near twilight, Always), **Golden hour** (`showsGoldenHour`) et **Up to** (`TwilightLimit`, le crépuscule le plus sombre affiché).
