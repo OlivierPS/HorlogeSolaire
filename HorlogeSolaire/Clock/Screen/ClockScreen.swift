@@ -59,12 +59,8 @@ struct ClockScreen: View {
     private var showDescription: Bool { options.contains(.description) }
     private var showReadout: Bool { options.contains(.readout) }
     private var showLegalTime: Bool { options.contains(.legalTime) }
-    private var showCondition: Bool { options.contains(.condition) }
-    private var showPlace: Bool { options.contains(.place) }
-    private var showSkyStrip: Bool { options.contains(.skyStrip) }
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
-    private var showLatinName: Bool { !options.contains(.latinNameHidden) }
     /// Le jour de la semaine suit la date. Sous le cadran latin, la date s’affiche toujours avec son jour.
     private var showWeekday: Bool { showDate && (dial.isLatin || options.contains(.weekday)) }
 
@@ -104,19 +100,7 @@ struct ClockScreen: View {
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
-    // MARK: - Tailles de texte (Dynamic Type)
-
-    /// Tailles de départ des textes de l’horloge. Elles suivent le réglage « Larger Text » (iOS, iPadOS).
-    /// Sur Mac, SwiftUI n’a pas de Dynamic Type : elles restent fixes.
-    /// Lecture de l’heure (option « Time readout ») : l’heure, et le nom de l’heure latine, qui passe en titre
-    /// quand les deux sont affichés.
-    @ScaledMetric(relativeTo: .largeTitle) private var readoutSize = 28
-    @ScaledMetric(relativeTo: .title2) private var latinHourSize = 24
-    /// Informations textuelles : nom du slot, heure légale, condition du ciel.
-    @ScaledMetric(relativeTo: .subheadline) private var infoSize = 16
-    /// Informations secondaires : lieu, date explorée, boutons de retour.
-    @ScaledMetric(relativeTo: .footnote) private var labelSize = 14
-    @ScaledMetric(relativeTo: .caption2) private var iconSize = 12
+    // MARK: - Tailles de mise en page (Dynamic Type)
 
     /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
     @ScaledMetric(relativeTo: .subheadline) private var minClockHeight = 420
@@ -278,9 +262,16 @@ struct ClockScreen: View {
                     ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
                     : AnyLayout(VStackLayout(spacing: 12))
                 layout {
-                    clockColumn(state: state, ring: ring, secondHand: secondHand, legalTime: legalTime,
-                                strip: strip, condition: shownCondition, dayOfMonth: dayOfMonth,
-                                weekday: weekday, dateLine: dateLine, compact: short)
+                    ClockColumn(state: state, strip: strip, condition: shownCondition,
+                                legalTime: legalTime, dateLine: dateLine, compact: short,
+                                options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
+                                title: slot.displayTitle, titleShown: showDescription || titleVisible,
+                                placeName: activePlace.label,
+                                onEndExploration: endExploration,
+                                onEndTimeExploration: endTimeExploration) {
+                        dialArea(state: state, ring: ring, secondHand: secondHand,
+                                 dayOfMonth: dayOfMonth, weekday: weekday)
+                    }
                     if let openPanel {
                         // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
                         // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
@@ -316,125 +307,7 @@ struct ClockScreen: View {
         }
     }
 
-    // MARK: - Colonne de l’horloge
-
-    /// Le cadran et tout ce qui l’entoure, de haut en bas : nom, cadran, heure, heure légale,
-    /// condition du ciel, bande du ciel, lieu, date explorée, boutons de retour.
-    /// `compact` réduit la bande du ciel quand la hauteur manque.
-    private func clockColumn(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
-                             legalTime: String?, strip: SkyStrip?, condition: SkyCondition?,
-                             dayOfMonth: Int?, weekday: Int?, dateLine: String?,
-                             compact: Bool) -> some View {
-        VStack(spacing: 8) {
-            TitleLabel(title: slot.displayTitle, isShown: showDescription || titleVisible)
-            dialArea(state: state, ring: ring, secondHand: secondHand, dayOfMonth: dayOfMonth,
-                     weekday: weekday)
-            let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
-            let nameShown = showLatinName && latinName != nil
-            if showReadout || nameShown {
-                VStack(spacing: 2) {
-                    if nameShown, let latinName {
-                        Text(latinName)
-                            .font(.system(size: latinHourSize, design: .serif))
-                            .italic()
-                            .foregroundStyle(Palette.gold)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    if showReadout {
-                        Text(state.displayText)
-                            .font(.system(size: nameShown ? infoSize : readoutSize, weight: .light))
-                            .monospacedDigit()
-                            .foregroundStyle(nameShown ? Palette.textMid : Palette.gold)
-                    }
-                }
-                .transition(.opacity)
-            }
-            if let legalTime, !(isExploring || isTimeFixed) {
-                Text(verbatim: legalTime)
-                    .font(.system(size: infoSize))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.textMid)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .transition(.opacity)
-            }
-            if let dateLine {
-                Text(verbatim: dateLine)
-                    .font(.system(size: infoSize))
-                    .foregroundStyle(Palette.textMid)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .transition(.opacity)
-            }
-            if showCondition, let condition {
-                Text(String(localized: condition.title))
-                    .font(.system(size: infoSize))
-                    .foregroundStyle(Palette.textMid)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .transition(.opacity)
-            }
-            if showSkyStrip, let strip {
-                SkyStripView(strip: strip, showLatinMarks: state.effectiveStyle != .solar,
-                             maxWidth: compact ? 300 : 560)
-                    .padding(.top, compact ? 0 : 4)
-                    .transition(.opacity)
-            }
-            if showPlace || isExploring {
-                PlaceLabel(label: activePlace.label, isExploring: isExploring)
-                    .transition(.opacity)
-            }
-            // En exploration : date et heure légale, juste sous le lieu.
-            if let legalTime, isExploring || isTimeFixed {
-                HStack(spacing: 4) {
-                    Image(systemName: "calendar.badge.clock")
-                        .font(.system(size: iconSize))
-                        .accessibilityHidden(true)
-                    Text(verbatim: legalTime)
-                        .monospacedDigit()
-                }
-                .font(.system(size: labelSize))
-                .foregroundStyle(Palette.gold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .transition(.opacity)
-            }
-            if isExploring || isTimeFixed {
-                HStack(spacing: 8) {
-                    if isExploring {
-                        Button(action: endExploration) {
-                            Label("Back to main location", systemImage: "arrow.uturn.backward")
-                        }
-                    }
-                    if isTimeFixed {
-                        Button(action: endTimeExploration) {
-                            Label("Back to now", systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                }
-                .font(.system(size: labelSize))
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .tint(Palette.gold)
-                .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Le texte grandit avec le réglage de l’utilisateur, mais pas au point d’écraser le cadran.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        // Apparition et disparition en fondu quand un élément est activé ou désactivé.
-        .animation(.easeInOut(duration: 0.3), value: showReadout)
-        .animation(.easeInOut(duration: 0.3), value: showCondition)
-        .animation(.easeInOut(duration: 0.3), value: showSkyStrip)
-        .animation(.easeInOut(duration: 0.3), value: showPlace)
-        .animation(.easeInOut(duration: 0.3), value: isExploring)
-        .animation(.easeInOut(duration: 0.3), value: isTimeFixed)
-        .animation(.easeInOut(duration: 0.3), value: showLegalTime)
-        .animation(.easeInOut(duration: 0.3), value: condition != nil)
-        .animation(.easeInOut(duration: 0.3), value: showLatinName)
-        .animation(.easeInOut(duration: 0.3), value: dateLine != nil)
-    }
+    // MARK: - Fin de l’exploration
 
     private func endExploration() {
         withAnimation(.easeInOut(duration: 0.3)) {
