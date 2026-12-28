@@ -123,10 +123,24 @@
       }
     },
     "About this slot" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de ce slot"
+          }
+        }
+      }
     },
     "Actions for %@" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions pour %@"
+          }
+        }
+      }
     },
     "Active slots" : {
       "localizations" : {
@@ -252,7 +266,14 @@
       "shouldTranslate" : false
     },
     "Cancel" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
     },
     "Changing the date keeps the clock running. Changing the time freezes it." : {
       "localizations" : {
@@ -1034,7 +1055,14 @@
       }
     },
     "Name" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
     },
     "Name (optional)" : {
       "localizations" : {
@@ -1253,10 +1281,24 @@
       }
     },
     "Rename" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        }
+      }
     },
     "Rename…" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer…"
+          }
+        }
+      }
     },
     "Right" : {
       "localizations" : {
@@ -1557,7 +1599,14 @@
       }
     },
     "Time type" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type d’heure"
+          }
+        }
+      }
     },
     "Time zone" : {
       "localizations" : {
@@ -1655,6 +1704,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jusqu’au crépuscule"
+          }
+        }
+      }
+    },
+    "Use as name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser comme nom"
           }
         }
       }

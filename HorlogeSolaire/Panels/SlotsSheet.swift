@@ -202,9 +202,17 @@ private struct SlotNameEditor: View {
 
     private var reminder: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("About this slot")
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.textDim)
+            HStack {
+                Text("About this slot")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Palette.textDim)
+                Spacer(minLength: 8)
+                Button("Use as name", action: useSummary)
+                    .buttonStyle(.borderless)
+                    .tint(Palette.gold)
+                    .padding(.vertical, 6)
+                    .disabled(draft == summary)
+            }
             line("Time type", String(localized: slot.timeType.defaultTitle))
             line("Place", placeName)
         }
@@ -219,6 +227,25 @@ private struct SlotNameEditor: View {
                 .foregroundStyle(Palette.textMid)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// « Type d’heure · lieu », le lieu raccourci par « … » si le total dépasse `maxLength`.
+    private var summary: String {
+        let type = String(localized: slot.timeType.defaultTitle)
+        let separator = " · "
+        guard !placeName.isEmpty else { return type }
+        let room = Self.maxLength - type.count - separator.count
+        guard room > 1 else { return String(type.prefix(Self.maxLength)) }
+        let place = placeName.count > room
+            ? String(placeName.prefix(room - 1)).trimmingCharacters(in: .whitespaces) + "…"
+            : placeName
+        return type + separator + place
+    }
+
+    /// Remplace le champ par le résumé. Rien n’est enregistré avant « Rename » : « Cancel » rend l’ancien nom.
+    private func useSummary() {
+        draft = summary
+        isFocused = true
     }
 
     private func commit() {
