@@ -286,10 +286,16 @@ struct ClockScreen: View {
                     if let openPanel {
                         // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
                         // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
-                        panelColumn(openPanel, details: details,
+                        PanelColumn(panel: openPanel, details: details,
                                     autoDetails: (wide ? geo.size.height
                                                        : geo.size.height - minClockHeight - 12)
-                                        >= settingsTab.panelsNeededHeight * panelsScale)
+                                        >= settingsTab.panelsNeededHeight * panelsScale,
+                                    isExploring: isExploring, isTimeFixed: isTimeFixed,
+                                    slot: slot, memory: $memory, exploration: $exploration,
+                                    timeExploration: $timeExploration,
+                                    timeZone: activePlace.timeZone ?? .current,
+                                    settingsTab: $settingsTab,
+                                    onClose: { toggle(openPanel) })
                             .id(openPanel)
                             .frame(width: wide ? 300 : nil)
                             // Écran étroit : le panneau ne s’étire pas sur toute la largeur (libellés et
@@ -586,29 +592,6 @@ struct ClockScreen: View {
         } else {
             revealControls()
         }
-    }
-
-    /// Colonne des panneaux. En exploration (lieu ou temps), Details accompagne Settings pour voir les écarts,
-    /// s’il y a assez de place (`autoDetails`). Sinon, le bouton ⓘ le montre à la place de Settings.
-    @ViewBuilder
-    private func panelColumn(_ panel: SidePanel, details: TimeDetails, autoDetails: Bool) -> some View {
-        VStack(spacing: 12) {
-            if panel == .details || (autoDetails && (isExploring || isTimeFixed)) {
-                DetailsPanel(details: details,
-                             onClose: nil)
-            }
-            if panel == .settings {
-                SettingsPanel(slot: slot, memory: $memory, exploration: $exploration,
-                              timeExploration: $timeExploration,
-                              timeZone: activePlace.timeZone ?? .current,
-                              tab: $settingsTab)
-            }
-        }
-        // Un tap dans un panneau ne le ferme pas : il ne remonte pas au tap de l’écran.
-        .contentShape(Rectangle())
-        .onTapGesture {}
-        // VoiceOver (geste « Escape ») : ferme le panneau.
-        .accessibilityAction(.escape) { toggle(panel) }
     }
 
     /// step > 0 : slot actif suivant (la vue entre par la droite) ; step < 0 : précédent.
