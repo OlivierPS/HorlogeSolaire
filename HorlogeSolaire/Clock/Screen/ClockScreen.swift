@@ -92,9 +92,6 @@ struct ClockScreen: View {
     /// Apparence propre au slot affiché (voir `DialLook`), relue quand le slot ou les préférences changent.
     @State private var look: DialLook
 
-    private var dayNight: DayNightStyle { look.dayNight }
-    private var handStyle: HandStyle { look.handStyle }
-    private var dialBackground: DialBackground { look.dialBackground }
 
     // Réglages valables pour toute l’app.
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
@@ -269,8 +266,14 @@ struct ClockScreen: View {
                                 placeName: activePlace.label,
                                 onEndExploration: endExploration,
                                 onEndTimeExploration: endTimeExploration) {
-                        dialArea(state: state, ring: ring, secondHand: secondHand,
-                                 dayOfMonth: dayOfMonth, weekday: weekday)
+                        DialArea(state: state, ring: ring, secondHand: secondHand,
+                                 dayOfMonth: dayOfMonth, weekday: weekday,
+                                 look: look, slotID: slot.id, slotTitle: slot.displayTitle,
+                                 dialOpacity: dialOpacity, slideEdge: slideEdge,
+                                 controlsShown: controlsShown, openPanel: openPanel,
+                                 showsChevrons: store.activeCount > 1,
+                                 onTap: tapDial, onStep: go,
+                                 onReveal: revealControls, onToggle: toggle)
                     }
                     if let openPanel {
                         // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
@@ -321,60 +324,6 @@ struct ClockScreen: View {
         }
     }
 
-    // MARK: - Cadran
-
-    /// Le cadran (un carré centré dans la zone disponible) et, par-dessus, les boutons.
-    ///
-    /// Deux zones sont distinguées :
-    /// - le disque du cadran reçoit le tap et le balayage (`contentShape(Circle())`) ;
-    /// - tout le reste, y compris les coins du carré, relève du tap de l’écran (voir `body`).
-    /// Les boutons sont dans l’`overlay` de la zone entière : ils sont au-dessus du cadran quand ils sont visibles.
-    private func dialArea(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
-                          dayOfMonth: Int?, weekday: Int?) -> some View {
-        GeometryReader { geo in
-            let side = max(0, min(geo.size.width, geo.size.height))
-            ZStack {
-                DialView(state: state, ring: ring, dayNight: dayNight, background: dialBackground,
-                         handStyle: handStyle, secondHand: secondHand, dayOfMonth: dayOfMonth,
-                         weekday: weekday)
-                    .opacity(dialOpacity)
-                    .id(slot.id)
-                    // Changement de slot : glissement, ou simple fondu si Reduce Motion est actif.
-                    .transition(reduceMotion ? .opacity : .push(from: slideEdge))
-            }
-            .frame(width: side, height: side)
-            .clipped()
-            .contentShape(Circle())
-            .gesture(swipe)
-            .onTapGesture { tapDial() }
-            // VoiceOver : le cadran est un seul élément, avec son nom, l’heure affichée et deux actions.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(slot.displayTitle)
-            .accessibilityValue(spokenValue(for: state))
-            .accessibilityAddTraits(.updatesFrequently)
-            .accessibilityAction(named: "Next Dial") { go(1) }
-            .accessibilityAction(named: "Previous Dial") { go(-1) }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-        .overlay {
-            DialControls(isVisible: controlsShown,
-                         openPanel: openPanel,
-                         showsChevrons: store.activeCount > 1,
-                         onPrevious: { revealControls(); go(-1) },
-                         onNext: { revealControls(); go(1) },
-                         onSettings: { toggle(.settings) },
-                         onInfo: { toggle(.details) })
-        }
-    }
-
-    /// Ce que VoiceOver lit pour le cadran : l’heure affichée, plus le nom de l’heure latine s’il y en a un.
-    private func spokenValue(for state: ClockState) -> String {
-        if state.effectiveStyle != .solar, let latinHour = state.latinHour {
-            return "\(state.displayText), \(latinHour.fullName)"
-        }
-        return state.displayText
-    }
-
     // MARK: - Gestes et navigation
 
     /// Ce que la barre de menus peut faire sur cette fenêtre (voir `ClockCommands`).
@@ -407,18 +356,6 @@ struct ClockScreen: View {
         guard let openPanel else { return false }
         toggle(openPanel)
         return true
-    }
-
-    /// Balayage horizontal sur le disque. Il faut un geste net : plus de 60 pt, et au moins deux fois plus
-    /// horizontal que vertical, pour ne pas confondre avec un tap ou un défilement.
-    private var swipe: some Gesture {
-        DragGesture(minimumDistance: 20)
-            .onEnded { value in
-                let dx = value.translation.width
-                let dy = value.translation.height
-                guard abs(dx) > 60, abs(dx) > 2 * abs(dy) else { return }
-                go(dx < 0 ? 1 : -1)
-            }
     }
 
     /// Ouvre le panneau demandé, ou le ferme s’il est déjà ouvert.
