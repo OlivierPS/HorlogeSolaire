@@ -10,7 +10,30 @@ import SwiftUI
 import SolarCore
 import CoreLocation
 
-/// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton « Go ».
+/// Ce que fait le bouton d’action de la zone de saisie.
+enum PlaceEntryAction {
+    /// « Go » affiche le lieu sur l’horloge, sans rien enregistrer (Explore > Place).
+    case go
+    /// « Save » fixe le lieu de référence (Settings > Home location). « Greenwich » remplit seulement.
+    case save
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .go: "Go"
+        case .save: "Save"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .go: "binoculars"
+        case .save: "checkmark"
+        }
+    }
+}
+
+/// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton d’action
+/// (« Go » ou « Save », selon `action`).
 /// Les boutons de remplissage (Greenwich, My location, Cities…) renseignent les champs qu’ils connaissent
 /// en écrasant la saisie ; ceux qu’ils ont changés clignotent brièvement.
 /// « Find nearby city » et « Use device time zone » ne sont proposés que lorsque les coordonnées
@@ -19,14 +42,16 @@ import CoreLocation
 /// « Find nearby city » et « My location » cherchent la ville la plus proche et gardent les coordonnées.
 /// À `NearestCity.exactDistanceKm` ou moins, la ville tient lieu du lieu : son nom (et, pour « Find nearby
 /// city », son fuseau) est repris sans rien demander. Au-delà, le message donne la distance et l’écart de
-/// temps solaire, et l’utilisateur choisit : la ville entière, son fuseau, ou son nom entre parenthèses
-/// (ce n’est pas le nom exact du lieu).
+/// temps solaire, et l’utilisateur choisit : la ville entière, son nom entre parenthèses (ce n’est pas
+/// le nom exact du lieu), ou son fuseau.
 struct PlaceEntryZone: View {
     @Binding var draft: PlaceDraft
-    /// Lieu actuellement affiché sur l’horloge : « Go » est grisé quand la saisie est déjà affichée.
+    /// Lieu de comparaison : le lieu affiché sur l’horloge (`.go`) ou le lieu de référence enregistré
+    /// (`.save`). Le bouton d’action est grisé quand la saisie est identique.
     let shown: PlaceRecord
-    /// Affiche un lieu sur l’horloge (« Go », et « Greenwich » qui remplit puis affiche).
+    /// Appelé par le bouton d’action avec la saisie valide (et par « Greenwich » en mode `.go`).
     let onGo: (PlaceRecord) -> Void
+    var action: PlaceEntryAction = .go
 
     @State private var showCities = false
     @State private var findResult: FindResult?
@@ -120,7 +145,7 @@ struct PlaceEntryZone: View {
             if showsFindButton { findButton }
             findMessage
             fillRow
-            goButton
+            actionButton
         }
         .padding(12)
         .background(Palette.ivory.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
@@ -176,7 +201,7 @@ struct PlaceEntryZone: View {
         .lineLimit(1)
     }
 
-    // MARK: Sources et « Go »
+    // MARK: Sources et bouton d’action
 
     private var fillRow: some View {
         SettingsField("Fill from") {
@@ -194,10 +219,11 @@ struct PlaceEntryZone: View {
         }
     }
 
+    /// Remplit avec Greenwich ; en mode `.go`, l’affiche aussi sur l’horloge.
     private var greenwichButton: some View {
         Button("Greenwich") {
             commit { $0.fill(.greenwich) }
-            onGo(.greenwich)
+            if action == .go { onGo(.greenwich) }
         }
     }
 
@@ -212,12 +238,13 @@ struct PlaceEntryZone: View {
         Button("Cities…") { showCities = true }
     }
 
-    /// Reporte la saisie sur l’horloge. Grisé si la saisie est invalide ou déjà affichée.
-    private var goButton: some View {
+    /// « Go » reporte la saisie sur l’horloge ; « Save » l’enregistre comme lieu de référence.
+    /// Grisé si la saisie est invalide ou identique à `shown`.
+    private var actionButton: some View {
         Button {
             if let working { onGo(working) }
         } label: {
-            Label("Go", systemImage: "binoculars")
+            Label(action.title, systemImage: action.symbol)
                 .frame(maxWidth: .infinity)
         }
         .goldBordered()
@@ -315,8 +342,8 @@ struct PlaceEntryZone: View {
 
     private func offerButtons(_ offer: CityOffer) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { cityButton(offer); zoneButton(offer); nameButton(offer) }
-            VStack(alignment: .leading, spacing: 8) { cityButton(offer); zoneButton(offer); nameButton(offer) }
+            HStack(spacing: 8) { cityButton(offer); nameButton(offer); zoneButton(offer) }
+            VStack(alignment: .leading, spacing: 8) { cityButton(offer); nameButton(offer); zoneButton(offer) }
         }
         .goldBordered()
         .lineLimit(1)
@@ -333,15 +360,6 @@ struct PlaceEntryZone: View {
         }
     }
 
-    private func zoneButton(_ offer: CityOffer) -> some View {
-        Button {
-            commit { $0.timeZoneID = offer.city.timeZoneIdentifier }
-        } label: {
-            Label("Use its time zone", systemImage: "globe")
-        }
-        .disabled(draft.timeZoneID == offer.city.timeZoneIdentifier)
-    }
-
     private func nameButton(_ offer: CityOffer) -> some View {
         Button {
             commit { $0.name = offer.parenthesizedName }
@@ -349,6 +367,15 @@ struct PlaceEntryZone: View {
             Label("Use its name", systemImage: "tag")
         }
         .disabled(draft.name == offer.parenthesizedName)
+    }
+
+    private func zoneButton(_ offer: CityOffer) -> some View {
+        Button {
+            commit { $0.timeZoneID = offer.city.timeZoneIdentifier }
+        } label: {
+            Label("Use its time zone", systemImage: "globe")
+        }
+        .disabled(draft.timeZoneID == offer.city.timeZoneIdentifier)
     }
 
     private func clearResultIfCoordinatesChanged() {

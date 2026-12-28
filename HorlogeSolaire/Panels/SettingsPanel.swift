@@ -39,7 +39,7 @@ extension SettingsTab {
         case .appearance: 1270
         case .explore: 1360
         case .slots: 620
-        case .app: 490
+        case .app: 900
         }
     }
 }
@@ -91,7 +91,7 @@ struct SettingsPanel: View {
         case .slots:
             SlotsSettings(displayedID: slot.id, placeName: memory.main.label)
         case .app:
-            AppSettings()
+            AppSettings(memory: $memory)
         }
     }
 }

@@ -688,23 +688,6 @@
         }
       }
     },
-    "Filled from %@, the nearest listed city, %lld km away." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Filled from %1$@, the nearest listed city, %2$lld km away."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renseigné d’après %@, la ville répertoriée la plus proche, à %lld km."
-          }
-        }
-      }
-    },
     "Find nearby city" : {
       "localizations" : {
         "fr" : {
@@ -1381,23 +1364,6 @@
         }
       }
     },
-    "Position set; time zone taken from this device. Nearest listed city: %@, %lld km." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Position set; time zone taken from this device. Nearest listed city: %1$@, %2$lld km."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position capturée ; fuseau horaire de cet appareil. Ville listée la plus proche : %@, à %lld km."
-          }
-        }
-      }
-    },
     "Position unavailable. Try again." : {
       "localizations" : {
         "fr" : {
@@ -1736,23 +1702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ville la plus proche, %@, est à %@ ; son heure solaire est presque la même."
-          }
-        }
-      }
-    },
-    "The nearest listed city, %@, is %lld km away: too far to be used." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "The nearest listed city, %1$@, is %2$lld km away: too far to be used."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ville répertoriée la plus proche, %@, est à %lld km : trop loin pour être utilisée."
           }
         }
       }
