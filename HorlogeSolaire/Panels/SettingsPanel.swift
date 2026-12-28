@@ -54,10 +54,7 @@ struct SettingsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             tabSelector
-            ViewThatFits(in: .vertical) {
-                tabContent
-                tabContent.panelScrolling()
-            }
+            tabContent.panelFitScrolling()
         }
         .panelStyle()
         // Le panneau a une largeur de 300 pt en écran large : on limite la croissance du texte.

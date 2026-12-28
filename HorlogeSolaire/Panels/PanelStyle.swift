@@ -32,6 +32,31 @@ extension View {
             .scrollBounceBehavior(.basedOnSize)
             .padding(.trailing, -15)
     }
+
+    /// Comme `panelScrolling()`, mais le panneau garde la hauteur de son contenu tant que la place suffit :
+    /// il ne défile que si la hauteur proposée est inférieure. Une seule branche de la hiérarchie existe
+    /// dans les deux cas, donc l’état des vues du contenu (saisies, sections ouvertes) n’est jamais perdu
+    /// quand la hauteur change, ce que ferait un `ViewThatFits` entre deux versions.
+    func panelFitScrolling() -> some View {
+        modifier(PanelFitScrolling())
+    }
+}
+
+/// Mesure la hauteur naturelle du contenu, dans le défilement, et plafonne le défilement à cette hauteur.
+private struct PanelFitScrolling: ViewModifier {
+    /// nil tant que le contenu n’a pas été mesuré (le défilement prend alors toute la hauteur proposée).
+    @State private var contentHeight: CGFloat?
+
+    func body(content: Content) -> some View {
+        ScrollView {
+            content
+                .padding(.trailing, 15)
+                .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .padding(.trailing, -15)
+        .frame(maxHeight: contentHeight)
+    }
 }
 
 /// Croix de fermeture d'un panneau : 28 pt visibles, zone tactile de 44 pt.
@@ -53,4 +78,28 @@ struct PanelCloseButton: View {
         .padding(-8)
         .accessibilityLabel("Close")
     }
+}
+
+#Preview("Défilement ajusté : contenu long") {
+    VStack(alignment: .leading, spacing: 8) {
+        ForEach(0..<30, id: \.self) { Text(verbatim: "Ligne \($0)") }
+    }
+    .foregroundStyle(Palette.ivory)
+    .panelFitScrolling()
+    .border(Palette.gold)
+    .frame(width: 300, height: 400)
+    .padding()
+    .background(Palette.pageBackground)
+}
+
+#Preview("Défilement ajusté : contenu court") {
+    VStack(alignment: .leading, spacing: 8) {
+        ForEach(0..<3, id: \.self) { Text(verbatim: "Ligne \($0)") }
+    }
+    .foregroundStyle(Palette.ivory)
+    .panelFitScrolling()
+    .border(Palette.gold)
+    .frame(width: 300, height: 400, alignment: .top)
+    .padding()
+    .background(Palette.pageBackground)
 }
