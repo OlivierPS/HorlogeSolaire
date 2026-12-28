@@ -578,6 +578,16 @@
         }
       }
     },
+    "Displays this slot." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche ce slot."
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "fr" : {
@@ -1547,9 +1557,6 @@
           }
         }
       }
-    },
-    "Shows this slot on the clock" : {
-
     },
     "Sky ring" : {
       "localizations" : {

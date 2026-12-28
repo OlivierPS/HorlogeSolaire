@@ -90,7 +90,7 @@ private struct ActiveSlotsList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Shows this slot on the clock")
+        .accessibilityHint("Displays this slot.")
         .accessibilityAddTraits(isDisplayed ? .isSelected : [])
     }
 }
