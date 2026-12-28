@@ -26,7 +26,7 @@ import Testing
 
     private func state(_ dial: TimeType, _ instant: Date, lat: Double? = DaytimeTests.lat) -> ClockState {
         ClockCalculator.state(for: ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: lat,
-                                              timeZone: Self.london, dial: dial))
+                                              timeZone: Self.london, timeType: dial))
     }
 
     @Test func allDialsAtNoonAndMidnight() {

@@ -52,7 +52,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **Objectif.** Faire coïncider le vocabulaire du code et de l’interface avec le lexique (`Architecture/glossary.md`) : *Dial* est l’objet qu’on lit (design, aiguilles, mise en page), *Time type* ce qu’il affiche, *Slot* l’entrée que l’on parcourt.
 
-**État.** Les mots de l’interface sont faits (menu « Slot », « Next Slot », « Previous Slot », « Slot: », « Slot name »). Reste le code, où « dial » désigne encore un slot ou un type d’heure : `ClockScreen.dial`, `DialControls`, `ClockCommands` (`nextDial()`, `previousDial()`), `DialKeyboardNavigation`, `PlaceRecord.input(at:dial:layout:)` et `ClockInput.init(…dial:layout:)`, les paramètres `for dial: TimeType` des anciens lecteurs de `DialLook` et `DialDisplay`, des commentaires, puis `README.md` et `docs/`.
+**État.** Les mots de l’interface sont faits (menu « Slot », « Next Slot », « Previous Slot », « Slot: », « Slot name »). Reste le code, où « dial » désigne encore un slot ou un type d’heure : `ClockScreen.dial`, `DialControls`, `ClockCommands` (`nextDial()`, `previousDial()`), `DialKeyboardNavigation`, les paramètres `for dial: TimeType` des anciens lecteurs de `DialLook` et `DialDisplay`, des commentaires, puis `README.md` et `docs/`.
 
 **À décider d’abord.** Les mots de l’interface en anglais et leur traduction (le catalogue identifie un texte par son anglais : clés symboliques si un même mot demande deux traductions). Règle déjà posée : ce qui est affiché s’appelle un slot, jamais « clock » ni « horloge », sauf en exploration. Un renommage d’identifiant ne change jamais une `rawValue`. À faire en étapes séparées d’un seul type de renommage chacune.
 
@@ -105,7 +105,7 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 - `DialView.swift` : surcharges sans thème apparemment inutilisées (`drawFace(_:)`, `drawSymbol(_:isDay:)`).
 - En-têtes de fichier erronés ou dupliqués : `SkyTransition.swift` (dit `SkyTransitions.swift`), `LegacySkyValues.swift` (dit `LegacySkySettings.swift`), `RingVisibility.swift` (dit `SkyRingConfig.swift`, et contient `RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`), `PlaceMemory.swift` (en-tête répété deux fois) ; à vérifier : `LegacyDial.swift`, `SwitchingZeroTests.swift`.
 - Organisation de SolarCore : ranger `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` (à la racine de `Sources/SolarCore`) dans `Model` ou `Calculation`.
-- Commentaires périmés : `ClockInput.init(…dial:layout:)` (« le cadran d’origine ») ; le `switch` de `TimeType.settingsGroup` (deux branches identiques) ; `PrefDefault` (« futurs réglages »).
+- Commentaires périmés : le `switch` de `TimeType.settingsGroup` (deux branches identiques) ; `PrefDefault` (« futurs réglages »).
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
 - Anciens lecteurs « par type d’heure » (`DialLook.stored(for: TimeType)`, `DialLook.key(_:for: TimeType)`, `DialDisplay.stored(for: TimeType)`, `DialDisplay.key(for: TimeType)` et `TimeType.settingsGroup`) : à retirer le jour où l’on abandonne la reprise des réglages de la version 1.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.

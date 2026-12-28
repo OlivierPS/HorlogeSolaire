@@ -82,7 +82,7 @@ private func makeDial(_ dial: TimeType, layout: DialLayout,
                       metrics: TickMetrics = .standard) -> DialView {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
-                           timeZone: place.timeZone ?? .gmt, dial: dial, layout: layout)
+                           timeZone: place.timeZone ?? .gmt, timeType: dial, layout: layout)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)

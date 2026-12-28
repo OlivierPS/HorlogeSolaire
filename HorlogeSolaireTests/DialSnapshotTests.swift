@@ -20,7 +20,7 @@ struct DialSnapshotTests {
     private func eveningInstant(minutesFromStart minutes: Double) throws -> Date {
         let fixture = DialSnapshot.Fixture.self
         let input = ClockInput(instant: fixture.instant, longitudeDeg: fixture.longitudeDeg,
-                               latitudeDeg: fixture.latitudeDeg, timeZone: fixture.timeZone, dial: .legal)
+                               latitudeDeg: fixture.latitudeDeg, timeZone: fixture.timeZone, timeType: .legal)
         let state = ClockCalculator.state(for: input)
         let transitions = SkyTransitions.transitions(latDeg: fixture.latitudeDeg, declRad: state.declRad,
                                                      config: Self.duskRing)

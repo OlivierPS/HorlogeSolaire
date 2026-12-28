@@ -36,7 +36,7 @@ import Testing
     private func context(_ instant: Date, lat: Double = SkyRingOpacityTests.lat,
                          layout: DialLayout = DialLayout()) -> (ClockState, ClockInput) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: lat,
-                               timeZone: Self.london, dial: .trueSolar, layout: layout)
+                               timeZone: Self.london, timeType: .trueSolar, layout: layout)
         return (ClockCalculator.state(for: input), input)
     }
 
@@ -155,7 +155,7 @@ import Testing
 
     @Test func missingLatitudeGivesZero() {
         let input = ClockInput(instant: trueNoon(month: 12, day: 14), longitudeDeg: 0, latitudeDeg: nil,
-                               timeZone: Self.london, dial: .trueSolar, layout: DialLayout())
+                               timeZone: Self.london, timeType: .trueSolar, layout: DialLayout())
         let state = ClockCalculator.state(for: input)
         #expect(SkyRingOpacity.opacity(for: state, input: input, config: .standard, isExploring: false) == 0)
         #expect(SkyRingOpacity.opacity(for: state, input: input, config: .standard, isExploring: true) == 0)

@@ -21,7 +21,7 @@ import Testing
 
     private func weekday(_ instant: Date, _ dial: TimeType) -> Int {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: Self.lat,
-                               timeZone: Self.london, dial: dial)
+                               timeZone: Self.london, timeType: dial)
         return ClockCalculator.weekday(for: ClockCalculator.state(for: input), input: input)
     }
 

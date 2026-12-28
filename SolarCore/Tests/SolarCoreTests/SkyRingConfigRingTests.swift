@@ -34,7 +34,7 @@ import Testing
                       timeZone: TimeZone = SkyRingConfigRingTests.london,
                       config: SkyRingConfig, fixed: Bool = false) -> (ClockState, SkyRing) {
         let input = ClockInput(instant: instant, longitudeDeg: lon, latitudeDeg: lat,
-                               timeZone: timeZone, dial: dial, layout: layout)
+                               timeZone: timeZone, timeType: dial, layout: layout)
         let state = ClockCalculator.state(for: input)
         return (state, SkyRingCalculator.ring(for: state, input: input, config: config, isExploring: fixed))
     }
@@ -98,7 +98,7 @@ import Testing
 
     @Test func noLatitudeGivesAnEmptyRing() {
         let input = ClockInput(instant: trueNoon(month: 12, day: 14), longitudeDeg: 0, latitudeDeg: nil,
-                               timeZone: Self.london, dial: .trueSolar, layout: DialLayout())
+                               timeZone: Self.london, timeType: .trueSolar, layout: DialLayout())
         let state = ClockCalculator.state(for: input)
         let ring = SkyRingCalculator.ring(for: state, input: input, config: Self.everything, isExploring: false)
         #expect(isEmpty(ring))

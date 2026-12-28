@@ -21,7 +21,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
 
     private func state(_ instant: Date, _ dial: TimeType, zero: ZeroPosition? = nil) -> ClockState {
         ClockCalculator.state(for: ClockInput(instant: instant, longitudeDeg: Self.lon,
-                                              latitudeDeg: Self.lat, timeZone: Self.london, dial: dial,
+                                              latitudeDeg: Self.lat, timeZone: Self.london, timeType: dial,
                                               layout: DialLayout(zeroPosition: zero)))
     }
 

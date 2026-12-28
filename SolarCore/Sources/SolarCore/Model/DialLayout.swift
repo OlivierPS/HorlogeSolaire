@@ -38,7 +38,7 @@ public enum ZeroPosition: String, Sendable, CaseIterable {
     }
 }
 
-/// Options de mise en page d’un cadran, choisies par l’utilisateur (voir `ClockInput.init(…dial:layout:)`).
+/// Options de mise en page d’un cadran, choisies par l’utilisateur (voir `ClockInput.init(…timeType:layout:)`).
 public struct DialLayout: Sendable, Equatable {
     public var cycleHours: CycleHours
     /// Nil : l’origine habituelle du cadran. Ignorée pour le latin de 24 h (toujours à gauche).

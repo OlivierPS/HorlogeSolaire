@@ -60,7 +60,7 @@ enum DialSnapshot {
                        scale: CGFloat = 2) -> CGImage? {
         let input = ClockInput(instant: instant, longitudeDeg: Fixture.longitudeDeg,
                                latitudeDeg: Fixture.latitudeDeg, timeZone: Fixture.timeZone,
-                               dial: dial, layout: layout)
+                               timeType: dial, layout: layout)
         let state = ClockCalculator.state(for: input)
         let ring = SkyRingCalculator.frame(for: state, input: input, config: ringConfig,
                                            isExploring: false).fadedRing

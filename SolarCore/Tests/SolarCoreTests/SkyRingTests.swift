@@ -28,7 +28,7 @@ import Testing
     private func make(_ dial: TimeType, instant: Date, config: SkyRingConfig,
                       exploring: Bool = false) -> (ClockState, SkyRing) {
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                               timeZone: Self.london, dial: dial)
+                               timeZone: Self.london, timeType: dial)
         let state = ClockCalculator.state(for: input)
         return (state, SkyRingCalculator.ring(for: state, input: input, config: config, isExploring: exploring))
     }

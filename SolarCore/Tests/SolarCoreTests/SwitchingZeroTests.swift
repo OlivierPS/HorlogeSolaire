@@ -35,7 +35,7 @@ import Testing
 
     private func input(_ instant: Date, dial: TimeType = .latin, layout: DialLayout) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: Self.lat,
-                   timeZone: Self.london, dial: dial, layout: layout)
+                   timeZone: Self.london, timeType: dial, layout: layout)
     }
 
     private func state(_ instant: Date) -> ClockState {

@@ -233,7 +233,7 @@ struct ClockScreen: View {
             // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
-        let input = activePlace.input(at: instant, dial: dial, layout: look.layout(for: slot))
+        let input = activePlace.input(at: instant, timeType: dial, layout: look.layout(for: slot))
         let state = ClockCalculator.state(for: input)
         // Version jour ou nuit du cadran (symbole, teinte du jour) : réglage « Night starts at ».
         let phase = DialPhase.resolve(state: state, input: input, startsAt: look.nightStart)

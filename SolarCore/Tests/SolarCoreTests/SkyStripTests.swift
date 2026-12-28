@@ -18,7 +18,7 @@ import Testing
 
     private func makeInput(dial: TimeType, latitude: Double? = SkyStripTests.lat) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: latitude,
-                   timeZone: TimeZone(identifier: "Europe/London")!, dial: dial)
+                   timeZone: TimeZone(identifier: "Europe/London")!, timeType: dial)
     }
 
     /// La bande est toujours complète : heure dorée et trois crépuscules, la nuit sous −18°.

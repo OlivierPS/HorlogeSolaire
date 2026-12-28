@@ -19,7 +19,7 @@ DialLayout { cycleHours: .twelve | .twentyFour,
              minuteHand: Bool }             // solaire 24 h : deux aiguilles
 ```
 
-`ClockInput.init(…dial:layout:)` (dans `TimeType.swift`) traduit un type d’heure et sa mise en page en un `ClockInput` complet.
+`ClockInput.init(…timeType:layout:)` (dans `TimeType.swift`) traduit un type d’heure et sa mise en page en un `ClockInput` complet.
 
 ## Origine de l’échelle
 
@@ -37,7 +37,7 @@ DialLayout { cycleHours: .twelve | .twentyFour,
 Il est réservé au latin de 12 h. L’heure 0 est en bas tant que le Soleil est levé (τ < 12) et en haut tant qu’il est couché : midi reste en haut et minuit en bas, comme sur un solaire de 24 h. Le cadran se retourne donc de 180° au lever et au coucher.
 
 - `ZeroPosition.switching.degrees` vaut la valeur de jour (180°). L’angle effectif dépend de l’heure : c’est `ClockState.originDeg`, calculé par `ClockCalculator.handOriginDeg(for:effectiveStyle:tau:)`.
-- Partout ailleurs, `switching` est ignoré par `ClockInput.init(…dial:layout:)`, et le sélecteur de « Zero position » ne le propose pas (`zeroChoices` dans `AppearanceSettings`).
+- Partout ailleurs, `switching` est ignoré par `ClockInput.init(…timeType:layout:)`, et le sélecteur de « Zero position » ne le propose pas (`zeroChoices` dans `AppearanceSettings`).
 - Au repli polaire, le latin retombe sur le solaire de 12 h : 12 en haut, comme d’habitude.
 - Le zéro « switching » est piloté par `ClockState.isDaytime`, qui reste purement géométrique (Soleil au-dessus ou au-dessous de l’horizon). La phase latine jour/nuit, qui décide de l’anneau, est une notion distincte (voir [« L’anneau du ciel »](sky-ring.md)).
 - Tests : `SwitchingZeroTests`.

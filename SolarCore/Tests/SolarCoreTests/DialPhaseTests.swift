@@ -22,7 +22,7 @@ import Testing
     private func context(_ instant: Date, lat: Double? = DialPhaseTests.lat,
                          dial: TimeType = .trueSolar) -> (ClockState, ClockInput) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: lat,
-                               timeZone: Self.london, dial: dial)
+                               timeZone: Self.london, timeType: dial)
         return (ClockCalculator.state(for: input), input)
     }
 

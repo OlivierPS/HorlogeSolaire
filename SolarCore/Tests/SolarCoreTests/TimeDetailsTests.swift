@@ -15,7 +15,7 @@ import Testing
 
     private func make(_ dial: TimeType, latitude: Double? = 51.47722) -> (TimeDetails, ClockState) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: latitude,
-                               timeZone: TimeZone(identifier: "Europe/London")!, dial: dial)
+                               timeZone: TimeZone(identifier: "Europe/London")!, timeType: dial)
         let state = ClockCalculator.state(for: input)
         return (TimeDetailsCalculator.details(for: state, input: input), state)
     }

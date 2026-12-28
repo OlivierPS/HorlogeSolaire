@@ -18,7 +18,7 @@ import Testing
     private func input(_ dial: TimeType, y: Int, m: Int, d: Int, hour: Int, minute: Int = 0) -> ClockInput {
         let instant = civilToInstant(year: y, month: m, day: d, hour: hour, minute: minute, timeZone: Self.london)
         return ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                          timeZone: Self.london, dial: dial)
+                          timeZone: Self.london, timeType: dial)
     }
 
     @Test func showsCivilTimeInWinter() {

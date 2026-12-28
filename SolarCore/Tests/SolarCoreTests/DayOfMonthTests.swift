@@ -17,7 +17,7 @@ import Testing
 
     private func day(_ instant: Date, _ dial: TimeType) -> Int {
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                               timeZone: Self.london, dial: dial)
+                               timeZone: Self.london, timeType: dial)
         return ClockCalculator.dayOfMonth(for: ClockCalculator.state(for: input), input: input)
     }
 

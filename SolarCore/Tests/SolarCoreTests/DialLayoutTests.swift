@@ -18,7 +18,7 @@ import Testing
 @Suite struct DialLayoutTests {
     private func resolved(_ dial: TimeType, _ layout: DialLayout) -> ZeroPosition {
         ClockInput(instant: Date(timeIntervalSince1970: 0), longitudeDeg: 0, latitudeDeg: 51,
-                   timeZone: .gmt, dial: dial, layout: layout).resolvedZeroPosition
+                   timeZone: .gmt, timeType: dial, layout: layout).resolvedZeroPosition
     }
 
     @Test func zeroPositionIsAChoiceOnlyWhereItMakesSense() {

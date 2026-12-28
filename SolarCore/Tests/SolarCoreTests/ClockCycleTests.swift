@@ -42,7 +42,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
         let t = trueNoon().addingTimeInterval(1_234)
         for dial in TimeType.allCases {
             let viaDial = ClockCalculator.state(for: ClockInput(
-                instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, dial: dial))
+                instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, timeType: dial))
             let explicit = ClockCalculator.state(for: ClockInput(
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
                 style: dial.style, solarMode: dial.solarMode,
@@ -102,7 +102,7 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
     @Test func dialInitForcesLatinTwentyFourZeroToLeft() {
         let t = trueNoon().addingTimeInterval(-halfDay(lat: Self.lat))
         let input = ClockInput(instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
-                               dial: .latin, layout: DialLayout(cycleHours: .twentyFour, zeroPosition: .top))
+                               timeType: .latin, layout: DialLayout(cycleHours: .twentyFour, zeroPosition: .top))
         let s = ClockCalculator.state(for: input)
         #expect(s.originDeg == 270)
         #expect(angularDistance(s.hands.minuteDeg, 270) <= Self.tol, "lever à gauche")

@@ -171,7 +171,7 @@ struct SlotLookTests {
 
     private func phase(of slot: ClockSlot, nightStart: NightStart) -> DialPhase? {
         let input = ClockInput(instant: eveningInstant, longitudeDeg: 6.6323, latitudeDeg: 46.5197,
-                               timeZone: zurich, dial: slot.timeType)
+                               timeZone: zurich, timeType: slot.timeType)
         let state = ClockCalculator.state(for: input)
         return DialPhase.resolve(state: state, input: input, startsAt: nightStart)
     }

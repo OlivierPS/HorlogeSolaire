@@ -28,7 +28,7 @@ import Testing
         for step in 0..<288 {
             let instant = start.addingTimeInterval(Double(step) * 300)
             let input = ClockInput(instant: instant, longitudeDeg: longitude, latitudeDeg: latitude,
-                                   timeZone: timeZone, dial: .trueSolar)
+                                   timeZone: timeZone, timeType: .trueSolar)
             let state = ClockCalculator.state(for: input)
             if let condition = SkyConditionCalculator.condition(for: state, input: input) {
                 result.append(condition)
