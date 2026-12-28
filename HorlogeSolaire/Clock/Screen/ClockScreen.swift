@@ -126,10 +126,7 @@ struct ClockScreen: View {
     private func reloadOptions() {
         guard let current = store.list.slot(id: slot.id), current.isActive else {
             slideEdge = .trailing
-            let next = store.list.next(after: slot.id)
-            withAnimation(.easeInOut(duration: 0.35)) {
-                slot = next
-            }
+            show(store.list.next(after: slot.id))
             return
         }
         if current != slot { slot = current }
@@ -137,6 +134,16 @@ struct ClockScreen: View {
         if new != options { options = new }
         let newLook = DialLook.stored(for: current)
         if newLook != look { look = newLook }
+    }
+
+    /// Affiche un slot, avec glissement. Le slot, ses éléments affichés et son apparence changent dans la
+    /// même mise à jour : sinon le cadran entrant serait dessiné un instant avec l’apparence du sortant.
+    private func show(_ target: ClockSlot) {
+        withAnimation(.easeInOut(duration: 0.35)) {
+            slot = target
+            options = DialDisplay.stored(for: target)
+            look = DialLook.stored(for: target)
+        }
     }
 
     // MARK: - Corps
@@ -379,9 +386,7 @@ struct ClockScreen: View {
         // Court délai : `slideEdge` doit être pris en compte avant le début de l’animation.
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(40))
-            withAnimation(.easeInOut(duration: 0.35)) {
-                slot = target
-            }
+            show(target)
         }
     }
 

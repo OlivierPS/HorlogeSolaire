@@ -10,7 +10,8 @@ import SolarCore
 
 /// La liste des slots, dans une sheet. Chaque modification passe par `ClockSlotStore` (jamais par
 /// `UserDefaults` directement) : le magasin persiste la liste et choisit le slot à afficher si besoin.
-/// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé) et renommage.
+/// Pour l’instant : lecture, activation (le dernier slot actif ne peut pas être désactivé), renommage
+/// et réordonnancement (l’ordre de la liste est celui du balayage).
 ///
 /// La liste est un `ScrollView` et non un `List` : sur Mac, le premier clic sur un interrupteur dans
 /// un `List` de sheet était perdu (cycle de mise à jour du tableau AppKit).
@@ -22,6 +23,7 @@ struct SlotsSheet: View {
 
     @Environment(ClockSlotStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Le slot dont le nom est en cours de modification (un seul à la fois).
     @State private var editingID: String?
 
@@ -44,10 +46,13 @@ struct SlotsSheet: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        ForEach(store.list.slots) { slot in
+                        let slots = store.list.slots
+                        ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                             SlotRow(slot: slot, isDisplayed: slot.id == displayedID,
                                     placeName: placeName, isEditing: editingID == slot.id,
+                                    isFirst: index == 0, isLast: index == slots.count - 1,
                                     onRename: { editingID = slot.id },
+                                    onMove: { move(slot, by: $0) },
                                     onEditingDone: { editingID = nil })
                                 .padding(.horizontal, 16)
                             Divider()
@@ -68,6 +73,17 @@ struct SlotsSheet: View {
         .frame(minWidth: 360, minHeight: 420)
         #endif
     }
+
+    /// Déplace un slot d’un cran (`step` : -1 vers le haut, 1 vers le bas) et annonce sa nouvelle position.
+    private func move(_ slot: ClockSlot, by step: Int) {
+        guard let index = store.list.index(of: slot.id) else { return }
+        let target = index + step
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+            _ = store.move(id: slot.id, to: target)
+        }
+        AccessibilityNotification.Announcement(
+            String(localized: "Position \(target + 1) of \(store.list.count)")).post()
+    }
 }
 
 /// Une ligne : le nom du slot (et son type d’heure s’il porte un nom saisi), sa marque « affiché »,
@@ -77,7 +93,11 @@ private struct SlotRow: View {
     let isDisplayed: Bool
     let placeName: String
     let isEditing: Bool
+    let isFirst: Bool
+    let isLast: Bool
     let onRename: () -> Void
+    /// -1 : monter d’un cran ; 1 : descendre d’un cran.
+    let onMove: (Int) -> Void
     let onEditingDone: () -> Void
 
     @Environment(ClockSlotStore.self) private var store
@@ -117,7 +137,12 @@ private struct SlotRow: View {
                     .tint(Palette.gold)
                     .disabled(slot.isActive && store.activeCount <= 1)
                 Menu {
-                    Button("Rename…", action: onRename)
+                    Button("Rename…", systemImage: "pencil", action: onRename)
+                    Divider()
+                    Button("Move up", systemImage: "arrow.up") { onMove(-1) }
+                        .disabled(isFirst)
+                    Button("Move down", systemImage: "arrow.down") { onMove(1) }
+                        .disabled(isLast)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                         .imageScale(.large)
