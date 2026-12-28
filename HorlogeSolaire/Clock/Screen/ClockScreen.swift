@@ -39,7 +39,7 @@ struct ClockScreen: View {
     /// (`ClockSlotStore.select`), pour le prochain lancement et les nouvelles fenêtres.
     @State private var slot: ClockSlot
     /// Le type d’heure du slot affiché.
-    private var dial: TimeType { slot.timeType }
+    private var timeType: TimeType { slot.timeType }
     /// Côté d’où arrive le prochain slot (animation de glissement).
     @State private var slideEdge: Edge = .trailing
     /// Éléments affichés autour du cadran, propres à chaque slot (voir `DialDisplay.stored(for:)`).
@@ -59,7 +59,7 @@ struct ClockScreen: View {
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     /// Le jour de la semaine suit la date. Sous le cadran latin, la date s’affiche toujours avec son jour.
-    private var showWeekday: Bool { showDate && (dial.isLatin || options.contains(.weekday)) }
+    private var showWeekday: Bool { showDate && (timeType.isLatin || options.contains(.weekday)) }
 
     // MARK: - État de l’interface
 
@@ -233,7 +233,7 @@ struct ClockScreen: View {
             // Sans heure ni date explorées, même pour un lieu exploré : l’instant réel, donc l’heure légale du lieu.
             instant = date
         }
-        let input = activePlace.input(at: instant, timeType: dial, layout: look.layout(for: slot))
+        let input = activePlace.input(at: instant, timeType: timeType, layout: look.layout(for: slot))
         let state = ClockCalculator.state(for: input)
         // Version jour ou nuit du cadran (symbole, teinte du jour) : réglage « Night starts at ».
         let phase = DialPhase.resolve(state: state, input: input, startsAt: look.nightStart)
@@ -262,7 +262,7 @@ struct ClockScreen: View {
             legalTime = nil
         }
         // Cadran latin : la date se lit sous le cadran. Autres cadrans : fenêtres du quantième et du jour.
-        let dateInDial = !dial.isLatin
+        let dateInDial = !timeType.isLatin
         let shownDay: Int? = showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
         let shownWeekday: Int? = showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
         let dayOfMonth: Int? = dateInDial ? shownDay : nil

@@ -27,12 +27,12 @@ private struct DialDisplayEditor: View {
         _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
     }
 
-    private var dial: TimeType { slot.timeType }
+    private var timeType: TimeType { slot.timeType }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Slot name", isOn: $options.flag(.description))
-            if dial.isLatin {
+            if timeType.isLatin {
                 // Cadran latin : l’ordre de la colonne de l’horloge. La date se lit sous l’heure légale
                 // et comprend toujours le jour de la semaine.
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
@@ -41,7 +41,7 @@ private struct DialDisplayEditor: View {
                 Toggle("Date", isOn: $options.dateShown)
             } else {
                 // Autres cadrans : la date est dans le cadran.
-                if dial == .legal {
+                if timeType == .legal {
                     Toggle("Second hand", isOn: $options.flag(.secondHand))
                 }
                 Toggle("Date", isOn: $options.dateShown)
@@ -49,7 +49,7 @@ private struct DialDisplayEditor: View {
                     .disabled(options.contains(.dateHidden))
                     .padding(.leading, 12)
                 Toggle("Time readout", isOn: $options.flag(.readout))
-                if dial != .legal {
+                if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
                 }
             }

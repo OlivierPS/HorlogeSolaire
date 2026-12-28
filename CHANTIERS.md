@@ -52,7 +52,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **Objectif.** Faire coïncider le vocabulaire du code et de l’interface avec le lexique (`Architecture/glossary.md`) : *Dial* est l’objet qu’on lit (design, aiguilles, mise en page), *Time type* ce qu’il affiche, *Slot* l’entrée que l’on parcourt.
 
-**État.** Les mots de l’interface sont faits (menu « Slot », « Next Slot », « Previous Slot », « Slot: », « Slot name »). Reste le code, où « dial » désigne encore un slot ou un type d’heure : `ClockScreen.dial`, `DialControls`, `ClockCommands` (`nextDial()`, `previousDial()`), `DialKeyboardNavigation`, les paramètres `for dial: TimeType` des anciens lecteurs de `DialLook` et `DialDisplay`, des commentaires, puis `README.md` et `docs/`.
+**État.** Les mots de l’interface sont faits (menu « Slot », « Next Slot », « Previous Slot », « Slot: », « Slot name »). Reste le code, où « dial » désigne encore un slot ou un type d’heure : `DialControls`, `ClockCommands` (`nextDial()`, `previousDial()`), `DialKeyboardNavigation`, les paramètres `for dial: TimeType` des anciens lecteurs de `DialLook` et `DialDisplay`, des commentaires, puis `README.md` et `docs/`.
 
 **À décider d’abord.** Les mots de l’interface en anglais et leur traduction (le catalogue identifie un texte par son anglais : clés symboliques si un même mot demande deux traductions). Règle déjà posée : ce qui est affiché s’appelle un slot, jamais « clock » ni « horloge », sauf en exploration. Un renommage d’identifiant ne change jamais une `rawValue`. À faire en étapes séparées d’un seul type de renommage chacune.
 

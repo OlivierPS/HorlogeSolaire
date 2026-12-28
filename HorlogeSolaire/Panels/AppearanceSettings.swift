@@ -64,17 +64,17 @@ private struct LookEditor: View {
         _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: slot))
     }
 
-    private var dial: TimeType { slot.timeType }
+    private var timeType: TimeType { slot.timeType }
 
     /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
     private var zeroChoices: [ZeroPosition] {
-        dial == .latin ? [.top, .bottom, .switching] : [.top, .bottom]
+        timeType == .latin ? [.top, .bottom, .switching] : [.top, .bottom]
     }
 
     /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
     /// (pas sur le cadran latin, dont la nuit est celle du Soleil couché).
     private var showsNightStart: Bool {
-        dayNight != .off && dial.allowsNightStartChoice
+        dayNight != .off && timeType.allowsNightStartChoice
     }
 
     var body: some View {
@@ -132,7 +132,7 @@ private struct LookEditor: View {
         .animation(.easeInOut(duration: 0.2), value: dayNight)
         .animation(.easeInOut(duration: 0.2), value: ringVisibility)
         .animation(.easeInOut(duration: 0.2), value: cycleHours)
-        .animation(.easeInOut(duration: 0.2), value: dial)
+        .animation(.easeInOut(duration: 0.2), value: timeType)
     }
 
     /// Le type d’heure du slot affiché. Changer de type ne réinitialise rien : les réglages restent sous
@@ -148,11 +148,11 @@ private struct LookEditor: View {
     private var dialSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
-            if dial.allowsZeroPositionChoice(cycleHours: cycleHours) {
+            if timeType.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: $zeroPosition,
                           options: zeroChoices) { $0.title }
             }
-            if dial.allowsTwoHandsChoice(cycleHours: cycleHours) {
+            if timeType.allowsTwoHandsChoice(cycleHours: cycleHours) {
                 pickerRow("Number of hands", selection: $twoHands, options: [false, true]) {
                     $0 ? "Two" : "One"
                 }
