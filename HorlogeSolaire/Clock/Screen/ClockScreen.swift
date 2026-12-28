@@ -117,8 +117,6 @@ struct ClockScreen: View {
     /// Informations secondaires : lieu, date explorée, boutons de retour.
     @ScaledMetric(relativeTo: .footnote) private var labelSize = 14
     @ScaledMetric(relativeTo: .caption2) private var iconSize = 12
-    /// Hauteur réservée au nom du slot : le cadran ne bouge pas quand il apparaît.
-    @ScaledMetric(relativeTo: .subheadline) private var titleHeight = 26
 
     /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
     @ScaledMetric(relativeTo: .subheadline) private var minClockHeight = 420
@@ -328,7 +326,7 @@ struct ClockScreen: View {
                              dayOfMonth: Int?, weekday: Int?, dateLine: String?,
                              compact: Bool) -> some View {
         VStack(spacing: 8) {
-            titleLabel
+            TitleLabel(title: slot.displayTitle, isShown: showDescription || titleVisible)
             dialArea(state: state, ring: ring, secondHand: secondHand, dayOfMonth: dayOfMonth,
                      weekday: weekday)
             let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
@@ -384,7 +382,7 @@ struct ClockScreen: View {
                     .transition(.opacity)
             }
             if showPlace || isExploring {
-                placeLabel
+                PlaceLabel(label: activePlace.label, isExploring: isExploring)
                     .transition(.opacity)
             }
             // En exploration : date et heure légale, juste sous le lieu.
@@ -438,21 +436,6 @@ struct ClockScreen: View {
         .animation(.easeInOut(duration: 0.3), value: dateLine != nil)
     }
 
-    /// Nom du lieu ; jumelles et or quand le lieu est exploré.
-    private var placeLabel: some View {
-        HStack(spacing: 4) {
-            if isExploring {
-                Image(systemName: "binoculars")
-                    .font(.system(size: iconSize))
-            }
-            Text(activePlace.label)
-        }
-        .font(.system(size: labelSize))
-        .foregroundStyle(isExploring ? Palette.gold : Palette.textDim)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    }
-
     private func endExploration() {
         withAnimation(.easeInOut(duration: 0.3)) {
             exploration = nil
@@ -463,21 +446,6 @@ struct ClockScreen: View {
         withAnimation(.easeInOut(duration: 0.3)) {
             timeExploration = nil
         }
-    }
-
-    /// Nom du slot au-dessus du cadran. Toujours affiché si l’option Description est activée,
-    /// sinon seulement pendant `titleHideDelay` après un tap sur le cadran ou un changement de slot.
-    /// Sa hauteur est fixe : le cadran ne bouge pas quand il apparaît ou disparaît.
-    private var titleLabel: some View {
-        Text(slot.displayTitle)
-            .font(.system(size: infoSize))
-            .foregroundStyle(Palette.textMid)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(height: titleHeight)
-            .opacity(showDescription || titleVisible ? 1 : 0)
-            .animation(.easeInOut(duration: 0.3), value: titleVisible)
-            .animation(.easeInOut(duration: 0.3), value: showDescription)
     }
 
     // MARK: - Cadran
