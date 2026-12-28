@@ -94,7 +94,7 @@ struct DialArea: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .overlay {
-            DialControls(isVisible: controlsShown,
+            SlotControls(isVisible: controlsShown,
                          openPanel: openPanel,
                          showsChevrons: showsChevrons,
                          onPrevious: { onReveal(); onStep(-1) },

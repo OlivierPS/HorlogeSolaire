@@ -1,5 +1,5 @@
 //
-//  DialControls.swift
+//  SlotControls.swift
 //  HorlogeSolaire
 //
 //  Created by Olivier Spinnler on 14.12.2026.
@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct DialControls: View {
+struct SlotControls: View {
     let isVisible: Bool
     let openPanel: SidePanel?
     /// Faux quand un seul cadran est actif : il n’y a plus de cadran voisin.
@@ -63,7 +63,7 @@ struct DialControls: View {
 }
 
 #Preview {
-    DialControls(isVisible: true, openPanel: nil,
+    SlotControls(isVisible: true, openPanel: nil,
                  onPrevious: {}, onNext: {}, onSettings: {}, onInfo: {})
         .frame(width: 400, height: 300)
         .background(Palette.pageBackground)

@@ -8,8 +8,8 @@ import SwiftUI
 /// Actions que la fenêtre de l’horloge met à disposition de la barre de menus (macOS et iPadOS).
 /// `ClockScreen` les publie avec `focusedSceneValue` ; `ClockCommands` les lit.
 struct ClockActions {
-    var nextDial: () -> Void
-    var previousDial: () -> Void
+    var nextSlot: () -> Void
+    var previousSlot: () -> Void
     var toggleSettings: () -> Void
     var toggleDetails: () -> Void
     var isDetailsOpen: Bool
@@ -49,10 +49,10 @@ struct ClockCommands: Commands {
         }
         // Menu Dial : ⌥⌘← et ⌥⌘→, indépendants de la disposition du clavier.
         CommandMenu("Slot") {
-            Button("Next Slot") { actions?.nextDial() }
+            Button("Next Slot") { actions?.nextSlot() }
                 .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
                 .disabled(actions == nil)
-            Button("Previous Slot") { actions?.previousDial() }
+            Button("Previous Slot") { actions?.previousSlot() }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
                 .disabled(actions == nil)
         }

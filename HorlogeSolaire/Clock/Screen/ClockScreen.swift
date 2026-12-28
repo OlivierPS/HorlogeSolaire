@@ -178,7 +178,7 @@ struct ClockScreen: View {
         .background(blackBackground ? Palette.pageBlack : Palette.pageBackgroundDefault)
         .hidesStatusBar(!statusBarShown)
         // Flèches gauche et droite (Mac, clavier externe) : changent de slot; Esc : ferme le panneau ouvert.
-        .dialKeyboardNavigation(onStep: { go($0) }, onEscape: { closeOpenPanel() })
+        .slotKeyboardNavigation(onStep: { go($0) }, onEscape: { closeOpenPanel() })
         .focusedSceneValue(\.clockActions, clockActions)
         .onChange(of: memory) { _, newMemory in
             PlaceStore.save(newMemory)
@@ -349,8 +349,8 @@ struct ClockScreen: View {
     /// Ce que la barre de menus peut faire sur cette fenêtre (voir `ClockCommands`).
     /// Comme les flèches du clavier, « Next/Previous Dial » n’affichent que le nom du slot.
     private var clockActions: ClockActions {
-        ClockActions(nextDial: { go(1) },
-                     previousDial: { go(-1) },
+        ClockActions(nextSlot: { go(1) },
+                     previousSlot: { go(-1) },
                      toggleSettings: { toggle(.settings) },
                      toggleDetails: { toggle(.details) },
                      isDetailsOpen: openPanel == .details)

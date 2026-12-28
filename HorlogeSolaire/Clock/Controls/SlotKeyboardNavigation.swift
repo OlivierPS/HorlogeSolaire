@@ -1,5 +1,5 @@
 //
-//  DialKeyboardNavigation.swift
+//  SlotKeyboardNavigation.swift
 //  HorlogeSolaire
 //
 //  Created by Olivier Spinnler on 14.12.2026.
@@ -14,7 +14,7 @@ import AppKit
 /// Clavier de l'horloge (macOS seulement pour l'instant) :
 /// flèches gauche et droite pour changer de cadran, Esc pour fermer le panneau ouvert.
 /// Ces touches sont laissées au champ de saisie lorsqu'un champ texte a le focus.
-struct DialKeyboardNavigation: ViewModifier {
+struct SlotKeyboardNavigation: ViewModifier {
     let onStep: (Int) -> Void
     /// Appelé par Esc. Renvoie vrai si la touche a servi (un panneau s'est fermé), faux sinon.
     let onEscape: () -> Bool
@@ -53,8 +53,8 @@ struct DialKeyboardNavigation: ViewModifier {
 }
 
 extension View {
-    func dialKeyboardNavigation(onStep: @escaping (Int) -> Void,
+    func slotKeyboardNavigation(onStep: @escaping (Int) -> Void,
                                 onEscape: @escaping () -> Bool) -> some View {
-        modifier(DialKeyboardNavigation(onStep: onStep, onEscape: onEscape))
+        modifier(SlotKeyboardNavigation(onStep: onStep, onEscape: onEscape))
     }
 }
