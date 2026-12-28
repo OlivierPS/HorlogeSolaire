@@ -38,7 +38,7 @@ extension SettingsTab {
         switch self {
         case .appearance: 1270
         case .explore: 1360
-        case .slots: 560
+        case .slots: 460
         case .app: 490
         }
     }
@@ -89,7 +89,7 @@ struct SettingsPanel: View {
             ExploreSettings(memory: $memory, exploration: $exploration,
                             timeExploration: $timeExploration, timeZone: timeZone)
         case .slots:
-            ActiveDialsList()
+            SlotsSettings(displayedID: slot.id)
         case .app:
             AppSettings()
         }

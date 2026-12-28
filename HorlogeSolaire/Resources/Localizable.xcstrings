@@ -122,12 +122,12 @@
         }
       }
     },
-    "Active dials" : {
+    "Active slots" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cadrans actifs"
+            "value" : "Slots actifs"
           }
         }
       }
@@ -494,6 +494,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cadran :"
+          }
+        }
+      }
+    },
+    "Displayed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiché"
           }
         }
       }
@@ -950,6 +960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le lieu principal est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Lieu principal."
+          }
+        }
+      }
+    },
+    "Manage slots…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer les slots…"
           }
         }
       }
