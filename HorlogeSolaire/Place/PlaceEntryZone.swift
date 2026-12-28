@@ -36,15 +36,9 @@ struct PlaceEntryZone: View {
 
     private enum Field: Hashable { case name, latitude, longitude, timeZone }
 
-    /// Une ville est « proche » si elle est à moins de `maxCityDistanceKm` et si son temps solaire diffère
-    /// de moins de `maxSolarMinutes` de celui de la position (4 minutes par degré de longitude).
-    private static let maxCityDistanceKm = 150.0
-    private static let maxSolarMinutes = 2.0
-
+    /// Une ville est « proche » selon `NearestCity.proximity(longitudeDeg:)` (SolarCore).
     private static func isNearby(_ match: NearestCity, longitude: Double) -> Bool {
-        var delta = abs(match.city.placeRecord.longitudeDeg - longitude)
-        if delta > 180 { delta = 360 - delta }
-        return match.distanceKm <= maxCityDistanceKm && delta * 4 < maxSolarMinutes
+        match.isNearby(longitudeDeg: longitude)
     }
 
     private static let zoneIDs = TimeZone.knownTimeZoneIdentifiers.sorted()
@@ -342,7 +336,7 @@ struct PlaceEntryZone: View {
     }
 
     /// Position actuelle : renseigne les quatre champs d’après la position, en écrasant la saisie :
-    /// fuseau de l’appareil, et nom de la ville proche à moins de `maxCityDistanceKm`.
+    /// fuseau de l’appareil, et nom de la ville proche (voir `isNearby`).
     /// Sans ville assez proche, le nom reste vide.
     private func useMyLocation() {
         isLocating = true
