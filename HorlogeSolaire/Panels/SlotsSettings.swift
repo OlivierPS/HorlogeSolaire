@@ -8,9 +8,10 @@
 import SwiftUI
 import SolarCore
 
-/// Onglet Slots : le nombre de slots actifs, et le bouton qui ouvre la gestion des slots dans une sheet.
-/// Cette vue n’observe pas le magasin : elle présente la sheet, et ne doit pas être recalculée à chaque
-/// changement de la liste pendant que la sheet est ouverte (le compteur est dans `ActiveSlotsCount`).
+/// Onglet Slots : la liste des slots actifs (un tap affiche le slot) et le bouton qui ouvre la gestion
+/// des slots dans une sheet. Cette vue n’observe pas le magasin : elle présente la sheet, et ne doit pas
+/// être recalculée à chaque changement de la liste pendant que la sheet est ouverte
+/// (la liste est dans `ActiveSlotsList`).
 struct SlotsSettings: View {
     /// L’identifiant du slot affiché dans cette fenêtre.
     let displayedID: String
@@ -21,7 +22,7 @@ struct SlotsSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ActiveSlotsCount()
+            ActiveSlotsList(displayedID: displayedID)
             Button("Manage slots…") { showsSheet = true }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -33,19 +34,63 @@ struct SlotsSettings: View {
     }
 }
 
-/// « Active slots 3 / 4 » : la seule partie de l’onglet qui suit la liste.
-private struct ActiveSlotsCount: View {
+/// Les slots actifs, dans l’ordre du balayage : un tap affiche le slot dans cette fenêtre.
+/// Seul le nom est montré : c’est ce que l’utilisateur a choisi d’y mettre.
+private struct ActiveSlotsList: View {
+    let displayedID: String
+
     @Environment(ClockSlotStore.self) private var store
+    @Environment(\.showSlot) private var showSlot
+
+    /// Hauteur d’une ligne : 44 pt sur iOS (HIG), plus compacte sur Mac.
+    private var rowHeight: CGFloat {
+        #if os(iOS)
+        44
+        #else
+        28
+        #endif
+    }
 
     var body: some View {
-        HStack {
-            Text("Active slots")
-                .foregroundStyle(Palette.textMid)
-            Spacer(minLength: 8)
-            Text(verbatim: "\(store.activeCount) / \(store.list.count)")
-                .monospacedDigit()
-                .foregroundStyle(Palette.ivory)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Active slots")
+                    .foregroundStyle(Palette.textMid)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(store.activeCount) / \(store.list.count)")
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ivory)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.bottom, 4)
+            ForEach(store.list.activeSlots) { slot in
+                Divider()
+                    .overlay(Palette.rule)
+                row(slot)
+            }
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ slot: ClockSlot) -> some View {
+        let isDisplayed = slot.id == displayedID
+        return Button { showSlot(slot) } label: {
+            HStack(spacing: 8) {
+                Text(slot.displayTitle)
+                    .fontWeight(isDisplayed ? .semibold : .regular)
+                    .foregroundStyle(Palette.ivory)
+                    .lineLimit(2)
+                Spacer(minLength: 8)
+                if isDisplayed {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Palette.gold)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(minHeight: rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows this slot on the clock")
+        .accessibilityAddTraits(isDisplayed ? .isSelected : [])
     }
 }

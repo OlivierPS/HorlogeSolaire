@@ -147,6 +147,21 @@ struct ClockScreen: View {
         }
     }
 
+    /// Affiche un slot choisi dans la liste de l’onglet Slots. Le glissement vient du côté où le slot se
+    /// trouve dans la liste. Un slot inactif ou déjà affiché est ignoré.
+    private func showFromList(_ target: ClockSlot) {
+        guard target.id != slot.id, target.isActive else { return }
+        let list = store.list
+        if let from = list.index(of: slot.id), let to = list.index(of: target.id) {
+            slideEdge = to > from ? .trailing : .leading
+        }
+        // Court délai : `slideEdge` doit être pris en compte avant le début de l’animation.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(40))
+            show(target)
+        }
+    }
+
     // MARK: - Corps
 
     var body: some View {
@@ -307,6 +322,7 @@ struct ClockScreen: View {
         }
         .padding(16)
         .environment(\.dialPhase, phase)
+        .environment(\.showSlot, ShowSlotAction(run: showFromList))
         .onChange(of: DialFlip(slotID: slot.id, origin: state.originDeg)) { old, new in
             guard old.slotID == new.slotID else { return }
             dialOpacity = 0.25
