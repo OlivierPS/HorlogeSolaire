@@ -28,7 +28,7 @@ extension PlaceRecord {
 extension PlaceRegister {
     var title: LocalizedStringKey {
         switch self {
-        case .main: "Main location"
+        case .main: "Home location"
         case .second: "Location 2"
         case .third: "Location 3"
         case .fourth: "Location 4"

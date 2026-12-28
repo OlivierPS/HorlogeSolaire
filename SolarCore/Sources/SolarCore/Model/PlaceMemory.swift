@@ -24,7 +24,7 @@ public enum PlaceRegister: String, CaseIterable, Codable, Sendable {
     case fifth
 }
 
-/// Les cinq mémoires de lieux. Seule la Main location est obligatoire.
+/// Les cinq mémoires de lieux. Seule la Home location est obligatoire.
 /// Les mémoires vides sont absentes du JSON : l'ancien format à trois mémoires reste lisible.
 public struct PlaceMemory: Equatable, Codable, Sendable {
     public private(set) var main: PlaceRecord
@@ -67,7 +67,7 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
         return true
     }
 
-    /// Vide une mémoire. La Main location ne peut pas être vidée (renvoie false).
+    /// Vide une mémoire. La Home location ne peut pas être vidée (renvoie false).
     @discardableResult
     public mutating func clear(_ slot: PlaceRegister) -> Bool {
         switch slot {

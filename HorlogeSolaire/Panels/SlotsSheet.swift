@@ -18,7 +18,7 @@ import SolarCore
 struct SlotsSheet: View {
     /// L’identifiant du slot affiché dans la fenêtre qui a ouvert la sheet.
     let displayedID: String
-    /// Le nom du lieu de référence (Main location), rappelé dans l’éditeur de nom.
+    /// Le nom du lieu de référence (Home location), rappelé dans l’éditeur de nom.
     let placeName: String
 
     @Environment(ClockSlotStore.self) private var store

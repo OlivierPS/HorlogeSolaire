@@ -151,7 +151,7 @@ struct ClockColumn<Dial: View>: View {
                 HStack(spacing: 8) {
                     if isExploring {
                         Button(action: onEndExploration) {
-                            Label("Back to main location", systemImage: "arrow.uturn.backward")
+                            Label("Back to home location", systemImage: "arrow.uturn.backward")
                         }
                     }
                     if isTimeFixed {

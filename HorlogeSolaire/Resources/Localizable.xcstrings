@@ -222,12 +222,12 @@
         }
       }
     },
-    "Back to main location" : {
+    "Back to home location" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retour au lieu principal"
+            "value" : "Retour au domicile"
           }
         }
       }
@@ -658,12 +658,12 @@
         }
       }
     },
-    "Exploration: the clock shows this place in real time. Main location is unchanged." : {
+    "Exploration: the clock shows this place in real time. Home location is unchanged." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exploration : l’horloge affiche ce lieu en temps réel. Le lieu principal n’est pas modifié."
+            "value" : "Exploration : l’horloge affiche ce lieu en temps réel. Le domicile n’est pas modifié."
           }
         }
       }
@@ -1034,22 +1034,22 @@
         }
       }
     },
-    "Main location" : {
+    "Home location" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lieu principal"
+            "value" : "Domicile"
           }
         }
       }
     },
-    "Main location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Main location." : {
+    "Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le lieu principal est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Lieu principal."
+            "value" : "Le domicile est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Domicile."
           }
         }
       }

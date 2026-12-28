@@ -11,7 +11,7 @@ import SolarCore
 
 /// Panneau Place : zone de saisie (avec ses sources et « Go »), puis cinq mémoires.
 /// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur « Go » : la saisie ne l’affiche pas en direct.
-/// Main location est le lieu de référence : s’y rendre met fin à l’exploration.
+/// Home location est le lieu de référence : s’y rendre met fin à l’exploration.
 struct PlaceSettings: View {
     @Binding var memory: PlaceMemory
     @Binding var exploration: PlaceRecord?
@@ -35,13 +35,13 @@ struct PlaceSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if isExploring {
-                Text("Exploration: the clock shows this place in real time. Main location is unchanged.")
+                Text("Exploration: the clock shows this place in real time. Home location is unchanged.")
                     .font(.caption)
                     .foregroundStyle(Palette.gold)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if memory.main == PlaceStore.defaultPlace {
-                Text("Main location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Main location.")
+                Text("Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location.")
                     .font(.caption)
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
