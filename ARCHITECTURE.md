@@ -1,6 +1,6 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 27 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType` et la mise en place des slots (modèle, magasin, migration, écran et panneaux).
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 28 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType`, la mise en place des slots (modèle, magasin, migration, écran), la refonte du panneau Settings en quatre onglets et la gestion des slots dans l’interface.
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
@@ -34,8 +34,8 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | `SolarCore/Sources/SolarCore` (racine) | `RingVisibility.swift` (`RingVisibility`, `RingTransitionDuration`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
 | `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs |
 | `SolarCore/Tests/SolarCoreTests` | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
-| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles et navigation du cadran, exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`) |
-| `HorlogeSolaire/Panels` | Panneaux latéraux : Settings (Look, Display, Place, Time), Details, liste des slots actifs (`ActiveDialsList`), styles et composants |
+| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles et navigation du cadran, exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`), action d’affichage d’un slot (`ShowSlotAction`) |
+| `HorlogeSolaire/Panels` | Panneaux latéraux : Settings (onglets Look, Explore, Slots, Settings), Details ; liste des slots actifs et bouton de gestion (`SlotsSettings`), sheet de gestion des slots (`SlotsSheet`) ; section ouvrable (`PanelDisclosureStyle`, `PanelSectionLabel`) et composants communs |
 | `HorlogeSolaire/Place` | Lieux : catalogue de villes, recherche, saisie, mémoires (`PlaceStore`), localisation |
 | `HorlogeSolaire/Dial` | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
 | `HorlogeSolaire/Settings` | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), migrations |
@@ -234,17 +234,17 @@ Les couleurs viennent de `DialTheme.resolve(background:dayNight:isDaytime:)` ; `
 
 La colonne de l’horloge, de haut en bas : nom du slot, cadran, nom de l’heure latine et lecture numérique, heure légale, ligne de date (cadran latin), condition du ciel, bande du ciel, lieu, ligne d’exploration, boutons de retour.
 
-Settings → Display suit cet ordre. Pour le cadran latin : Dial name, Latin hour name, Time readout, Legal time, Date, puis la suite. Pour les autres cadrans, la date est dans le cadran : Date et Weekday suivent directement le nom du cadran (et Second hand sur le cadran légal).
+Settings → Look → Additional information (`DisplaySettings`) suit cet ordre. Pour le cadran latin : Dial name, Latin hour name, Time readout, Legal time, Date, puis la suite. Pour les autres cadrans, la date est dans le cadran : Date et Weekday suivent directement le nom du cadran (et Second hand sur le cadran légal).
 
-Settings → Look comporte une section « Sky ring » : Show ring, Transition duration, Golden hour, Up to. L’interrupteur de l’heure dorée est placé avec les crépuscules, pour grouper tout ce qui touche à l’anneau. La section « Day and night » règle l’indicateur jour/nuit et « Night starts at » (premier choix : Sunset).
+Settings → Look comporte quatre sections ouvrables : Dial (Hours, Zero position, Number of hands, Hands style, Dial background), Day and night (l’indicateur jour/nuit et « Night starts at », premier choix : Sunset), Sky ring (Show ring, Transition duration, Up to, Golden hour : l’interrupteur de l’heure dorée est placé avec les crépuscules, pour grouper tout ce qui touche à l’anneau) et Additional information. Fermée, une section rappelle sa valeur à droite de son titre (`PanelSectionLabel`).
 
 Autres points :
 
 - **Lieux** : `PlaceStore` garde trois mémoires, dont le lieu de référence (Main location). Le lieu exploré (`exploration`) et la date fixée (`timeExploration`) sont temporaires et jamais enregistrés.
-- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings : Look (`appearance`), Place, Time, Display. `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration. Les onglets Look et Display reçoivent le slot affiché par leur fenêtre.
-- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` du slot affiché (en mémoire, sans relire la liste) et passe au slot actif suivant si celui qui est affiché vient d’être désactivé ou supprimé.
+- **Panneaux** : Details et Settings (`SidePanel`), à côté de l’horloge en écran large, dessous en écran étroit. Onglets de Settings (`SettingsTab`) : Look (`appearance`, le slot affiché), Explore (lieu et temps explorés, temporaires), Slots (liste des slots actifs et gestion) et Settings (réglages de toute l’app). `SettingsTab.panelsNeededHeight` estime la hauteur nécessaire pour décider d’afficher Details en plus de Settings pendant une exploration (valeurs provisoires). Look reçoit le slot affiché par sa fenêtre. Les sections ouvrables de Look et d’Explore (`PanelDisclosureStyle`) mémorisent leur état par fenêtre (`@SceneStorage`) ; une section fermée garde son contenu monté, à hauteur nulle, invisible, désactivé et masqué à VoiceOver : une saisie en cours (lieu, date) n’est pas perdue.
+- **Mise à jour** : tout changement de `UserDefaults` déclenche `reloadOptions()`, qui relit `DialDisplay` et `DialLook` du slot affiché (en mémoire, sans relire la liste) et passe à un autre slot si celui qui est affiché vient d’être désactivé ou supprimé : le suivant actif s’il existe encore, sinon le successeur que le magasin a choisi (`ClockSlotStore.currentSlot`).
 - **Retournement** : quand l’origine de l’échelle change alors que le type d’heure reste le même (lever et coucher en « switching », ou changement de « Zero position » ou de « Hours »), `ClockScreen` baisse l’opacité du cadran (`dialOpacity`, repéré par `DialFlip`) puis la ramène à 1 en 1.2 s (0,3 s avec Reduce Motion). Ce n’est pas un vrai fondu enchaîné entre deux états : il aurait fallu dessiner deux cadrans, pour un événement qui n’arrive que deux fois par jour.
-- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`, qui demande à `ClockSlotList` le slot actif suivant ou précédent (`next(after:)`, `previous(before:)`). Chaque changement est mémorisé par `ClockSlotStore.select`.
+- **Navigation** : balayage, flèches, touches du clavier et menus (`ClockCommands`) convergent vers `go(_:)`, qui demande à `ClockSlotList` le slot actif suivant ou précédent (`next(after:)`, `previous(before:)`). La liste des slots actifs de l’onglet Slots passe par `showFromList(_:)`, atteinte par la valeur d’environnement `showSlot` (`ShowSlotAction`). Les deux affichent le slot par `show(_:)`, qui change dans la même mise à jour le slot, `options` et `look` : sinon le cadran entrant serait dessiné un instant avec l’apparence du cadran sortant. Chaque changement est mémorisé par `ClockSlotStore.select`.
 - **Fenêtres** : chaque fenêtre garde son slot dans un `@State` ; `ContentView` donne à une nouvelle fenêtre le dernier slot affiché. Les migrations ne sont plus lancées par l’écran, mais par `HorlogeSolaireApp`.
 - **Accessibilité** : le cadran est un seul élément VoiceOver (nom, heure, nom de l’heure latine) avec les actions Next Dial et Previous Dial ; les contrôles restent affichés avec VoiceOver et Switch Control ; Reduce Motion remplace le glissement par un fondu ; le texte suit Dynamic Type jusqu’à `accessibility1`.
 - **Captures** : `ScreenshotClock.apply(_:)` fige l’instant pour les captures.
@@ -278,7 +278,27 @@ Autres points :
 
 ### Ajouter un slot ou en retirer
 
-Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface de gestion des slots n’existe pas encore.
+Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface est décrite dans la sous-section suivante.
+
+### Gérer les slots dans l’interface
+
+L’onglet Slots (`SlotsSettings`) montre la liste des slots actifs (`ActiveSlotsList`), dans l’ordre du balayage ; un tap affiche le slot dans la fenêtre, sans fermer le panneau. Le bouton « Manage slots… » ouvre `SlotsSheet`, qui sert uniquement à gérer : la sheet n’est pas un outil de navigation, ce qui laisse la place au glisser-déposer plus tard sans geste ambigu.
+
+- **Nom** : le nom d’un slot est un texte libre, dont l’utilisateur garde la cohérence. L’éditeur (« Rename… ») s’ouvre dans la ligne, avec un mémento « About this slot » (type d’heure, lieu) et un bouton « Use as name » qui remplit le champ avec « type · lieu » (le lieu est raccourci par « … » au-delà de 40 caractères). Un nom vide redonne le nom par défaut du type d’heure.
+- **Ajout** : « New » propose les quatre types d’heure. **Duplication** : la copie suit l’original, nommée « <nom> copy ». Dans les deux cas, l’éditeur de nom s’ouvre aussitôt.
+- **Suppression** : après confirmation ; refusée pour le dernier slot et pour le seul slot actif (le menu grise l’action).
+- **Ordre** : « Move up » et « Move down », grisés aux extrémités ; VoiceOver annonce la nouvelle position.
+- **Plafond** : 20 slots (`ClockSlotList.maxCount`) ; « New » et « Duplicate » se grisent.
+- Le présentateur de la sheet n’observe pas le magasin : seule `ActiveSlotsList` (et la sheet elle-même) lit la liste.
+
+
+### Pièges SwiftUI et macOS
+
+- **`List` dans une sheet de macOS** : le premier clic sur un `Toggle` était perdu (« Cycle detected through attribute », tableau AppKit sous-jacent). La sheet des slots utilise donc un `ScrollView` avec une `VStack`, ce qui convient pour 20 lignes au plus. Conséquence : `onMove` (propre à `List`) n’est pas disponible ; l’ordre se règle par « Move up » et « Move down », plus accessibles de toute façon.
+- **Changement de slot animé** : tout ce qui dépend du slot (`slot`, `options`, `look`) change dans la même mise à jour (`ClockScreen.show(_:)`). Sinon la vue entrante est dessinée un instant avec les réglages du slot sortant.
+- **Valeur d’environnement qui porte une fermeture** : `ClockScreen` est recalculé chaque seconde par son `TimelineView` et recrée la fermeture. La valeur doit se déclarer égale à elle-même (`ShowSlotAction`), sinon toutes les vues qui la lisent sont recalculées chaque seconde.
+- **Section repliable** : le contenu replié reste monté, à hauteur nulle (`PanelDisclosureStyle`) ; un `if` le détruirait avec ses saisies provisoires.
+- **Aides VoiceOver** : un verbe à la troisième personne du singulier, sans l’impératif, qui finit par un point (« Displays this slot. »).
 
 ### Tests
 
