@@ -147,6 +147,10 @@ struct PlaceEntryZone: View {
             fillRow
             actionButton
         }
+        .submitLabel(.done)
+        .onSubmit { hideKeyboard() }
+        .onChange(of: isFinding) { _, finding in if finding { hideKeyboard() } }
+        .onChange(of: isLocating) { _, locating in if locating { hideKeyboard() } }
         .padding(12)
         .background(Palette.ivory.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.rule, lineWidth: 1))
@@ -242,7 +246,10 @@ struct PlaceEntryZone: View {
     /// Grisé si la saisie est invalide ou identique à `shown`.
     private var actionButton: some View {
         Button {
-            if let working { onGo(working) }
+            if let working {
+                hideKeyboard()
+                onGo(working)
+            }
         } label: {
             Label(action.title, systemImage: action.symbol)
                 .frame(maxWidth: .infinity)
@@ -387,6 +394,7 @@ struct PlaceEntryZone: View {
 
     /// Applique une modification de la zone de saisie par un bouton, et fait clignoter les champs changés.
     private func commit(_ mutate: (inout PlaceDraft) -> Void) {
+        hideKeyboard()
         var updated = draft
         mutate(&updated)
         var changed = Set<Field>()

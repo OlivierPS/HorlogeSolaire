@@ -54,6 +54,7 @@ private struct PanelFitScrolling: ViewModifier {
                 .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
         .padding(.trailing, -15)
         .frame(maxHeight: contentHeight)
     }

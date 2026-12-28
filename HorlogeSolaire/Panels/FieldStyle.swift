@@ -28,3 +28,10 @@ extension View {
         #endif
     }
 }
+
+/// Ferme le clavier à l’écran (iOS). Sans effet sur macOS, qui n’a pas de clavier logiciel.
+func hideKeyboard() {
+    #if os(iOS)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
+}
