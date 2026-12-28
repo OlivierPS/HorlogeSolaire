@@ -31,23 +31,24 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 
 ## Arborescence
 
-| Chemin | Rôle |
-| --- | --- |
-| `SolarCore/Sources/SolarCore/Calculation` | Éphéméride, heures, heures latines, zones du ciel (`SkyZones`), bande (`SkyStripCalculator`), opacité de l’anneau (`SkyRingOpacity`), détails |
-| `SolarCore/Sources/SolarCore/Model` | Types : `ClockInput`, `ClockState`, `TimeType`, `DialLayout` (avec `CycleHours` et `ZeroPosition`), `DialPhase`, `NightStart`, `PlaceRecord`, `PlaceMemory`, `City`, `CityIndex` et `NearestCity`, `GeoDistance`, `CoordinateParser`, `SkyRing`, `LatinHour`, `ClockSlot`, `ClockSlotList`, `LegacyDial`, `LegacySkyValues`, `LegacySlotMigration` |
-| `SolarCore/Sources/SolarCore` (racine) | `RingVisibility.swift` (`RingVisibility`, `RingTransitionDuration`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
-| `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs |
-| `SolarCore/Tests/SolarCoreTests` | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
-| `HorlogeSolaire/Clock` | Écran principal (`ClockScreen`), commandes de menu, contrôles (`SlotControls`) et navigation entre slots (`SlotKeyboardNavigation`), exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`), action d’affichage d’un slot (`ShowSlotAction`) |
-| `HorlogeSolaire/Panels` | Panneaux latéraux : Settings (onglets Look, Explore, Slots, Settings), Details ; liste des slots actifs et bouton de gestion (`SlotsSettings`), sheet de gestion des slots (`SlotsSheet`) ; section Home location de l’onglet Settings (`AppSettings`, `HomeLocationSettings`) ; section ouvrable (`PanelDisclosureStyle`, `PanelSectionLabel`) et composants communs |
-| `HorlogeSolaire/Place` | Lieux : catalogue de villes (`CityCatalog`), recherche (`CitySearchView`), zone de saisie (`PlaceEntryZone`, `PlaceDraft`), mémoires (`PlaceStore`, `PlaceMemoriesSection`), localisation (`LocationFetcher`) ; voir [Les lieux](Architecture/places.md) |
-| `HorlogeSolaire/Dial` | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
-| `HorlogeSolaire/Settings` | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), migrations |
-| `HorlogeSolaire/Theme` | `Palette`, `DialTheme`, couleurs OKLCH |
-| `HorlogeSolaireTests` | Tests de l’app (Swift Testing) et instantanés |
-| `Tools/make_cities.py` | Fabrique le JSON des villes (GeoNames) |
-| `Scripts/screenshot-prep.sh` | Préparation des captures |
-| `docs/` | Guide de l’utilisateur (MkDocs, publié sur GitHub Pages) |
+| Chemin                                                    | Rôle                                                         |
+|-----------------------------------------------------------|--------------------------------------------------------------|
+| `SolarCore/Sources/SolarCore/Calculation`                 | Éphéméride, heures, heures latines, zones du ciel (`SkyZones`), bande (`SkyStripCalculator`), opacité de l’anneau (`SkyRingOpacity`), détails |
+| `SolarCore/Sources/SolarCore/Model`                       | Types : `ClockInput`, `ClockState`, `TimeType`, `DialLayout` (avec `CycleHours` et `ZeroPosition`), `DialPhase`, `NightStart`, `PlaceRecord`, `PlaceMemory`, `City`, `CityIndex` et `NearestCity`, `GeoDistance`, `CoordinateParser`, `SkyRing`, `LatinHour`, `ClockSlot`, `ClockSlotList`, `LegacyDial`, `LegacySkyValues`, `LegacySlotMigration` |
+| `SolarCore/Sources/SolarCore` (racine)                    | `RingVisibility.swift` (`RingVisibility`, `RingTransitionDuration`, `SkyRingConfig`), `TwilightLimit.swift`, `SkyTransition.swift` (`SkyTransition`, `SkyTransitions`), `SkyRingCalculator+Config.swift`, `SkyCondition.swift` |
+| `SolarCore/Sources/SolarCore/Time`, `Formatting`, `Color` | Fuseaux, formats, couleurs                                   |
+| `SolarCore/Tests/SolarCoreTests`                          | Tests unitaires, valeurs de référence (Meeus, six latitudes) |
+| `HorlogeSolaire/Clock`                                    | Écran principal (`ClockScreen`), commandes de menu, contrôles (`SlotControls`) et navigation entre slots (`SlotKeyboardNavigation`), exploration du temps, bande du ciel, titres des slots (`ClockSlot+Title`), action d’affichage d’un slot (`ShowSlotAction`) |
+| `HorlogeSolaire/Panels`                                   | Panneaux latéraux : Settings (onglets Look, Explore, Slots, Settings), Details ; liste des slots actifs et bouton de gestion (`SlotsSettings`), sheet de gestion des slots (`SlotsSheet`) ; section Home location de l’onglet Settings (`AppSettings`, `HomeLocationSettings`) ; section ouvrable (`PanelDisclosureStyle`, `PanelSectionLabel`) et composants communs |
+| `HorlogeSolaire/Place`                                    | Lieux : catalogue de villes (`CityCatalog`), recherche (`CitySearchView`), zone de saisie (`PlaceEntryZone`, `PlaceDraft`), mémoires (`PlaceStore`, `PlaceMemoriesSection`), localisation (`LocationFetcher`) ; voir [Les lieux](Architecture/places.md) |
+| `HorlogeSolaire/Dial`                                     | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
+| `HorlogeSolaire/Settings`                                 | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), migrations |
+| `HorlogeSolaire/Theme`                                    | `Palette`, `DialTheme`, couleurs OKLCH                       |
+| `HorlogeSolaireTests`                                     | Tests de l’app (Swift Testing) et instantanés                |
+| `Tools/make_cities.py`                                    | Fabrique le JSON des villes (GeoNames)                       |
+| `Tools/count_lines.py`                                    | Donne un décompte des lignes de code, de commentaires, etc.  |
+| `Scripts/screenshot-prep.sh`                              | Préparation des captures                                     |
+| `docs/`                                                   | Guide de l’utilisateur (MkDocs, publié sur GitHub Pages)     |
 
 ## Documents
 
