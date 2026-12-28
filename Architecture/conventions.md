@@ -29,7 +29,7 @@
 
 ## Ajouter un slot ou en retirer
 
-Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface est décrite dans la sous-section suivante.
+Passer par `ClockSlotStore` (`add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `setTimeType`) : il persiste la liste et gère les réglages du slot et le slot affiché. L’interface est décrite dans la sous-section suivante.
 
 ## Gérer les slots dans l’interface
 
@@ -50,12 +50,14 @@ L’onglet Slots (`SlotsSettings`) montre la liste des slots actifs (`ActiveSlot
 - **Valeur d’environnement qui porte une fermeture** : `ClockScreen` est recalculé chaque seconde par son `TimelineView` et recrée la fermeture. La valeur doit se déclarer égale à elle-même (`ShowSlotAction`), sinon toutes les vues qui la lisent sont recalculées chaque seconde.
 - **Section repliable** : le contenu replié reste monté, à hauteur nulle (`PanelDisclosureStyle`) ; un `if` le détruirait avec ses saisies provisoires.
 - **Aides VoiceOver** : un verbe à la troisième personne du singulier, sans l’impératif, qui finit par un point (« Displays this slot. »).
+- **Clavier (iOS)** : dans la zone de saisie des lieux, la touche « return » s’appelle « Done » (`.submitLabel(.done)`) et ferme le clavier ; les boutons de la zone le ferment aussi (`hideKeyboard()`, dans `FieldStyle.swift`, sans effet sur macOS). Les panneaux défilants ferment le clavier au glissement (`.scrollDismissesKeyboard(.interactively)`, dans `PanelFitScrolling`).
 
 ## Tests
 
 - **SolarCore** : `cd SolarCore && swift test`.
 - **App** : cible `HorlogeSolaireTests` (Swift Testing, hébergée dans l’app), schéma partagé `HorlogeSolaire`. ⌘U sur My Mac, puis sur le simulateur iOS de référence, ou `xcodebuild test -scheme HorlogeSolaire -destination 'platform=macOS'`. Il n’y a pas d’intégration continue : on lance les tests avant un commit qui touche aux réglages ou au dessin.
 - **Préférences** : chaque test utilise un `UserDefaults(suiteName:)` unique, supprimé à la fin ; les vrais réglages ne sont jamais touchés.
-- **Slots** : `ClockSlotListTests`, `ClockSlotTests` et `LegacySlotMigrationTests` (SolarCore) ; `SlotSettingsKeysTests`, `SlotLookTests`, `ClockSlotStoreTests` et `SlotsMigrationTests` (app). Chacun utilise des `UserDefaults` isolés.
+- **Slots** : `ClockSlotListTests`, `ClockSlotTests` et `LegacySlotMigrationTests` (SolarCore) ; `SlotSettingsKeysTests`, `SlotLookTests`, `ClockSlotStoreTests`, `ClockSlotStoreTimeTypeTests` et `SlotsMigrationTests` (app). Chacun utilise des `UserDefaults` isolés. `ClockSlotListTimeTypeTests` (SolarCore) couvre le changement de type d’heure d’un slot.
+- **Lieux** : `NearestCityProximityTests` (SolarCore) couvre le seuil de 5 km et l’écart de temps solaire. La zone de saisie (`PlaceEntryZone`) n’a pas de test automatique : on la vérifie à la main (champs, boutons, offre de ville, clavier sur iPhone).
 - **Instantanés** : `DialSnapshot.render(dial:layout:instant:…)` rend un `DialView` avec `ImageRenderer`, à l’instant fixe du 21 juin 2026, 10:09:36 (heure légale de Zurich, coordonnées de Lausanne), à 240 pt et à l’échelle 2. Seul le cadran légal lit 10:09:36 ; les cadrans solaires lisent leur propre heure. Les références sont dans `HorlogeSolaireTests/Snapshots/<nom>-<plateforme>.png` et lues dans le bundle de tests. L’app étant sandboxée, un candidat est écrit dans le dossier temporaire du conteneur : on le copie à la main après contrôle visuel. Tolérance : 6/255 par canal et 0,2 % de pixels. Les références macOS sont enregistrées sur macOS 27.2.1 ; les références iOS, sur un simulateur fixe (pas un appareil réel : l’échelle et la taille d’écran changeraient le rendu). On ne les régénère qu’après un changement de dessin voulu, car chaque régénération alourdit l’historique Git.
 - **Fragilité connue** : la police serif du système (chiffres) et `DialDateText` (qui suit `Calendar.current`, donc la langue du système) rendent certains éléments dépendants de la machine. Les instantanés n’affichent donc pas le jour de la semaine.

@@ -13,7 +13,7 @@ Un **slot** (`ClockSlot`, dans SolarCore) est ce qu’on voit à l’écran au r
 - `timeType`, `isActive` ;
 - `designID`, `handsID`, `variantID`, `place` : prévus par le modèle, stockés et copiés avec le slot, mais pas encore lus par le dessin ni par l’écran.
 
-`ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
+`ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `setTimeType`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
 
 `ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture : la migration s’en sert aussi.
 
