@@ -123,6 +123,12 @@ final class ClockSlotStore {
         mutate { $0.rename(id: id, to: name) }
     }
 
+    /// Change le type d’heure d’un slot ; ses réglages enregistrés restent sous ses clés.
+    @discardableResult
+    func setTimeType(_ timeType: TimeType, id: String) -> Bool {
+        mutate { $0.setTimeType(timeType, id: id) }
+    }
+
     // MARK: - Interne
 
     private func mutate(_ change: (inout ClockSlotList) -> Bool) -> Bool {

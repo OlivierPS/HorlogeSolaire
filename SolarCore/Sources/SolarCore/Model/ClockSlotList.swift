@@ -143,6 +143,16 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         return true
     }
 
+    /// Change le type d’heure d’un slot. L’identifiant, le nom, l’état d’activité, le design, les aiguilles,
+    /// la variante, le lieu et les réglages enregistrés sous ses clés ne changent pas : revenir au type
+    /// précédent redonne exactement le même slot. Refusé pour un identifiant inconnu.
+    @discardableResult
+    public mutating func setTimeType(_ timeType: TimeType, id: String) -> Bool {
+        guard let position = index(of: id) else { return false }
+        slots[position].timeType = timeType
+        return true
+    }
+
     /// Duplique un slot : même type, design, aiguilles, variante, nom et lieu, nouvel identifiant,
     /// inséré juste après l’original et actif. Nil si le plafond est atteint ou si l’identifiant est inconnu.
     /// (Les réglages stockés sous les clés `<base>.<identifiant>` se copient côté app.)
