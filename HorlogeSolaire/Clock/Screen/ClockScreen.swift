@@ -1,8 +1,5 @@
 import SwiftUI
 import SolarCore
-#if os(iOS)
-import UIKit
-#endif
 
 /// Écran principal : l’horloge, ses informations annexes et les panneaux latéraux.
 ///
@@ -10,8 +7,8 @@ import UIKit
 /// 1. État et réglages (ce qui change, ce qui est mémorisé).
 /// 2. `body` : cycle de vie et réactions aux changements.
 /// 3. `content(at:)` : calcul de l’état de l’horloge à un instant donné, puis mise en page.
-/// 4. Colonne de l’horloge (`clockColumn`), cadran (`dialArea`) et panneaux.
-/// 5. Gestes (tap, balayage) et navigation entre slots.
+/// 4. Mise en page : les sous-vues `ClockColumn`, `DialArea` et `PanelColumn` sont dans des fichiers voisins.
+/// 5. Gestes de l’écran (tap) et navigation entre slots (le balayage est dans `DialArea`).
 /// 6. Minuteries de l’interface (contrôles, nom du slot).
 ///
 /// Principe d’interaction : le cadran et le reste de l’écran sont deux zones distinctes.
@@ -91,7 +88,6 @@ struct ClockScreen: View {
 
     /// Apparence propre au slot affiché (voir `DialLook`), relue quand le slot ou les préférences changent.
     @State private var look: DialLook
-
 
     // Réglages valables pour toute l’app.
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
