@@ -8,6 +8,8 @@ Vocabulaire : le [Lexique](Architecture/glossary.md) fixe le sens des mots *Dial
 
 Le document est réparti en plusieurs fichiers, dans `Architecture/` (table « Documents » plus bas), pour rester lisible et de taille raisonnable.
 
+Ce qui reste à faire est décrit dans [CHANTIERS.md](CHANTIERS.md).
+
 ## Vue d’ensemble
 
 L’app a deux couches.
@@ -60,30 +62,3 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | [Conventions de travail](Architecture/conventions.md) | Conventions de travail ; recettes (ajouter une option, un type d’heure, un slot) ; pièges ; tests |
 | [Décisions de conception](Architecture/design-decisions.md) | Les décisions de conception, et pourquoi |
 | [Lexique](Architecture/glossary.md) | Le lexique : Dial, Time type, Slot, etc. |
-
-## Points à nettoyer
-
-*Provisoire : à reporter dans `CHANTIERS.md`.*
-
-Relevés à la lecture du code, sans conséquence fonctionnelle.
-
-- `DialView.swift` : deux surcharges sans thème semblent inutilisées, `drawFace(_:)` et `drawSymbol(_:isDay:)`.
-- En-têtes de fichier erronés ou dupliqués : `SkyTransition.swift` (l’en-tête dit `SkyTransitions.swift`), `LegacySkyValues.swift` (l’en-tête dit `LegacySkySettings.swift`), `RingVisibility.swift` (l’en-tête dit `SkyRingConfig.swift`, et le fichier contient `RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`). À vérifier : `LegacyDial.swift`, `SwitchingZeroTests.swift`.
-- Organisation de SolarCore : `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` sont à la racine de `Sources/SolarCore`, alors que `Model` et `Calculation` existent. Les ranger.
-- Commentaires périmés : `ClockInput.init(…dial:layout:)` (« le cadran d’origine »). `TimeType.settingsGroup` a un `switch` dont les deux branches renvoient la valeur brute (`latin` vaut `"latin"`) : le simplifier.
-- `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
-- `PrefDefault` (« futurs réglages ») : commentaire à reformuler.
-- `ScreenshotClock` : à retirer ou à garder derrière un drapeau de compilation avant la publication.
-- Anciens lecteurs « par type d’heure » : `DialLook.stored(for: TimeType)`, `DialLook.key(_:for: TimeType)`, `DialDisplay.stored(for: TimeType)`, `DialDisplay.key(for: TimeType)` et `TimeType.settingsGroup` ne servent plus qu’aux migrations (`SlotSettingsKeys.legacySnapshot`, `SkyZonesMigration`, `LegacyDialMigration`) et à leurs tests. À retirer le jour où l’on abandonnera la reprise des réglages de la version 1.
-- `ContentView` observe le magasin (`store.currentSlot`) : à chaque balayage, il recrée `ClockScreen(initialSlot:)`, ce qui relit une fois les réglages du slot, sans effet visible. Une copie non observée du dernier slot affiché l’éviterait, si on le juge utile.
-- Vocabulaire « dial » encore employé pour un slot ou un type d’heure : `ClockScreen.dial`, `DialControls`, `ClockCommands` (menu « Dial », « Next Dial »), les actions VoiceOver « Next Dial » et « Previous Dial » de `DialArea`, `ClockInput.init(…dial:layout:)`, `LegacyDialMigration`, et la ligne « Dial: » en tête de Look. À traiter avec la révision du vocabulaire de l’interface.
-
-## Pour la suite
-
-*Provisoire : à reporter dans `CHANTIERS.md`.*
-
-- **Performance.** Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; il ne relit plus ni la liste des slots ni `dials.disabled` (le magasin est en mémoire). Chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Les mesures sont à faire dans leur propre chantier.
-- **Tests.** SolarCore est bien couvert (y compris le zéro « switching », l’anneau, `DialPhase` et les slots : `ClockSlotTests`, `ClockSlotListTests`, `LegacySlotMigrationTests`). L’app a une cible de tests, `HorlogeSolaireTests`, qui couvre les trois migrations, l’inventaire et la copie des réglages d’un slot, `DialLook` et `DialDisplay` par slot, le magasin de slots et des instantanés (macOS et iOS). Le test qui garantit que « Night starts at » est ignoré pour le latin existe (`SlotLookTests`, avec `DialPhaseTests` dans SolarCore). Reste à couvrir : `DialDateText` (paramètre `calendar`) et l’interface, c’est-à-dire l’écran et les panneaux, qui n’ont aucun test automatique : on les vérifie à la main (balayage, panneaux, plusieurs fenêtres, iOS).
-- **Intégration continue.** Aucune pour l’instant. Un essai sur le runner `xcode-27` (branche `v2`, 24 décembre 2026) n’a jamais démarré : le job est resté en file d’attente. Le seul workflow du dépôt reste la publication de la documentation (`mk-docs-pages.yml`). À reprendre si le dépôt reçoit des contributions externes.
-- **Évolutions notées.** Page de préférences de design pour `TickMetrics`, valeur définitive de `fiveMinuteWidth`, réglage des hauteurs de `panelsNeededHeight`. Idée en réserve : une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
-- **Version 2.** Le slot comme unité de travail est en place : modèle, liste, magasin, persistance par slot, migration, écran, panneaux et interface de gestion (liste des slots actifs ; sheet pour activer, renommer, réordonner, ajouter, dupliquer et supprimer). Restent : les préréglages, les designs, jeux d’aiguilles et variantes (`designID`, `handsID` et `variantID` sont stockés mais ignorés par le dessin) et le lieu propre à un slot (`place`). Les widgets sont envisagés pour la version 3.
