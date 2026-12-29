@@ -51,11 +51,55 @@ struct TimeSettings: View {
             set: { picked in change { $0.settingTime(from: picked) } })
     }
 
-    /// Année des presets : celle de la date choisie, sinon l’année courante dans le fuseau du lieu.
-    private var year: Int {
+    // MARK: Presets de dates : les douze prochains mois
+
+    /// Un solstice ou un équinoxe à venir.
+    private struct UpcomingSeason: Identifiable {
+        let season: Season
+        let instant: Date
+        var id: Date { instant }
+    }
+
+    /// Jour d’un instant dans un fuseau, sous la forme AAAAMMJJ (comparable et sans heure).
+    private static func dayNumber(of date: Date, in zone: TimeZone) -> Int {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeExploration == nil ? timeZone : .gmt
-        return calendar.component(.year, from: timeExploration?.wall ?? .now)
+        calendar.timeZone = zone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return (parts.year ?? 0) * 10_000 + (parts.month ?? 0) * 100 + (parts.day ?? 0)
+    }
+
+    /// Vrai si le jour (AAAAMMJJ) est aujourd’hui ou dans les douze mois qui suivent (aujourd’hui + 1 an exclu).
+    private static func isUpcoming(_ day: Int, from start: Int) -> Bool {
+        day >= start && day < start + 10_000
+    }
+
+    /// Aujourd’hui (heure réelle, fuseau de référence) et année courante : l’ancre des presets.
+    /// Les presets ne dépendent pas de la date choisie, pour que le menu reste stable.
+    private var presetAnchor: (start: Int, year: Int) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return (Self.dayNumber(of: .now, in: timeZone), calendar.component(.year, from: .now))
+    }
+
+    /// Les solstices et équinoxes des douze prochains mois, dans l’ordre chronologique.
+    private var upcomingSeasons: [UpcomingSeason] {
+        let anchor = presetAnchor
+        return [anchor.year, anchor.year + 1]
+            .flatMap { year in Season.allCases.map { UpcomingSeason(season: $0, instant: $0.instant(year: year)) } }
+            .filter { Self.isUpcoming(Self.dayNumber(of: $0.instant, in: timeZone), from: anchor.start) }
+    }
+
+    /// Les points remarquables de l’équation du temps des douze prochains mois, dans l’ordre chronologique,
+    /// sans les points d’inflexion.
+    private var upcomingEotPoints: [EotPoint] {
+        let anchor = presetAnchor
+        return [anchor.year, anchor.year + 1]
+            .flatMap { EquationOfTimePoints.points(year: $0) }
+            .filter { $0.kind != .inflection }
+            .filter { point in
+                guard let day = Self.parseDay(point.date) else { return false }
+                return Self.isUpcoming(day.year * 10_000 + day.month * 100 + day.day, from: anchor.start)
+            }
     }
 
     var body: some View {
@@ -134,12 +178,12 @@ struct TimeSettings: View {
     private var presetMenu: some View {
         Menu {
             Section("Solstices & equinoxes") {
-                ForEach(Season.allCases, id: \.self) { season in
-                    Button { apply(season) } label: { Text(verbatim: label(of: season)) }
+                ForEach(upcomingSeasons) { event in
+                    Button { apply(event) } label: { Text(verbatim: label(of: event)) }
                 }
             }
             Section("Equation of time") {
-                ForEach(Array(EquationOfTimePoints.points(year: year).enumerated()), id: \.offset) { _, point in
+                ForEach(Array(upcomingEotPoints.enumerated()), id: \.offset) { _, point in
                     Button { apply(point) } label: { Text(verbatim: label(of: point)) }
                 }
             }
@@ -152,10 +196,10 @@ struct TimeSettings: View {
 
     /// Un solstice ou un équinoxe est un instant précis, mais seule sa date compte : l’heure n’est pas touchée
     /// (l’horloge continue de tourner si elle tournait). Le jour est celui du fuseau du lieu de référence.
-    private func apply(_ season: Season) {
+    private func apply(_ event: UpcomingSeason) {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        let day = calendar.dateComponents([.year, .month, .day], from: season.instant(year: year))
+        let day = calendar.dateComponents([.year, .month, .day], from: event.instant)
         change { $0.settingDay(year: day.year ?? 1970, month: day.month ?? 1, day: day.day ?? 1) }
     }
 
@@ -182,9 +226,9 @@ struct TimeSettings: View {
         return formatter.string(from: date)
     }
 
-    private func label(of season: Season) -> String {
-        let when = Self.format(season.instant(year: year), dateStyle: .medium, timeStyle: .none, in: timeZone)
-        return Self.joined([String(localized: season.title), when])
+    private func label(of event: UpcomingSeason) -> String {
+        let when = Self.format(event.instant, dateStyle: .medium, timeStyle: .none, in: timeZone)
+        return Self.joined([String(localized: event.season.title), when])
     }
 
     private func label(of point: EotPoint) -> String {
