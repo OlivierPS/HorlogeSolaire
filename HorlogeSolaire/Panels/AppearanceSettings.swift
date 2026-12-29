@@ -72,7 +72,14 @@ private struct LookEditor: View {
 
     /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
     private var zeroChoices: [ZeroPosition] {
-        timeType == .latin ? [.top, .bottom, .switching] : [.top, .bottom]
+        timeType.zeroChoices(cycleHours: cycleHours)
+    }
+
+    /// La position du zéro que le sélecteur affiche. La valeur enregistrée n’est écrite que si l’utilisateur
+    /// touche le sélecteur : « switching » reste enregistré sur un solaire de 24 h, où il est ignoré.
+    private var shownZeroPosition: Binding<ZeroPosition> {
+        Binding(get: { timeType.shownZeroPosition(stored: zeroPosition, cycleHours: cycleHours) },
+                set: { zeroPosition = $0 })
     }
 
     /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
@@ -170,7 +177,7 @@ private struct LookEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
             if timeType.allowsZeroPositionChoice(cycleHours: cycleHours) {
-                pickerRow("Zero position", selection: $zeroPosition,
+                pickerRow("Zero position", selection: shownZeroPosition,
                           options: zeroChoices) { $0.title }
             }
             if timeType.allowsTwoHandsChoice(cycleHours: cycleHours) {
