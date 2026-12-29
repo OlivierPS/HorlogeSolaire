@@ -35,7 +35,8 @@ struct ExploreSettings: View {
             Divider()
                 .overlay(Palette.rule)
             DisclosureGroup(isExpanded: $timeOpen) {
-                TimeSettings(timeExploration: $timeExploration, timeZone: timeZone)
+                TimeSettings(timeExploration: $timeExploration, timeZone: timeZone,
+                             place: exploration ?? memory.main)
             } label: {
                 PanelSectionLabel("Time") {
                     if !timeOpen, timeExploration != nil {

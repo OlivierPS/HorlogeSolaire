@@ -435,6 +435,16 @@
         }
       }
     },
+    "Date presets" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préréglages de date"
+          }
+        }
+      }
+    },
     "Dauphine" : {
       "shouldTranslate" : false
     },
@@ -544,26 +554,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fond du cadran"
-          }
-        }
-      }
-    },
-    "Slot name" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom du slot"
-          }
-        }
-      }
-    },
-    "Slot:" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slot :"
           }
         }
       }
@@ -684,16 +674,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remplir depuis"
-          }
-        }
-      }
-    },
-    "Slot" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slot"
           }
         }
       }
@@ -1566,12 +1546,42 @@
         }
       }
     },
+    "Slot" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot"
+          }
+        }
+      }
+    },
     "Slot deleted" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slot supprimé"
+          }
+        }
+      }
+    },
+    "Slot name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du slot"
+          }
+        }
+      }
+    },
+    "Slot:" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot :"
           }
         }
       }
@@ -1596,6 +1606,26 @@
         }
       }
     },
+    "Solar midnight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuit solaire"
+          }
+        }
+      }
+    },
+    "Solar noon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midi solaire"
+          }
+        }
+      }
+    },
     "Solstices & equinoxes" : {
       "localizations" : {
         "fr" : {
@@ -1606,12 +1636,32 @@
         }
       }
     },
+    "Sun" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soleil"
+          }
+        }
+      }
+    },
     "Sun altitude" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hauteur du soleil"
+          }
+        }
+      }
+    },
+    "Sunrise" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lever du soleil"
           }
         }
       }
@@ -1722,6 +1772,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps"
+          }
+        }
+      }
+    },
+    "Time presets" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préréglages du temps"
           }
         }
       }

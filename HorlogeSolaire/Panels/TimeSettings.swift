@@ -16,6 +16,8 @@ import SolarCore
 struct TimeSettings: View {
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
+    /// Le lieu affiché sur l’horloge (le lieu exploré, sinon le lieu de référence) : celui des repères solaires.
+    let place: PlaceRecord
 
     /// Date et heure murales affichées par les sélecteurs : celles de l’exploration, sinon l’heure actuelle.
     private var shown: TimeExploration {
@@ -151,12 +153,18 @@ struct TimeSettings: View {
         .tint(Palette.gold)
     }
 
-    /// « Current time », sous le sélecteur d’heure : désactivé quand l’horloge tourne déjà.
+    /// « Presets » et « Current time », sous le sélecteur d’heure. « Current time » est désactivé quand l’horloge
+    /// tourne déjà. Selon la largeur : avec icônes, puis sans icônes, puis l’un sous l’autre.
     private var timeButtons: some View {
-        currentTimeButton
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .tint(Palette.gold)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { timePresetMenu; currentTimeButton }
+            HStack(spacing: 8) { timePresetMenu; currentTimeButton }
+                .labelStyle(.titleOnly)
+            VStack(alignment: .leading, spacing: 8) { timePresetMenu; currentTimeButton }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .tint(Palette.gold)
     }
 
     private var todayButton: some View {
@@ -192,6 +200,67 @@ struct TimeSettings: View {
         }
         .menuOrder(.fixed)
         .fixedSize()
+        .accessibilityLabel("Date presets")
+    }
+
+    // MARK: Presets d’heures
+
+    /// Les repères solaires du jour affiché, pour le lieu affiché (nil si le lieu est invalide).
+    private var dayEvents: DayEvents? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let day = calendar.dateComponents([.year, .month, .day], from: shown.wall)
+        return DayEvents.make(year: day.year ?? 1970, month: day.month ?? 1, day: day.day ?? 1, place: place)
+    }
+
+    /// Heure légale (minutes depuis 00:00), dans le format de la langue de l’utilisateur.
+    private static func timeText(_ minutes: Int) -> String {
+        format(Date(timeIntervalSince1970: TimeInterval(minutes * 60)), dateStyle: .none, timeStyle: .short, in: .gmt)
+    }
+
+    /// Fixe l’heure légale : l’horloge se fige, la date n’est pas touchée.
+    private func apply(minutes: Int) {
+        change { $0.settingTime(from: Date(timeIntervalSince1970: TimeInterval(minutes * 60))) }
+    }
+
+    private func legalPresetButton(_ minutes: Int) -> some View {
+        Button { apply(minutes: minutes) } label: { Text(verbatim: Self.timeText(minutes)) }
+    }
+
+    /// Section « Legal time » : 00:00 et 12:00 ; 06:00 et 18:00 seulement quand le Soleil ne se lève ou ne se couche pas.
+    /// Section « Sun » : minuit solaire, lever, midi solaire et coucher, dans l’ordre de la journée, avec leur heure légale.
+    private var timePresetMenu: some View {
+        let events = dayEvents
+        var solar: [(title: String, minutes: Int)] = []
+        if let events {
+            solar.append((String(localized: "Solar midnight"), events.solarMidnightMinutes))
+            if let sunrise = events.sunriseMinutes { solar.append((String(localized: "Sunrise"), sunrise)) }
+            solar.append((String(localized: "Solar noon"), events.solarNoonMinutes))
+            if let sunset = events.sunsetMinutes { solar.append((String(localized: "Sunset"), sunset)) }
+            solar.sort { $0.minutes < $1.minutes }
+        }
+        return Menu {
+            Section("Legal time") {
+                legalPresetButton(0)
+                if events?.sunriseMinutes == nil { legalPresetButton(360) }
+                legalPresetButton(720)
+                if events?.sunsetMinutes == nil { legalPresetButton(1080) }
+            }
+            if !solar.isEmpty {
+                Section("Sun") {
+                    ForEach(Array(solar.enumerated()), id: \.offset) { _, item in
+                        Button { apply(minutes: item.minutes) } label: {
+                            Text(verbatim: Self.joined([item.title, Self.timeText(item.minutes)]))
+                        }
+                    }
+                }
+            }
+        } label: {
+            Label("Presets", systemImage: "sparkles")
+        }
+        .menuOrder(.fixed)
+        .fixedSize()
+        .accessibilityLabel("Time presets")
     }
 
     /// Un solstice ou un équinoxe est un instant précis, mais seule sa date compte : l’heure n’est pas touchée
