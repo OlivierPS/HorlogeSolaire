@@ -150,9 +150,13 @@ struct TimeSettings: View {
         .fixedSize()
     }
 
-    /// Un solstice ou un équinoxe est un instant précis : la date et l’heure sont fixées.
+    /// Un solstice ou un équinoxe est un instant précis, mais seule sa date compte : l’heure n’est pas touchée
+    /// (l’horloge continue de tourner si elle tournait). Le jour est celui du fuseau du lieu de référence.
     private func apply(_ season: Season) {
-        store(.at(season.instant(year: year), in: timeZone))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let day = calendar.dateComponents([.year, .month, .day], from: season.instant(year: year))
+        change { $0.settingDay(year: day.year ?? 1970, month: day.month ?? 1, day: day.day ?? 1) }
     }
 
     /// Un point de l’équation du temps est un jour : l’heure n’est pas touchée.
@@ -179,7 +183,7 @@ struct TimeSettings: View {
     }
 
     private func label(of season: Season) -> String {
-        let when = Self.format(season.instant(year: year), dateStyle: .medium, timeStyle: .short, in: timeZone)
+        let when = Self.format(season.instant(year: year), dateStyle: .medium, timeStyle: .none, in: timeZone)
         return Self.joined([String(localized: season.title), when])
     }
 
