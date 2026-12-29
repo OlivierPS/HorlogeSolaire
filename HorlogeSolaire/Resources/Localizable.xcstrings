@@ -578,6 +578,16 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "fr" : {
@@ -1384,16 +1394,6 @@
         }
       }
     },
-    "Rename" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renommer"
-          }
-        }
-      }
-    },
     "Rename…" : {
       "localizations" : {
         "fr" : {
@@ -1562,6 +1562,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slot"
+          }
+        }
+      }
+    },
+    "Slot added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slot créé"
           }
         }
       }

@@ -28,6 +28,8 @@ struct SlotsSheet: View {
     @State private var editingID: String?
     /// Le slot dont la suppression attend confirmation.
     @State private var slotToDelete: ClockSlot?
+    /// Le slot qui vient d’être ajouté : la liste défile jusqu’à lui, sans ouvrir l’éditeur de nom.
+    @State private var addedID: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -69,6 +71,13 @@ struct SlotsSheet: View {
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: editingID) { _, id in
                     if let id { proxy.scrollTo(id, anchor: .center) }
+                }
+                .onChange(of: addedID) { _, id in
+                    guard let id else { return }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                        proxy.scrollTo(id, anchor: .center)
+                    }
+                    addedID = nil
                 }
             }
         }
@@ -117,17 +126,23 @@ struct SlotsSheet: View {
                            : Text("Maximum of \(ClockSlotList.maxCount) slots"))
     }
 
-    /// Ajoute un slot du type choisi, à la fin de la liste, et ouvre son éditeur de nom.
+    /// Ajoute un slot du type choisi, à la fin de la liste, et défile jusqu’à lui.
     private func add(_ type: TimeType) {
         guard let slot = store.add(timeType: type) else { return }
-        editingID = slot.id
+        didAdd(slot)
     }
 
-    /// Ajoute un slot d’après un préréglage, à la fin de la liste, et ouvre son éditeur de nom
-    /// (le champ contient déjà le nom du préréglage).
+    /// Ajoute un slot d’après un préréglage, à la fin de la liste, et défile jusqu’à lui. Le slot porte déjà
+    /// le nom du préréglage : l’utilisateur ouvre lui-même l’éditeur (« Rename… ») s’il veut le changer.
     private func add(_ preset: SlotPreset) {
         guard let slot = store.add(preset: preset) else { return }
-        editingID = slot.id
+        didAdd(slot)
+    }
+
+    /// Fait défiler la liste jusqu’au slot ajouté et l’annonce à VoiceOver. Aucun éditeur ne s’ouvre.
+    private func didAdd(_ slot: ClockSlot) {
+        addedID = slot.id
+        AccessibilityNotification.Announcement(String(localized: "Slot added")).post()
     }
 
     /// Duplique un slot (juste après lui), le nomme « <nom> copy » et ouvre son éditeur de nom.
@@ -297,7 +312,7 @@ private struct SlotNameEditor: View {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
                 Button("Cancel", action: onDone)
-                Button("Rename", action: commit)
+                Button("Done", action: commit)
                     .fontWeight(.semibold)
             }
             .buttonStyle(.bordered)
