@@ -73,7 +73,7 @@ Setting current location.
 ///
 
 * use the automatic location service of your device, just once;
-* use the location of a nearby city from a list of more than 38,000 cities around the globe;
+* use the location of a nearby city from a list of more than 34,000 cities around the globe;
 * enter any Latitude, Longitude and location name in the provided interface and set the Time zone.
 
 

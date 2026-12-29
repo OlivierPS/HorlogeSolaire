@@ -8,7 +8,7 @@ Un lieu (`PlaceRecord`) a un nom facultatif, une latitude facultative, une longi
 
 - `PlaceRecord` : le lieu. `PlaceRecord.make(name:latitudeText:longitudeText:timeZoneIdentifier:)` lit une saisie et renvoie nil si elle est invalide ; `.greenwich` est le lieu de départ ; `label` et `coordinatesText` servent à l’affichage.
 - `PlaceMemory` : cinq mémoires (`PlaceRegister` : `main`, `second`, `third`, `fourth`, `fifth`). Seule `main`, la Home location, est obligatoire et ne peut pas être vidée. `save(_:in:)` refuse un lieu invalide. Les mémoires vides sont absentes du JSON, ce qui garde lisible l’ancien format à trois mémoires.
-- `City` et `CityIndex` : la base de villes (GeoNames, `cities15000`, fabriquée par `Tools/make_cities.py`). `search` ignore accents, casse et traits d’union ; `nearest(latitudeDeg:longitudeDeg:)` renvoie la ville la plus proche (`NearestCity` : la ville et `distanceKm`). `GeoDistance.kilometers` calcule la distance (haversine).
+- `City` et `CityIndex` : la base de villes (GeoNames, `cities15000` : 34 284 villes au 29 décembre 2026, fabriquée par `Tools/make_cities.py`, qui affiche ce nombre à la fin). `search` ignore accents, casse et traits d’union ; `nearest(latitudeDeg:longitudeDeg:)` renvoie la ville la plus proche (`NearestCity` : la ville et `distanceKm`). `GeoDistance.kilometers` calcule la distance (haversine).
 - `NearestCity+Proximity` : `exactDistanceKm` (5 km), `isExact` et `solarMinutesDifference(longitudeDeg:)` (4 minutes par degré de longitude, antiméridien compris).
 
 ## Enregistrement et affichage
