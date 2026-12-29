@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slot presets",
+  "description": "Presets of the New menu (SlotPresets.json). Every field is required: a preset is a complete set of settings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "presets"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/preset"
+      }
+    }
+  },
+  "$defs": {
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "timeType",
+        "reference",
+        "dial",
+        "dayAndNight",
+        "skyRing",
+        "information"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "Stable identifier, hidden from the user. Never change it once the preset has shipped."
+        },
+        "name": {
+          "type": "object",
+          "description": "Name shown in the New menu, and used as the new slot’s name (40 characters at most). “en” is required.",
+          "required": [
+            "en"
+          ],
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "timeType": {
+          "type": "string",
+          "enum": [
+            "trueSolar",
+            "meanSolar",
+            "latin",
+            "legal"
+          ],
+          "description": "Time type of the new slot."
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Dial reference (design). classic00 for now."
+        },
+        "hands": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional: hands set. Absent = the design’s default."
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional: colour variant. Absent = the design’s default."
+        },
+        "dial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hours",
+            "zeroPosition",
+            "numberOfHands",
+            "handsStyle",
+            "background"
+          ],
+          "properties": {
+            "hours": {
+              "enum": [
+                12,
+                24
+              ],
+              "description": "Hours: 12 or 24."
+            },
+            "zeroPosition": {
+              "type": "string",
+              "enum": [
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "switching"
+              ],
+              "description": "Zero position. switching: 12-hour Latin only; ignored elsewhere."
+            },
+            "numberOfHands": {
+              "enum": [
+                1,
+                2
+              ],
+              "description": "Number of hands: 1 or 2. Matters for 24-hour solar dials only."
+            },
+            "handsStyle": {
+              "type": "string",
+              "enum": [
+                "dauphine",
+                "breguet"
+              ],
+              "description": "Hands style."
+            },
+            "background": {
+              "type": "string",
+              "enum": [
+                "light",
+                "dark"
+              ],
+              "description": "Dial background."
+            }
+          },
+          "description": "Look > Dial"
+        },
+        "dayAndNight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "indicator",
+            "nightStartsAt"
+          ],
+          "properties": {
+            "indicator": {
+              "type": "string",
+              "enum": [
+                "background",
+                "symbol",
+                "off"
+              ],
+              "description": "Day/night indicator."
+            },
+            "nightStartsAt": {
+              "type": "string",
+              "enum": [
+                "sunriseSunset",
+                "civil",
+                "nautical",
+                "astronomical"
+              ],
+              "description": "Night starts at. sunriseSunset = Sunset. Ignored for Latin."
+            }
+          },
+          "description": "Look > Day and night"
+        },
+        "skyRing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "show",
+            "transitionMinutes",
+            "upTo",
+            "goldenHour"
+          ],
+          "properties": {
+            "show": {
+              "type": "string",
+              "enum": [
+                "never",
+                "nearTwilight",
+                "always"
+              ],
+              "description": "Show ring."
+            },
+            "transitionMinutes": {
+              "enum": [
+                0,
+                10,
+                20,
+                30,
+                60
+              ],
+              "description": "Transition duration, in minutes."
+            },
+            "upTo": {
+              "type": "string",
+              "enum": [
+                "none",
+                "civil",
+                "nautical",
+                "astronomical"
+              ],
+              "description": "Up to: darkest twilight shown."
+            },
+            "goldenHour": {
+              "type": "boolean",
+              "description": "Golden hour."
+            }
+          },
+          "description": "Look > Sky ring"
+        },
+        "information": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "slotName",
+            "timeReadout",
+            "legalTime",
+            "skyCondition",
+            "place",
+            "skyStrip",
+            "secondHand",
+            "dateOnDial",
+            "weekdayOnDial",
+            "latinHourName",
+            "dateLine"
+          ],
+          "properties": {
+            "slotName": {
+              "type": "boolean",
+              "description": "Slot name."
+            },
+            "timeReadout": {
+              "type": "boolean",
+              "description": "Time readout."
+            },
+            "legalTime": {
+              "type": "boolean",
+              "description": "Legal time."
+            },
+            "skyCondition": {
+              "type": "boolean",
+              "description": "Sky condition."
+            },
+            "place": {
+              "type": "boolean",
+              "description": "Place."
+            },
+            "skyStrip": {
+              "type": "boolean",
+              "description": "24-hour sky strip."
+            },
+            "secondHand": {
+              "type": "boolean",
+              "description": "Second hand. Legal dials only."
+            },
+            "dateOnDial": {
+              "type": "boolean",
+              "description": "Date on the dial. Not on Latin dials."
+            },
+            "weekdayOnDial": {
+              "type": "boolean",
+              "description": "Weekday on the dial. Not on Latin dials."
+            },
+            "latinHourName": {
+              "type": "boolean",
+              "description": "Latin hour name. Latin dials only."
+            },
+            "dateLine": {
+              "type": "string",
+              "enum": [
+                "off",
+                "weekdayDayMonthYear",
+                "dayMonthYear",
+                "weekdayDayMonth",
+                "dayMonth"
+              ],
+              "description": "Date line under the dial."
+            }
+          },
+          "description": "Look > Additional information"
+        }
+      },
+      "description": "One preset."
+    }
+  }
+}

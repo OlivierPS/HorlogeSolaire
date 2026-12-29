@@ -1,0 +1,240 @@
+{
+  "$schema": "../../Tools/SlotPresets.schema.json",
+  "schemaVersion": 1,
+  "presets": [
+    {
+      "id": "solar",
+      "name": {
+        "en": "Solar",
+        "fr": "Solaire"
+      },
+      "timeType": "trueSolar",
+      "reference": "classic00",
+      "dial": {
+        "hours": 12,
+        "zeroPosition": "bottom",
+        "numberOfHands": 2,
+        "handsStyle": "dauphine",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "background",
+        "nightStartsAt": "civil"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "nautical",
+        "goldenHour": true
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": true,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": true,
+        "secondHand": true,
+        "dateOnDial": true,
+        "weekdayOnDial": false,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    },
+    {
+      "id": "solar-minimalist",
+      "name": {
+        "en": "Solar, minimalist",
+        "fr": "Solaire, minimaliste"
+      },
+      "timeType": "trueSolar",
+      "reference": "classic00",
+      "dial": {
+        "hours": 12,
+        "zeroPosition": "bottom",
+        "numberOfHands": 2,
+        "handsStyle": "dauphine",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "background",
+        "nightStartsAt": "civil"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "nautical",
+        "goldenHour": true
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": false,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": false,
+        "secondHand": true,
+        "dateOnDial": false,
+        "weekdayOnDial": false,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    },
+    {
+      "id": "legal",
+      "name": {
+        "en": "Legal",
+        "fr": "Légal"
+      },
+      "timeType": "legal",
+      "reference": "classic00",
+      "dial": {
+        "hours": 12,
+        "zeroPosition": "bottom",
+        "numberOfHands": 2,
+        "handsStyle": "breguet",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "background",
+        "nightStartsAt": "civil"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "civil",
+        "goldenHour": false
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": true,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": true,
+        "secondHand": true,
+        "dateOnDial": true,
+        "weekdayOnDial": true,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    },
+    {
+      "id": "legal-minimalist",
+      "name": {
+        "en": "Legal, minimalist",
+        "fr": "Légal, minimaliste"
+      },
+      "timeType": "legal",
+      "reference": "classic00",
+      "dial": {
+        "hours": 12,
+        "zeroPosition": "bottom",
+        "numberOfHands": 2,
+        "handsStyle": "breguet",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "symbol",
+        "nightStartsAt": "civil"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "civil",
+        "goldenHour": false
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": false,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": false,
+        "secondHand": false,
+        "dateOnDial": true,
+        "weekdayOnDial": false,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    },
+    {
+      "id": "latin-24h",
+      "name": {
+        "en": "Latin, 24h",
+        "fr": "Latin, 24 h"
+      },
+      "timeType": "latin",
+      "reference": "classic00",
+      "dial": {
+        "hours": 24,
+        "zeroPosition": "switching",
+        "numberOfHands": 1,
+        "handsStyle": "breguet",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "background",
+        "nightStartsAt": "sunriseSunset"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "civil",
+        "goldenHour": false
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": true,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": true,
+        "secondHand": true,
+        "dateOnDial": false,
+        "weekdayOnDial": false,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    },
+    {
+      "id": "latin-switching",
+      "name": {
+        "en": "Latin, switching",
+        "fr": "Latin, switching"
+      },
+      "timeType": "latin",
+      "reference": "classic00",
+      "dial": {
+        "hours": 12,
+        "zeroPosition": "switching",
+        "numberOfHands": 1,
+        "handsStyle": "breguet",
+        "background": "light"
+      },
+      "dayAndNight": {
+        "indicator": "background",
+        "nightStartsAt": "sunriseSunset"
+      },
+      "skyRing": {
+        "show": "nearTwilight",
+        "transitionMinutes": 30,
+        "upTo": "civil",
+        "goldenHour": false
+      },
+      "information": {
+        "slotName": false,
+        "timeReadout": false,
+        "legalTime": true,
+        "skyCondition": true,
+        "place": false,
+        "skyStrip": true,
+        "secondHand": true,
+        "dateOnDial": false,
+        "weekdayOnDial": false,
+        "latinHourName": true,
+        "dateLine": "off"
+      }
+    }
+  ]
+}
