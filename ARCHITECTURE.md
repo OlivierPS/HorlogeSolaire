@@ -1,6 +1,6 @@
 # Architecture ⬩ Analog Solar Clock
 
-Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 29 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType`, la mise en place des slots (modèle, magasin, migration, écran), la refonte du panneau Settings en quatre onglets, la gestion des slots dans l’interface, le changement de type d’heure d’un slot, la zone de saisie des lieux (ville la plus proche), la section Home location de Settings et l’alignement du vocabulaire du code (`timeType`, `Slot…`), le nouvel ordre des onglets de Settings (Look, Slots, Explore, Settings), l’exploration du temps (presets de dates et d’heures, `DayEvents`), l’accordéon de Look et d’Explore, la condition « Solar noon » et les deux emplacements de la date (fenêtres du cadran, ligne de date).
+Ce document décrit comment l’app est construite et pourquoi. Il sert de point de départ à chaque nouveau chantier, et de guide à qui lit le code pour la première fois. Il est à jour au 29 décembre 2026, sur la branche `v2`, après la refonte de l’anneau du ciel (`SkyRingConfig`), le renommage de `DialKind` en `TimeType`, la mise en place des slots (modèle, magasin, migration, écran), la refonte du panneau Settings en quatre onglets, la gestion des slots dans l’interface, le changement de type d’heure d’un slot, la zone de saisie des lieux (ville la plus proche), la section Home location de Settings et l’alignement du vocabulaire du code (`timeType`, `Slot…`), le nouvel ordre des onglets de Settings (Look, Slots, Explore, Settings), l’exploration du temps (presets de dates et d’heures, `DayEvents`), l’accordéon de Look et d’Explore, la condition « Solar noon » les deux emplacements de la date (fenêtres du cadran, ligne de date), les préréglages de slots (`SlotPresets.json`, menu « New ») et l’affichage de la position du zéro (valeur enregistrée, valeur affichée).
 
 Le code et ses commentaires sont en français ; les textes de l’interface sont en anglais, avec une traduction française dans le catalogue de chaînes.
 
@@ -42,11 +42,13 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | `HorlogeSolaire/Panels`                                   | Panneaux latéraux : Settings (onglets Look, Slots, Explore, Settings), Details ; liste des slots actifs et bouton de gestion (`SlotsSettings`), sheet de gestion des slots (`SlotsSheet`) ; section Home location de l’onglet Settings (`AppSettings`, `HomeLocationSettings`) ; section ouvrable (`PanelDisclosureStyle`, `PanelSectionLabel`) et composants communs |
 | `HorlogeSolaire/Place`                                    | Lieux : catalogue de villes (`CityCatalog`), recherche (`CitySearchView`), zone de saisie (`PlaceEntryZone`, `PlaceDraft`), mémoires (`PlaceStore`, `PlaceMemoriesSection`), localisation (`LocationFetcher`) ; voir [Les lieux](Architecture/places.md) |
 | `HorlogeSolaire/Dial`                                     | Dessin du cadran (`DialView`), aiguilles, trotteuse, graduations |
-| `HorlogeSolaire/Settings`                                 | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), migrations |
+| `HorlogeSolaire/Settings`                                 | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), préréglages (`SlotPreset`, `SlotPresetCatalog`), migrations |
 | `HorlogeSolaire/Theme`                                    | `Palette`, `DialTheme`, couleurs OKLCH                       |
 | `HorlogeSolaireTests`                                     | Tests de l’app (Swift Testing) et instantanés                |
 | `Tools/make_cities.py`                                    | Fabrique le JSON des villes (GeoNames)                       |
 | `Tools/count_lines.py`                                    | Donne un décompte des lignes de code, de commentaires, etc.  |
+| `HorlogeSolaire/Resources` | Ressources : catalogues de chaînes (`Localizable.xcstrings`, `InfoPlist.xcstrings`), villes (`cities.json`), préréglages de slots (`SlotPresets.json`) |
+| `Tools/SlotPresets.schema.json` | Schéma JSON de `SlotPresets.json` (valeurs admises, champs obligatoires) |
 | `Scripts/screenshot-prep.sh`                              | Préparation des captures                                     |
 | `docs/`                                                   | Guide de l’utilisateur (MkDocs, publié sur GitHub Pages)     |
 
@@ -57,6 +59,7 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | [Le type d’heure et la mise en page](Architecture/time-types.md) | Les quatre types d’heure, la mise en page, le zéro « switching », ce que produit le calcul |
 | [L’anneau du ciel, le jour et la nuit](Architecture/sky-ring.md) | L’anneau du ciel (calcul et affichage) ; le jour et la nuit du cadran |
 | [Les slots et les préférences](Architecture/slots-and-preferences.md) | Les slots, leur liste et leur magasin, les réglages d’un slot, les clés, les migrations |
+| [Les préréglages](Architecture/presets.md) | Les préréglages de slots : fichier JSON et schéma, chargement, création d’un slot, menu « New », ajouter ou modifier un préréglage |
 | [Le dessin](Architecture/drawing.md) | Le dessin du cadran |
 | [L’écran principal](Architecture/clock-screen.md) | L’écran principal, les panneaux, la navigation |
 | [L’exploration](Architecture/exploration.md) | Explore : le lieu et le temps explorés, les presets de dates et d’heures, `DayEvents` |

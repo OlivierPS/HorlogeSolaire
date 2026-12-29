@@ -6,7 +6,7 @@ The Swift module is called `HorlogeSolaire`; the product name is *Analog Solar C
 
 ## Features
 
-- **Slots**: a list of dials you move through with the arrow buttons or a horizontal swipe. Each slot shows one of four time types (true solar time, mean solar time, Latin hours or legal time) and can be read on a **12-hour or a 24-hour** layout. You can add, duplicate, rename, reorder, deactivate and delete slots (up to 20), and change the time type of a slot.
+- **Slots**: a list of dials you move through with the arrow buttons or a horizontal swipe. Each slot shows one of four time types (true solar time, mean solar time, Latin hours or legal time) and can be read on a **12-hour or a 24-hour** layout. You can add a slot from one of six presets (Solar, Solar minimalist, Legal, Legal minimalist, Latin 24h, Latin switching), duplicate, rename, reorder, deactivate and delete slots (up to 20), and change the time type of a slot.
 - **Layout options, set separately for each slot**: 12 or 24 hours, the position of the zero (top or bottom; on the 12-hour Latin dial, also *Switching*, which turns the dial at sunrise and sunset so that noon stays at the top) and, on the 24-hour solar and legal dials, one hand or two with a minute track.
 - **Sky ring, set separately for each slot**: golden hour and twilight sectors around the dial. You choose when it is shown (never, near twilight, always), whether it includes the golden hour, how far into the twilights it goes (civil −6°, nautical −12° or astronomical −18°) and how long its transition lasts. When you explore another place or time, it is always fully visible.
 - **Day and night**: a day/night indicator, and the choice of the instant when the night begins (sunset, or the end of civil, nautical or astronomical twilight).
@@ -38,11 +38,12 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so Xcode 27 or late
 
 | Path | Content |
 | --- | --- |
-| `HorlogeSolaire/` | The app: `Clock` (main screen), `Panels` (side panels), `Place` (places), `Dial` (drawing), `Settings` (preferences and slots), `Theme` |
+| `HorlogeSolaire/` | The app: `Clock` (main screen), `Panels` (side panels), `Place` (places), `Dial` (drawing), `Settings` (preferences, slots and presets), `Resources` (string catalogs, cities, slot presets), `Theme` |
 | `SolarCore/` | Swift package with all calculations, free of any UI code |
 | `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas and the sky ring |
-| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migrations, slots, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
+| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migrations, slots, slot presets, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
 | `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
+| `Tools/SlotPresets.schema.json` | JSON Schema of the slot presets file (`HorlogeSolaire/Resources/SlotPresets.json`) |
 | `ARCHITECTURE.md`, `Architecture/` | How the code is built and why (in French) |
 | `CHANTIERS.md` | The work still to do (in French) |
 | `docs/` | The user guide (MkDocs, published from `main`; it describes the released version 1 until version 2 is merged) |
