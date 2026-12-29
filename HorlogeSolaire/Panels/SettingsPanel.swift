@@ -13,10 +13,10 @@ import SolarCore
 enum SettingsTab: String, CaseIterable {
     /// Tout ce qui règle l’affichage du slot affiché (apparence et informations).
     case appearance
-    /// Lieu et temps explorés, temporaires.
-    case explore
     /// Les slots : liste et activation.
     case slots
+    /// Lieu et temps explorés, temporaires.
+    case explore
     /// Réglages de toute l’app.
     case app
 
