@@ -14,7 +14,7 @@ Un lieu (`PlaceRecord`) a un nom facultatif, une latitude facultative, une longi
 ## Enregistrement et affichage
 
 - `PlaceStore` (app) lit et écrit la `PlaceMemory` en JSON sous la clé `place.memory`. Au premier lancement, le lieu est Greenwich, sans demander la localisation. L’ancien format à un seul lieu (`clock.settings`) est lu une fois pour migrer.
-- `ClockScreen` tient la mémoire, le lieu exploré (`exploration`) et la date explorée (`timeExploration`) ; ces deux derniers sont temporaires et jamais enregistrés.
+- `ClockScreen` tient la mémoire, le lieu exploré (`exploration`) et la date explorée (`timeExploration`) ; ces deux derniers sont temporaires et jamais enregistrés. Voir [L’exploration](exploration.md).
 - S’y rendre : aller à la Home location met fin à l’exploration (`PlaceSettings.go(to:)`).
 - `ClockSlot.place` est prévu dans le modèle (un slot qui aurait son propre lieu) mais l’écran ne l’utilise pas encore.
 
@@ -22,10 +22,10 @@ Un lieu (`PlaceRecord`) a un nom facultatif, une latitude facultative, une longi
 
 `PlaceEntryZone` (avec `PlaceDraft`) est la zone de saisie : nom, latitude, longitude, fuseau, boutons de remplissage et bouton d’action. Rien n’agit sur l’horloge tant qu’on n’appuie pas sur ce dernier. `PlaceEntryAction` en fixe le sens :
 
-- `.go` : « Go » affiche le lieu sur l’horloge, sans rien enregistrer (Explore > Place, `PlaceSettings`, avec les mémoires de `PlaceMemoriesSection`). « Greenwich » remplit puis affiche.
-- `.save` : « Save » enregistre la saisie comme Home location (Settings, `HomeLocationSettings`, dans une section ouvrable de `AppSettings`). « Greenwich » remplit seulement. Le brouillon se remplit depuis la Home location à l’apparition de la section et chaque fois que celle-ci change.
+- `.go` : « Go » affiche le lieu sur l’horloge, sans rien enregistrer (Explore > Place, `PlaceSettings`, avec les mémoires de `PlaceMemoriesSection`).
+- `.save` : « Save » enregistre la saisie comme Home location (Settings, `HomeLocationSettings`, dans une section ouvrable de `AppSettings`). Le brouillon se remplit depuis la Home location à l’apparition de la section et chaque fois que celle-ci change.
 
-Les boutons de remplissage écrasent la saisie ; les champs qu’ils changent clignotent. « Greenwich », « My location » et « Cities… » sont toujours proposés ; « Find nearby city » et « Use device time zone » ne le sont que si les coordonnées ont été changées à la main depuis le dernier remplissage (`PlaceDraft.coordinatesEditedByHand`). « My location » fait une seule requête de position (`LocationFetcher.current()`), jamais de suivi ; le texte d’autorisation (`InfoPlist.xcstrings`) précise qu’elle n’a lieu qu’à l’appui du bouton.
+Les boutons de remplissage écrasent la saisie ; les champs qu’ils changent clignotent. Aucun n’agit sur l’horloge, « Greenwich » compris : seul le bouton d’action le fait. Les mémoires de lieux (`PlaceMemoriesSection`), elles, sont des raccourcis : elles remplissent et affichent. « Greenwich », « My location » et « Cities… » sont toujours proposés ; « Find nearby city » et « Use device time zone » ne le sont que si les coordonnées ont été changées à la main depuis le dernier remplissage (`PlaceDraft.coordinatesEditedByHand`). « My location » fait une seule requête de position (`LocationFetcher.current()`), jamais de suivi ; le texte d’autorisation (`InfoPlist.xcstrings`) précise qu’elle n’a lieu qu’à l’appui du bouton.
 
 ### Ville la plus proche
 

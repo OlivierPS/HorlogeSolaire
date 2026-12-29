@@ -2,9 +2,9 @@
 
 Ce document liste les chantiers à venir, un par fiche, et sert de point d’entrée à chaque nouveau fil de travail. Il complète `ARCHITECTURE.md` et le dossier `Architecture/` (qui décrivent l’état du code) : ici, on décrit ce qui reste à faire, dans quel ordre et avec quelles questions ouvertes.
 
-Mis à jour au 28 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
+Mis à jour au 29 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
 
-Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : les slots (modèle, magasin, migration) et leur gestion dans l’interface, le changement de type d’heure d’un slot (ligne « Time type » de Look), la zone de saisie des lieux avec la ville la plus proche, la section Home location de l’onglet Settings, et la mise en accord du vocabulaire du code avec le lexique (étiquettes `timeType:`, composants `Slot…`).
+Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : l’ordre des onglets de Settings (Look, Slots, Explore, Settings) ; Explore replié au départ, avec « Greenwich » qui remplit seulement les champs ; l’exploration du temps (presets de dates des douze prochains mois, presets d’heures légales et solaires, `DayEvents`), voir `Architecture/exploration.md` ; l’accordéon de Look et d’Explore, avec remontée du titre de la section ouverte.
 
 ## Socle commun
 
@@ -37,6 +37,8 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 - Tests : `UserDefaults(suiteName:)` isolé et supprimé à la fin ; dans `#expect(…, "message")`, le message est un littéral ou une interpolation, jamais une variable ; pas de variable portant le nom d’une fonction (`let slot = slot(…)`) ; pas d’appel qui modifie un état dans `#expect`.
 - Un `git diff` ouvre `less` : `q` pour sortir, ou `git --no-pager diff`.
 - Les gros fichiers de documentation se mettent à jour par script Python à ancres exactes (le script s’arrête sans rien écrire si une ancre manque).
+- La recherche de code du connecteur GitHub ne couvre pas la branche `v2` (zéro résultat) : pour retrouver les usages d’un type, demander `grep -rn "Nom" --include="*.swift" HorlogeSolaire HorlogeSolaireTests`.
+- `@Entry` : une valeur d’environnement ne doit être ni une fermeture ni une classe créée dans la déclaration (avertissement du compilateur ; recalcul à chaque seconde dans le `TimelineView`). Voir `Architecture/conventions.md`.
 
 ### Prompt de reprise (modèle)
 
@@ -84,7 +86,9 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **État.** `ClockSlot.place` (`PlaceRecord?`, nil = suit la Home location) est dans le modèle, mais l’écran ne l’utilise pas. La zone de saisie des lieux (`PlaceEntryZone`) est réutilisable : elle sert déjà à Explore > Place et à Settings > Home location (`Architecture/places.md`).
 
-**À décider d’abord.** Le rapport entre le lieu du slot, la Home location et l’exploration ; l’interface pour choisir le lieu d’un slot (la sheet de gestion, ou l’éditeur de nom, avec la zone de saisie) ; l’effet sur le calcul de chaque seconde (le lieu est déjà passé à `activePlace.input(...)`) et sur la mémoire ; le nom du lieu rappelé dans l’éditeur de nom du slot (« Use as name »).
+**Principe retenu.** Le lieu fait partie des réglages mémorisés de chaque slot. Par défaut, le slot suit la Home location (`place` nil). L’exploration d’un lieu (Explore > Place) change ce que l’horloge affiche, en temps réel, sans modifier le slot : c’est un calque temporaire. Dès que l’horloge affiche un autre lieu que celui du slot, un bouton (« Set place », nom provisoire) permet de faire de ce lieu celui du slot, et la fin de l’exploration devient « Go back to set place », généralisation de « Go home » : le slot n’affiche plus forcément le Home. On pourra aussi aller directement à un lieu mémorisé : dix mémoires sont envisagées (`PlaceMemory` en compte cinq aujourd’hui), avec une interface proche de la gestion des slots.
+
+**À décider d’abord.** Les libellés (« Set place » dit mal « garder ce lieu pour ce slot » : « Keep this place », « Set as slot place » et « Back to slot place » sont des pistes) ; l’endroit du bouton, dans une zone qui change déjà (la ligne d’exploration sous l’horloge, ou la bannière « Exploration: … » de `PlaceSettings`) pour éviter un décalage de mise en page ; l’élargissement de `PlaceMemory` de cinq à dix mémoires sans casser le JSON (les mémoires vides sont déjà absentes) et son interface ; l’interface pour choisir le lieu d’un slot (la sheet de gestion, ou l’éditeur de nom, avec la zone de saisie) ; l’effet sur le calcul de chaque seconde (le lieu est déjà passé à `activePlace.input(...)`) et sur la mémoire ; le nom du lieu rappelé dans l’éditeur de nom du slot (« Use as name »). `TimeSettings` reçoit déjà « le lieu affiché » (`exploration ?? memory.main`, fourni par `ExploreSettings`) : le jour où le slot aura son lieu, cette seule expression changera.
 
 **À lire.** `Architecture/places.md`, `Architecture/slots-and-preferences.md`, `Architecture/clock-screen.md`.
 
@@ -118,10 +122,15 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 - Une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
 - Éditeur de nom des slots (`SlotsSheet`) : vérifier la fermeture du clavier sur iPhone, comme dans la zone de saisie des lieux.
 - La section Home location est repliée par défaut, même quand le domicile est encore Greenwich : l’ouvrir d’office dans ce cas demanderait un état de plus.
+- `SettingsTab.panelsNeededHeight` : avec l’accordéon, Look et Explore n’ont jamais plus d’une section ouverte. Les hauteurs actuelles (Look 1270, Explore 1360) supposent tout ouvert et sont très surestimées ; elles pourraient dépendre de la section ouverte, ce qui laisserait Details accompagner Settings plus souvent en exploration. À mesurer avant de changer.
+- Presets d’heures (`DayEvents`) : les crépuscules (civil, nautique, astronomique) pourraient s’ajouter aux repères solaires ; le calcul part de midi légal du jour (limites : quelques minutes près des limites polaires, minuit solaire décalé d’une heure les deux jours de changement d’heure).
+- Presets de dates : extraire la règle « douze mois à venir » (`TimeSettings`) dans SolarCore, avec des tests, et mettre en cache les points de l’équation du temps par année si les mesures le justifient (chantier performance).
+- La logique d’accordéon (état unique, `isOpen`, remontée du titre) est répétée dans `AppearanceSettings` et `ExploreSettings` : à extraire si une troisième vue en a besoin. La remontée du titre laisse une petite saccade (délai de 250 ms) ; une autre technique de défilement pourrait la supprimer.
+- Les mémoires de lieux (`PlaceMemoriesSection`) remplissent et affichent, alors que les boutons de remplissage de la zone de saisie remplissent seulement : à réexaminer avec le chantier « Lieu par slot ».
 
 ## 8. Publication
 
 - Retirer `ScreenshotClock` ou le garder derrière un drapeau de compilation.
-- `README.md` décrit la version 2 (mis à jour le 28 décembre 2026).
-- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche.
+- `README.md` décrit la version 2 (mis à jour le 29 décembre 2026).
+- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures).
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
