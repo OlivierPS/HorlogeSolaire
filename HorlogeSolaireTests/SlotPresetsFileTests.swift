@@ -12,6 +12,7 @@ import SolarCore
 
 /// Le vrai fichier `SlotPresets.json` (celui de l’app). Ces tests sont stricts : une erreur d’édition,
 /// même tolérée par le chargeur, les fait échouer.
+@MainActor
 struct SlotPresetsFileTests {
     private let expectedIDs = ["solar", "solar-minimalist", "legal", "legal-minimalist",
                                "latin-24h", "latin-switching"]

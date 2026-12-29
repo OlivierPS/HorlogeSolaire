@@ -10,6 +10,7 @@ import Foundation
 import SolarCore
 @testable import HorlogeSolaire
 
+@MainActor
 struct SlotPresetTests {
 
     // MARK: - Fabrique de JSON

@@ -86,6 +86,23 @@ final class ClockSlotStore {
         return slot
     }
 
+    /// Crée un slot d’après un préréglage : même type d’heure, même référence de cadran (design), mêmes
+    /// aiguilles et même variante, puis une copie de ses réglages (aucun lien durable). Le nom est celui
+    /// du préréglage dans `language`, à défaut en anglais. Le lieu reste vide : le slot suit la Home location.
+    /// Sans effet (nil) au plafond du nombre de slots : aucun réglage n’est écrit.
+    @discardableResult
+    func add(preset: SlotPreset, language: String? = Locale.current.language.languageCode?.identifier) -> ClockSlot? {
+        var updated = list
+        guard let slot = updated.add(timeType: preset.timeType,
+                                     name: preset.title(forLanguage: language),
+                                     designID: preset.reference,
+                                     handsID: preset.hands,
+                                     variantID: preset.variant ?? ClockSlot.defaultVariantID) else { return nil }
+        SlotSettingsKeys.apply(preset.settings, suffix: slot.id, defaults: defaults)
+        commit(updated, successor: nil)
+        return slot
+    }
+
     /// Duplique un slot et copie ses réglages enregistrés sous les clés du nouveau slot.
     @discardableResult
     func duplicate(id: String) -> ClockSlot? {
