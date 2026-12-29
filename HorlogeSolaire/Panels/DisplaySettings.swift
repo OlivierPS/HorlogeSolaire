@@ -40,14 +40,10 @@ private struct DialDisplayEditor: View {
                 Toggle("Legal time", isOn: $options.flag(.legalTime))
                 Toggle("Date", isOn: $options.dateShown)
             } else {
-                // Autres cadrans : la date est dans le cadran.
+                // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`).
                 if timeType == .legal {
                     Toggle("Second hand", isOn: $options.flag(.secondHand))
                 }
-                Toggle("Date", isOn: $options.dateShown)
-                Toggle("Weekday", isOn: $options.flag(.weekday))
-                    .disabled(options.contains(.dateHidden))
-                    .padding(.leading, 12)
                 Toggle("Time readout", isOn: $options.flag(.readout))
                 if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
@@ -59,6 +55,34 @@ private struct DialDisplayEditor: View {
         }
         .toggleStyle(.trailingSwitch)
         .tint(Palette.gold)
+    }
+}
+
+/// Date et jour de la semaine dans la fenêtre du cadran : réglages de la section « Dial » de Look.
+/// Absents pour le cadran latin, dont le dessin n’a pas encore de fenêtre de date.
+struct DialDateSettings: View {
+    let slot: ClockSlot
+
+    var body: some View {
+        DialDateEditor(slot: slot)
+            .id("dialDate.\(slot.id)")
+    }
+}
+
+private struct DialDateEditor: View {
+    @AppStorage private var options: DialDisplay
+
+    init(slot: ClockSlot) {
+        _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle("Date", isOn: $options.dateShown)
+            Toggle("Weekday", isOn: $options.flag(.weekday))
+                .disabled(options.contains(.dateHidden))
+                .padding(.leading, 12)
+        }
     }
 }
 
