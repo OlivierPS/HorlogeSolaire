@@ -65,12 +65,13 @@ struct TimeSettings: View {
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
+            dateButtons
             SettingsField("Legal time") {
                 DatePicker("Legal time", selection: timeSelection, displayedComponents: .hourAndMinute)
                     .labelsHidden()
                     .environment(\.timeZone, .gmt)
             }
-            actionButtons
+            timeButtons
             if let timeExploration {
                 if timeExploration.timeFixed {
                     Text("The clock is frozen at this legal date and time, in the time zone of the place shown.")
@@ -92,23 +93,26 @@ struct TimeSettings: View {
         }
     }
 
-    /// « Presets », « Today » et « Current time ». « Today » et « Current time » remettent chacun une seule
-    /// composante à sa valeur réelle ; ils sont désactivés quand ils ne changeraient rien.
-    /// Selon la largeur : trois boutons avec icônes, puis sans icônes, puis sur deux rangées, puis l’un sous l’autre.
-    private var actionButtons: some View {
+    /// « Presets » et « Today », sous le sélecteur de date. « Today » est désactivé quand il ne changerait rien.
+    /// Selon la largeur : avec icônes, puis sans icônes, puis l’un sous l’autre.
+    private var dateButtons: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { presetMenu; todayButton; currentTimeButton }
-            HStack(spacing: 8) { presetMenu; todayButton; currentTimeButton }
+            HStack(spacing: 8) { presetMenu; todayButton }
+            HStack(spacing: 8) { presetMenu; todayButton }
                 .labelStyle(.titleOnly)
-            VStack(alignment: .leading, spacing: 8) {
-                presetMenu
-                HStack(spacing: 8) { todayButton; currentTimeButton }
-            }
-            VStack(alignment: .leading, spacing: 8) { presetMenu; todayButton; currentTimeButton }
+            VStack(alignment: .leading, spacing: 8) { presetMenu; todayButton }
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
         .tint(Palette.gold)
+    }
+
+    /// « Current time », sous le sélecteur d’heure : désactivé quand l’horloge tourne déjà.
+    private var timeButtons: some View {
+        currentTimeButton
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(Palette.gold)
     }
 
     private var todayButton: some View {
