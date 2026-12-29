@@ -14,7 +14,7 @@ import CoreLocation
 enum PlaceEntryAction {
     /// « Go » affiche le lieu sur l’horloge, sans rien enregistrer (Explore > Place).
     case go
-    /// « Save » fixe le lieu de référence (Settings > Home location). « Greenwich » remplit seulement.
+    /// « Save » fixe le lieu de référence (Settings > Home location).
     case save
 
     var title: LocalizedStringKey {
@@ -49,7 +49,7 @@ struct PlaceEntryZone: View {
     /// Lieu de comparaison : le lieu affiché sur l’horloge (`.go`) ou le lieu de référence enregistré
     /// (`.save`). Le bouton d’action est grisé quand la saisie est identique.
     let shown: PlaceRecord
-    /// Appelé par le bouton d’action avec la saisie valide (et par « Greenwich » en mode `.go`).
+    /// Appelé par le bouton d’action avec la saisie valide.
     let onGo: (PlaceRecord) -> Void
     var action: PlaceEntryAction = .go
 
@@ -223,11 +223,10 @@ struct PlaceEntryZone: View {
         }
     }
 
-    /// Remplit avec Greenwich ; en mode `.go`, l’affiche aussi sur l’horloge.
+    /// Remplit avec Greenwich, sans rien afficher : seul le bouton d’action agit sur l’horloge.
     private var greenwichButton: some View {
         Button("Greenwich") {
             commit { $0.fill(.greenwich) }
-            if action == .go { onGo(.greenwich) }
         }
     }
 
