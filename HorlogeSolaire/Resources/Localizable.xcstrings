@@ -1536,6 +1536,16 @@
         }
       }
     },
+    "Sky condition" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condition du ciel"
+          }
+        }
+      }
+    },
     "Sky ring" : {
       "localizations" : {
         "fr" : {
@@ -1862,16 +1872,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure solaire vraie"
-          }
-        }
-      }
-    },
-    "Twilight & golden hour" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crépuscules et heure dorée"
           }
         }
       }

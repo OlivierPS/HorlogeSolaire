@@ -18,6 +18,7 @@ extension SkyCondition {
         case .civilDawn: "Civil dawn"
         case .goldenHourMorning, .goldenHourEvening: "Golden hour"
         case .day: "Day"
+        case .solarNoon: "Solar noon"
         case .civilDusk: "Civil dusk"
         case .nauticalDusk: "Nautical dusk"
         case .astronomicalDusk: "Astronomical dusk"

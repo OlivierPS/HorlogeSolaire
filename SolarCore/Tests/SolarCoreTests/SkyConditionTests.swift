@@ -58,7 +58,8 @@ import Testing
         let result = collapsed(sequence(longitude: 0, latitude: 51.47722, zoneID: "Europe/London",
                                         year: 2026, month: 12, day: 13))
         #expect(result == [.night, .astronomicalDawn, .nauticalDawn, .civilDawn, .goldenHourMorning,
-                           .day, .goldenHourEvening, .civilDusk, .nauticalDusk, .astronomicalDusk, .night])
+                           .day, .solarNoon, .day, .goldenHourEvening, .civilDusk, .nauticalDusk,
+                           .astronomicalDusk, .night])
     }
 
     @Test func polarNightSkipsGoldenHourAndDay() {
@@ -69,6 +70,42 @@ import Testing
         #expect(!result.contains(.goldenHourEvening))
         #expect(result.contains(.civilDawn))
         #expect(result.contains(.civilDusk))
+    }
+
+    /// Les minutes d’un jour civil où la condition est « Solar noon », échantillonnées chaque minute.
+    @Test func solarNoonLastsAboutFifteenMinutesAroundTrueNoon() {
+        let timeZone = TimeZone(identifier: "Europe/Zurich")!
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let start = calendar.date(from: DateComponents(year: 2026, month: 6, day: 21))!
+        var matches = 0
+        for minute in 0..<1440 {
+            let input = ClockInput(instant: start.addingTimeInterval(Double(minute) * 60),
+                                   longitudeDeg: 6.63, latitudeDeg: 46.52,
+                                   timeZone: timeZone, timeType: .legal)
+            let state = ClockCalculator.state(for: input)
+            let isNoon = SkyConditionCalculator.condition(for: state, input: input) == .solarNoon
+            #expect(isNoon == (abs(state.trueSeconds / 60 - 720) <= 7.5), "minute \(minute)")
+            if isNoon { matches += 1 }
+        }
+        #expect((15...16).contains(matches), "un quart d’heure, à la minute près")
+    }
+
+    @Test func solarNoonWinsEvenInPolarNight() {
+        let result = collapsed(sequence(longitude: 18.96, latitude: 69.65, zoneID: "Europe/Oslo",
+                                        year: 2026, month: 12, day: 21))
+        #expect(result.contains(.solarNoon))
+    }
+
+    @Test func solarNoonSplitsTheDay() {
+        let result = collapsed(sequence(longitude: 0, latitude: 51.47722, zoneID: "Europe/London",
+                                        year: 2026, month: 6, day: 21))
+        let noon = result.firstIndex(of: .solarNoon)
+        #expect(noon != nil)
+        if let noon {
+            #expect(result[noon - 1] == .day)
+            #expect(result[noon + 1] == .day)
+        }
     }
 
     @Test func noLatitudeGivesNoCondition() {

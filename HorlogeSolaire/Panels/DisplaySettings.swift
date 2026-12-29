@@ -53,7 +53,7 @@ private struct DialDisplayEditor: View {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
                 }
             }
-            Toggle("Twilight & golden hour", isOn: $options.flag(.condition))
+            Toggle("Sky condition", isOn: $options.flag(.condition))
             Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
             Toggle("Place", isOn: $options.flag(.place))
         }
