@@ -91,7 +91,7 @@ final class ClockSlotStore {
     /// du préréglage dans `language`, à défaut en anglais. Le lieu reste vide : le slot suit la Home location.
     /// Sans effet (nil) au plafond du nombre de slots : aucun réglage n’est écrit.
     @discardableResult
-    func add(preset: SlotPreset, language: String? = Locale.current.language.languageCode?.identifier) -> ClockSlot? {
+    func add(preset: SlotPreset, language: String? = Bundle.main.preferredLocalizations.first) -> ClockSlot? {
         var updated = list
         guard let slot = updated.add(timeType: preset.timeType,
                                      name: preset.title(forLanguage: language),

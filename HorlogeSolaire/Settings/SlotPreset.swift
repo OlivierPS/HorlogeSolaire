@@ -29,15 +29,20 @@ struct SlotPreset: Identifiable, Equatable, Sendable {
     /// Les douze réglages enregistrés d’un slot (toutes les bases de `SlotSettingsKeys`).
     let settings: SlotSettingsSnapshot
 
-    /// Le nom dans une langue, à défaut en anglais.
+    /// Le nom dans une langue (« fr », ou « fr-CH » : la langue de base est essayée ensuite), à défaut en anglais.
     func title(forLanguage language: String?) -> String {
-        if let language, let name = names[language] { return name }
+        if let language {
+            if let name = names[language] { return name }
+            let base = language.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init)
+            if let base, let name = names[base] { return name }
+        }
         return names["en"] ?? id
     }
 
-    /// Le nom dans la langue de l’appareil.
+    /// Le nom dans la langue de l’app : celle de son interface (première des localisations préférées du
+    /// bundle), pas la région de l’appareil (`Locale.current`). Le menu reste ainsi aligné avec le reste de l’interface.
     var title: String {
-        title(forLanguage: Locale.current.language.languageCode?.identifier)
+        title(forLanguage: Bundle.main.preferredLocalizations.first)
     }
 }
 

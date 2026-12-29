@@ -89,11 +89,19 @@ struct SlotsSheet: View {
         #endif
     }
 
-    /// « New » : un menu des types d’heure. Grisé au plafond du nombre de slots.
+    /// « New » : un menu des préréglages (SlotPresets.json) ; à défaut, des types d’heure.
+    /// Grisé au plafond du nombre de slots.
     private var newMenu: some View {
         Menu {
-            ForEach(TimeType.allCases, id: \.self) { type in
-                Button(String(localized: type.defaultTitle)) { add(type) }
+            let presets = SlotPresetCatalog.bundled.presets
+            if presets.isEmpty {
+                ForEach(TimeType.allCases, id: \.self) { type in
+                    Button(String(localized: type.defaultTitle)) { add(type) }
+                }
+            } else {
+                ForEach(presets) { preset in
+                    Button(preset.title) { add(preset) }
+                }
             }
         } label: {
             Label("New", systemImage: "plus")
@@ -112,6 +120,13 @@ struct SlotsSheet: View {
     /// Ajoute un slot du type choisi, à la fin de la liste, et ouvre son éditeur de nom.
     private func add(_ type: TimeType) {
         guard let slot = store.add(timeType: type) else { return }
+        editingID = slot.id
+    }
+
+    /// Ajoute un slot d’après un préréglage, à la fin de la liste, et ouvre son éditeur de nom
+    /// (le champ contient déjà le nom du préréglage).
+    private func add(_ preset: SlotPreset) {
+        guard let slot = store.add(preset: preset) else { return }
         editingID = slot.id
     }
 

@@ -199,5 +199,7 @@ struct SlotPresetTests {
         #expect(preset.title(forLanguage: "fr") == "Solaire")
         #expect(preset.title(forLanguage: "de") == "Solar")
         #expect(preset.title(forLanguage: nil) == "Solar")
+        #expect(preset.title(forLanguage: "fr-CH") == "Solaire")
+        #expect(preset.title(forLanguage: "fr_FR") == "Solaire")
     }
 }
