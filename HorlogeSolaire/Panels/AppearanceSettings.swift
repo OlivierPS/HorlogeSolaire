@@ -44,6 +44,7 @@ private struct LookEditor: View {
 
     /// La section ouverte (chaîne vide : aucune), mémorisée par fenêtre. Au départ : Dial.
     @SceneStorage("panel.look.open") private var openSection = LookSection.dial.rawValue
+    @Environment(\.panelScroll) private var panelScroll
 
     init(slot: ClockSlot) {
         self.slot = slot
@@ -102,7 +103,7 @@ private struct LookEditor: View {
             DisclosureGroup(isExpanded: isOpen(.dial)) {
                 dialSection
             } label: {
-                PanelSectionLabel("Dial") { Text(cycleHours.title) }
+                PanelSectionLabel("Dial") { Text(cycleHours.title) }.id(LookSection.dial)
             }
 
             Divider()
@@ -110,7 +111,7 @@ private struct LookEditor: View {
             DisclosureGroup(isExpanded: isOpen(.dayNight)) {
                 dayNightSection
             } label: {
-                PanelSectionLabel("Day and night") { Text(dayNight.title) }
+                PanelSectionLabel("Day and night") { Text(dayNight.title) }.id(LookSection.dayNight)
             }
 
             Divider()
@@ -118,7 +119,7 @@ private struct LookEditor: View {
             DisclosureGroup(isExpanded: isOpen(.skyRing)) {
                 skyRingSection
             } label: {
-                PanelSectionLabel("Sky ring") { Text(ringVisibility.title) }
+                PanelSectionLabel("Sky ring") { Text(ringVisibility.title) }.id(LookSection.skyRing)
             }
 
             Divider()
@@ -126,7 +127,7 @@ private struct LookEditor: View {
             DisclosureGroup(isExpanded: isOpen(.information)) {
                 DisplaySettings(slot: slot)
             } label: {
-                PanelSectionLabel("Additional information")
+                PanelSectionLabel("Additional information").id(LookSection.information)
             }
         }
         .disclosureGroupStyle(PanelDisclosureStyle())
@@ -136,6 +137,15 @@ private struct LookEditor: View {
         .animation(.easeInOut(duration: 0.2), value: ringVisibility)
         .animation(.easeInOut(duration: 0.2), value: cycleHours)
         .animation(.easeInOut(duration: 0.2), value: timeType)
+        .onChange(of: openSection) { _, section in
+            guard let target = LookSection(rawValue: section) else { return }
+            // Après l’animation d’ouverture et de fermeture (0,2 s) : la mise en page est alors stable.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard openSection == section else { return }
+                panelScroll(target)
+            }
+        }
     }
 
     /// L’état d’une section ouvrable. Ouvrir une section referme celle qui était ouverte ;

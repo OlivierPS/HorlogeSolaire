@@ -46,18 +46,55 @@ extension View {
 private struct PanelFitScrolling: ViewModifier {
     /// nil tant que le contenu n’a pas été mesuré (le défilement prend alors toute la hauteur proposée).
     @State private var contentHeight: CGFloat?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Fait défiler le contenu ; une seule instance pendant toute la vie du panneau (voir `PanelScroller`).
+    @State private var scroller = PanelScroller()
 
     func body(content: Content) -> some View {
-        ScrollView {
-            content
-                .padding(.trailing, 15)
-                .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { contentHeight = $0 }
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .padding(.trailing, 15)
+                    .onGeometryChange(for: CGFloat.self) { ceil($0.size.height) } action: { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+            .padding(.trailing, -15)
+            .frame(maxHeight: contentHeight)
+            .environment(\.panelScroll, scroller)
+            .onAppear { scroller.attach(proxy) }
+            .onChange(of: reduceMotion, initial: true) { _, reduced in scroller.reducesMotion = reduced }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollDismissesKeyboard(.interactively)
-        .padding(.trailing, -15)
-        .frame(maxHeight: contentHeight)
     }
+}
+
+/// Fait défiler le panneau jusqu’à la vue repérée par `.id(_:)`, placée en haut. Sans effet quand le contenu
+/// tient dans la hauteur du panneau. Fourni par `panelFitScrolling()` ; ailleurs, l’instance par défaut ne fait rien.
+/// C’est une classe, et non une fermeture : une valeur d’environnement doit être comparable, sinon ses
+/// dépendants sont recalculés à chaque mise à jour (ici, chaque seconde).
+@MainActor
+final class PanelScroller {
+    var reducesMotion = false
+    private var proxy: ScrollViewProxy?
+
+    func attach(_ proxy: ScrollViewProxy) {
+        self.proxy = proxy
+    }
+
+    func callAsFunction(_ id: AnyHashable) {
+        withAnimation(reducesMotion ? nil : .easeInOut(duration: 0.25)) {
+            proxy?.scrollTo(id, anchor: .top)
+        }
+    }
+}
+
+extension PanelScroller {
+    /// Instance par défaut de l’environnement : créée une seule fois, elle ne fait rien.
+    static let inert = PanelScroller()
+}
+
+extension EnvironmentValues {
+    @Entry var panelScroll = PanelScroller.inert
 }
 
 /// Croix de fermeture d'un panneau : 28 pt visibles, zone tactile de 44 pt.
