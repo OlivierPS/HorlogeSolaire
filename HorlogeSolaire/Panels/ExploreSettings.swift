@@ -17,7 +17,7 @@ struct ExploreSettings: View {
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
 
-    @SceneStorage("panel.explore.place") private var placeOpen = true
+    @SceneStorage("panel.explore.place") private var placeOpen = false
     @SceneStorage("panel.explore.time") private var timeOpen = false
 
     var body: some View {
