@@ -92,6 +92,12 @@ public enum ClockCalculator {
         return calendar
     }
 
+    /// Jour civil complet (minuit UTC) de l’heure affichée par le cadran : année, mois et jour, pour la ligne de date
+    /// (`DateLine`). Même règle que `dayOfMonth` : le jour change à minuit de l’échelle de temps affichée.
+    public static func shownDate(for state: ClockState, input: ClockInput) -> Date {
+        shownDay(for: state, input: input)
+    }
+
     /// Jour du mois de l’heure affichée par le cadran.
     public static func dayOfMonth(for state: ClockState, input: ClockInput) -> Int {
         utcCalendar.component(.day, from: shownDay(for: state, input: input))

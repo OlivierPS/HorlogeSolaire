@@ -24,7 +24,8 @@ struct DialDisplay: OptionSet, Hashable {
     static let dateHidden  = DialDisplay(rawValue: 1 << 7)
     /// Bit inversé : absent = nom de l’heure latine affiché. Les jeux déjà enregistrés le montrent donc sans migration.
     static let latinNameHidden = DialDisplay(rawValue: 1 << 8)
-    /// Jour de la semaine : fenêtre à gauche du quantième (cadrans non latins), ou texte sous le cadran (latin).
+    /// Jour de la semaine : fenêtre à gauche du quantième (cadrans non latins).
+    /// Les bits 10 à 12 portent le format de la ligne de date sous le cadran (`dateLine` ; 0 = pas de ligne).
     static let weekday = DialDisplay(rawValue: 1 << 9)
 
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
@@ -48,6 +49,7 @@ struct DialDisplay: OptionSet, Hashable {
         switch dial {
         case .latin:
             options.insert(.readout)
+            options.dateLine = .weekdayDayMonth
         default:
             break
         }
@@ -91,6 +93,19 @@ struct DialDisplay: OptionSet, Hashable {
             return hasLegacySettings(in: defaults) ? migrated(in: defaults) : firstLaunch(for: dial)
         }
         return DialDisplay(rawValue: defaults.integer(forKey: storedKey))
+    }
+}
+
+extension DialDisplay {
+    private static let dateLineShift = 10
+
+    /// Format de la ligne de date sous le cadran, dans les bits 10 à 12 (0 = pas de ligne).
+    var dateLine: DateLineFormat {
+        get { DateLineFormat(rawValue: (rawValue >> Self.dateLineShift) & 0b111) ?? .off }
+        set {
+            let cleared = rawValue & ~(0b111 << Self.dateLineShift)
+            self = DialDisplay(rawValue: cleared | (newValue.rawValue << Self.dateLineShift))
+        }
     }
 }
 

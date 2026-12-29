@@ -261,13 +261,13 @@ struct ClockScreen: View {
         } else {
             legalTime = nil
         }
-        // Cadran latin : la date se lit sous le cadran. Autres cadrans : fenêtres du quantième et du jour.
+        // Fenêtres du quantième et du jour : cadrans non latins. Ligne de date sous le cadran : tous les types
+        // d’heure, dans le format choisi (réglage « Date » de Additional information), pour le jour de l’échelle affichée.
         let dateInDial = !timeType.isLatin
-        let shownDay: Int? = showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
-        let shownWeekday: Int? = showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
-        let dayOfMonth: Int? = dateInDial ? shownDay : nil
-        let weekday: Int? = dateInDial ? shownWeekday : nil
-        let dateLine: String? = dateInDial ? nil : DialDateText.line(weekday: shownWeekday, day: shownDay)
+        let dayOfMonth: Int? = dateInDial && showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
+        let weekday: Int? = dateInDial && showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
+        let dateLine: String? = options.dateLine == .off ? nil
+            : DateLine.text(format: options.dateLine, date: ClockCalculator.shownDate(for: state, input: input))
 
         return VStack(spacing: 12) {
             GeometryReader { geo in

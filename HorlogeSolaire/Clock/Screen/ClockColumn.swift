@@ -9,7 +9,7 @@ import SwiftUI
 import SolarCore
 
 /// Le cadran et tout ce qui l’entoure, de haut en bas : nom, cadran, heure, heure légale,
-/// date (cadran latin), condition du ciel, bande du ciel, lieu, date explorée, boutons de retour.
+/// ligne de date (réglage « Date »), condition du ciel, bande du ciel, lieu, date explorée, boutons de retour.
 ///
 /// Le cadran lui-même est fourni par l’appelant (`dial`). Les éléments affichés dépendent de `options`.
 /// `compact` réduit la bande du ciel quand la hauteur manque.

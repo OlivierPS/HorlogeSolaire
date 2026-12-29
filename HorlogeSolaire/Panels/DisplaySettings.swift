@@ -29,16 +29,41 @@ private struct DialDisplayEditor: View {
 
     private var timeType: TimeType { slot.timeType }
 
+    /// La ligne de date sous le cadran : « Off » ou l’un des formats, chacun montrant la date du jour.
+    /// Les fenêtres du cadran ont leurs propres réglages (section Dial de Look).
+    private var dateLineRow: some View {
+        let picker = Picker("Date", selection: $options.dateLine) {
+            Text("Off").tag(DateLineFormat.off)
+            ForEach(DateLineFormat.formats, id: \.self) { format in
+                Text(verbatim: DateLine.text(format: format, date: .now, timeZone: .current) ?? "")
+                    .tag(format)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+        .fixedSize()
+
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                Text("Date").fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 8)
+                picker
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Date")
+                picker
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Slot name", isOn: $options.flag(.description))
             if timeType.isLatin {
-                // Cadran latin : l’ordre de la colonne de l’horloge. La date se lit sous l’heure légale
-                // et comprend toujours le jour de la semaine.
+                // Cadran latin : l’ordre de la colonne de l’horloge.
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
                 Toggle("Time readout", isOn: $options.flag(.readout))
                 Toggle("Legal time", isOn: $options.flag(.legalTime))
-                Toggle("Date", isOn: $options.dateShown)
             } else {
                 // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`).
                 if timeType == .legal {
@@ -49,6 +74,7 @@ private struct DialDisplayEditor: View {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
                 }
             }
+            dateLineRow
             Toggle("Sky condition", isOn: $options.flag(.condition))
             Toggle("24-hour sky strip", isOn: $options.flag(.skyStrip))
             Toggle("Place", isOn: $options.flag(.place))
