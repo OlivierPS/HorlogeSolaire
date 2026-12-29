@@ -11,8 +11,8 @@ import SolarCore
 
 /// Apparence et informations affichées, propres au slot affiché : type d’heure, aiguilles, indicateur
 /// jour/nuit, anneau du ciel, éléments autour du cadran. Les réglages de toute l’app sont dans `AppSettings`.
-/// Le type d’heure est une ligne en tête ; le reste est en quatre sections ouvrables, dont l’état est
-/// mémorisé par fenêtre ; fermée, une section rappelle sa valeur.
+/// Le type d’heure est une ligne en tête ; le reste est en quatre sections ouvrables, dont une seule est
+/// ouverte à la fois (l’état est mémorisé par fenêtre) ; fermée, une section rappelle sa valeur.
 struct AppearanceSettings: View {
     let slot: ClockSlot
 
@@ -37,10 +37,13 @@ private struct LookEditor: View {
     @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage private var twoHands: Bool
 
-    @SceneStorage("panel.look.dial") private var dialOpen = true
-    @SceneStorage("panel.look.dayNight") private var dayNightOpen = false
-    @SceneStorage("panel.look.skyRing") private var skyRingOpen = false
-    @SceneStorage("panel.look.information") private var informationOpen = false
+    /// Les sections ouvrables de Look : une seule est ouverte à la fois (accordéon).
+    private enum LookSection: String {
+        case dial, dayNight, skyRing, information
+    }
+
+    /// La section ouverte (chaîne vide : aucune), mémorisée par fenêtre. Au départ : Dial.
+    @SceneStorage("panel.look.open") private var openSection = LookSection.dial.rawValue
 
     init(slot: ClockSlot) {
         self.slot = slot
@@ -96,7 +99,7 @@ private struct LookEditor: View {
 
             Divider()
                 .overlay(Palette.rule)
-            DisclosureGroup(isExpanded: $dialOpen) {
+            DisclosureGroup(isExpanded: isOpen(.dial)) {
                 dialSection
             } label: {
                 PanelSectionLabel("Dial") { Text(cycleHours.title) }
@@ -104,7 +107,7 @@ private struct LookEditor: View {
 
             Divider()
                 .overlay(Palette.rule)
-            DisclosureGroup(isExpanded: $dayNightOpen) {
+            DisclosureGroup(isExpanded: isOpen(.dayNight)) {
                 dayNightSection
             } label: {
                 PanelSectionLabel("Day and night") { Text(dayNight.title) }
@@ -112,7 +115,7 @@ private struct LookEditor: View {
 
             Divider()
                 .overlay(Palette.rule)
-            DisclosureGroup(isExpanded: $skyRingOpen) {
+            DisclosureGroup(isExpanded: isOpen(.skyRing)) {
                 skyRingSection
             } label: {
                 PanelSectionLabel("Sky ring") { Text(ringVisibility.title) }
@@ -120,7 +123,7 @@ private struct LookEditor: View {
 
             Divider()
                 .overlay(Palette.rule)
-            DisclosureGroup(isExpanded: $informationOpen) {
+            DisclosureGroup(isExpanded: isOpen(.information)) {
                 DisplaySettings(slot: slot)
             } label: {
                 PanelSectionLabel("Additional information")
@@ -133,6 +136,14 @@ private struct LookEditor: View {
         .animation(.easeInOut(duration: 0.2), value: ringVisibility)
         .animation(.easeInOut(duration: 0.2), value: cycleHours)
         .animation(.easeInOut(duration: 0.2), value: timeType)
+    }
+
+    /// L’état d’une section ouvrable. Ouvrir une section referme celle qui était ouverte ;
+    /// toucher la section ouverte la referme, et toutes les sections peuvent être fermées.
+    private func isOpen(_ section: LookSection) -> Binding<Bool> {
+        Binding(
+            get: { openSection == section.rawValue },
+            set: { openSection = $0 ? section.rawValue : "" })
     }
 
     /// Le type d’heure du slot affiché. Changer de type ne réinitialise rien : les réglages restent sous
