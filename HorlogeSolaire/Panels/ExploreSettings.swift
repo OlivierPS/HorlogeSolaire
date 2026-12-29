@@ -9,7 +9,8 @@ import SwiftUI
 import SolarCore
 
 /// Onglet Explore : le lieu et le temps explorés. Rien n’y est enregistré dans le slot : l’exploration
-/// est temporaire (voir `ClockScreen`). Deux sections ouvrables, dont l’état est mémorisé par fenêtre.
+/// est temporaire (voir `ClockScreen`). Deux sections ouvrables, dont une seule est ouverte à la fois
+/// (l’état est mémorisé par fenêtre), toutes deux fermées au départ.
 /// Fermée, une section signale qu’une exploration est active (nom du lieu, icône du calendrier).
 struct ExploreSettings: View {
     @Binding var memory: PlaceMemory
@@ -17,12 +18,29 @@ struct ExploreSettings: View {
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
 
-    @SceneStorage("panel.explore.place") private var placeOpen = false
-    @SceneStorage("panel.explore.time") private var timeOpen = false
+    /// Les sections ouvrables d’Explore : une seule est ouverte à la fois (accordéon), comme dans Look.
+    private enum ExploreSection: String {
+        case place, time
+    }
+
+    /// La section ouverte (chaîne vide : aucune, le défaut), mémorisée par fenêtre.
+    @SceneStorage("panel.explore.open") private var openSection = ""
+    @Environment(\.panelScroll) private var panelScroll
+
+    private var placeOpen: Bool { openSection == ExploreSection.place.rawValue }
+    private var timeOpen: Bool { openSection == ExploreSection.time.rawValue }
+
+    /// L’état d’une section ouvrable. Ouvrir une section referme celle qui était ouverte ;
+    /// toucher la section ouverte la referme, et toutes les sections peuvent être fermées.
+    private func isOpen(_ section: ExploreSection) -> Binding<Bool> {
+        Binding(
+            get: { openSection == section.rawValue },
+            set: { openSection = $0 ? section.rawValue : "" })
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            DisclosureGroup(isExpanded: $placeOpen) {
+            DisclosureGroup(isExpanded: isOpen(.place)) {
                 PlaceSettings(memory: $memory, exploration: $exploration)
             } label: {
                 PanelSectionLabel("Place") {
@@ -31,10 +49,11 @@ struct ExploreSettings: View {
                             .foregroundStyle(Palette.gold)
                     }
                 }
+                .id(ExploreSection.place)
             }
             Divider()
                 .overlay(Palette.rule)
-            DisclosureGroup(isExpanded: $timeOpen) {
+            DisclosureGroup(isExpanded: isOpen(.time)) {
                 TimeSettings(timeExploration: $timeExploration, timeZone: timeZone,
                              place: exploration ?? memory.main)
             } label: {
@@ -45,8 +64,18 @@ struct ExploreSettings: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .id(ExploreSection.time)
             }
         }
         .disclosureGroupStyle(PanelDisclosureStyle())
+        .onChange(of: openSection) { _, section in
+            guard let target = ExploreSection(rawValue: section) else { return }
+            // Après l’animation d’ouverture et de fermeture (0,2 s) : la mise en page est alors stable.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard openSection == section else { return }
+                panelScroll(target)
+            }
+        }
     }
 }
