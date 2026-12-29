@@ -30,6 +30,12 @@ Règles :
 - **Solaire légal de 12 h** : matin ou soir selon l’heure affichée.
 - **Latin de 12 h** : l’anneau montre toute la phase en cours. Le jour (du lever au coucher), ce sont les deux heures dorées ; la nuit (du coucher au lever), tous les crépuscules configurés jusqu’à `upTo`. En temps réel avec Near twilight, seule la transition en cours est montrée.
 
+## La condition du ciel
+
+`SkyConditionCalculator.condition(for:input:)` donne le texte affiché sous le cadran (réglage « Sky condition » de Additional information), avec les mêmes zones que l’anneau et la bande. `SkyCondition` va de la nuit aux aubes, aux heures dorées, au jour, au **midi solaire**, puis aux crépuscules. `ClockScreen` n’affiche ni `.day` ni `.night` : le libellé n’apparaît qu’aux crépuscules, aux heures dorées et au midi solaire.
+
+« Solar noon » dure de 7,5 minutes avant à 7,5 minutes après le midi vrai (`solarNoonHalfWindowMinutes`), soit un quart d’heure : de l’ordre du maximum de l’équation du temps, et indiscernable sans regarder bouger une ombre. C’est une constante, sans réglage. Il dépend de l’heure vraie, pas du type d’heure du cadran : sur un cadran légal qui lit 13:34 à Lausanne en été, il dit quand le Soleil culmine. Il l’emporte sur toute zone du ciel, y compris en nuit polaire. Sans latitude, il n’y a pas de condition.
+
 ## Jour et nuit du cadran
 
 `NightStart` (`sunriseSunset`, `civil`, `nautical`, `astronomical`) est le réglage « Night starts at » : l’altitude du Soleil sous laquelle la nuit commence (`thresholdDeg` : horizon, −6°, −12°, −18°). **Il n’agit ni sur l’anneau du ciel ni sur `ClockState.isDaytime`.**
@@ -41,4 +47,4 @@ Règles :
 
 `TimeType.allowsNightStartChoice` vaut faux pour le latin. La valeur enregistrée reste conservée, mais le calcul l’ignore.
 
-Tests : `SkyRingTests`, `SkyRingConfigRingTests`, `SwitchingZeroTests`, `DialPhaseTests`.
+Tests : `SkyRingTests`, `SkyRingConfigRingTests`, `SwitchingZeroTests`, `DialPhaseTests`, `SkyConditionTests`.

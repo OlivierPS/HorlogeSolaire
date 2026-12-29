@@ -53,7 +53,10 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 | 6 | `secondHand` | Trotteuse (cadran légal) |
 | 7 | `dateHidden` | Bit **inversé** : absent = quantième affiché |
 | 8 | `latinNameHidden` | Bit **inversé** : absent = nom de l’heure latine affiché |
-| 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, ou texte sous le cadran latin) |
+| 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, cadrans non latins) |
+| 10 à 12 | `dateLine` | Format de la ligne de date sous le cadran (`DateLineFormat` : 0 = aucune, 1 à 4 = les quatre formats). Champ numérique de trois bits, hors des options |
+
+Les bits 10 à 12 forment un champ numérique (`DialDisplay.dateLine`), non des options : 0, la valeur par défaut, veut dire pas de ligne, et les valeurs brutes de `DateLineFormat` ne changent jamais.
 
 Règle : une option qui doit être activée par défaut pour les réglages déjà enregistrés prend un bit inversé. Les jeux anciens la montrent alors sans migration. Une option désactivée par défaut prend un bit normal.
 
