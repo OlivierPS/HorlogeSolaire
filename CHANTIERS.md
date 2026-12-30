@@ -51,7 +51,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Seconde ligne d’heure (fiche 10) : un chantier court, utile tout de suite ; le plein écran sur Mac (fiche 11) est à vérifier d’abord, il peut se réduire à rien.
+1. Seconde ligne d’heure (fiche 10) : un chantier court, utile tout de suite.
 2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
 3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
@@ -175,21 +175,3 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 **Ressources.** Le second état n’est calculé que si l’option est active. Le `DateFormatter` est recréé chaque seconde, comme celui de l’heure légale et de la ligne de date : à traiter dans le chantier performance (§6).
 
 **À lire.** `HorlogeSolaire/Clock/Screen/ClockColumn.swift` et `ClockScreen.swift` (`legalTimeText`, `content(at:)`), `HorlogeSolaire/Panels/DisplaySettings.swift`, `HorlogeSolaire/Settings/DisplayPreferences.swift`, `Architecture/clock-screen.md`, `Architecture/slots-and-preferences.md`, `Architecture/presets.md`.
-
-## 11. Plein écran sur Mac
-
-**Objectif.** Un mode plein écran sur Mac. À vérifier d’abord : le système l’offre peut-être déjà.
-
-**État.** Rien dans l’app ne le désactive. `HorlogeSolaireApp` est un `WindowGroup` standard ; `ClockCommands` ajoute des commandes avec `CommandGroup(after: .toolbar)` (menu View) sans remplacer `.toolbar` ni les commandes de fenêtre. Le bouton vert, ⌃⌘F et « Enter Full Screen » du menu View devraient donc exister. La barre d’état n’est masquée que sur iOS (`hidesStatusBar`).
-
-**À vérifier d’abord, sur Mac.**
-
-- Le bouton vert, ⌃⌘F et le menu View > Enter Full Screen fonctionnent-ils ?
-- Si oui, qu’est-ce qui manque ? La mise en page (cadran très grand, panneau latéral de 300 pt, bande du ciel, textes à tailles fixes : `@ScaledMetric` n’agit pas sur Mac) ? Ou un vrai « mode horloge » ?
-- Si non : chercher ce qui l’empêche (`grep -rn "fullScreen\|windowResizability\|windowStyle" --include="*.swift" HorlogeSolaire`).
-
-**Idées pour un mode horloge** (à évaluer, sans engagement) : masquer les contrôles dès l’entrée en plein écran, masquer le curseur après un moment d’inactivité, activer « Keep screen on » le temps du plein écran, agrandir les textes. Les HIG demandent surtout de respecter le plein écran du système : barre de menus qui se masque, Esc et ⌃⌘F pour en sortir, et des raccourcis qui continuent de fonctionner (flèches, ⌘, et ⌘I).
-
-**Ressources.** Aucune dépense en plus : le plein écran ne change pas le calcul.
-
-**À lire.** `HorlogeSolaire/HorlogeSolaireApp.swift`, `HorlogeSolaire/Clock/Controls/ClockCommands.swift`, `HorlogeSolaire/Clock/Screen/ClockScreen.swift` (tap, minuteries de l’interface, `hidesStatusBar`), `Architecture/clock-screen.md`.
