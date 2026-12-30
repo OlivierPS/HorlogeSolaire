@@ -20,6 +20,8 @@ struct ClockColumn<Dial: View>: View {
     let legalTime: String?
     /// La même heure sans les secondes, pour VoiceOver (nil : on lit `legalTime`).
     let legalTimeSpoken: String?
+    /// L’heure solaire vraie (« HH:mm »), sous un cadran légal ; nil sinon.
+    let solarTime: String?
     let dateLine: String?
     let compact: Bool
     let options: DialDisplay
@@ -53,7 +55,8 @@ struct ClockColumn<Dial: View>: View {
     @ScaledMetric(relativeTo: .caption2) private var iconSize = 12
 
     init(state: ClockState, strip: SkyStrip?, condition: SkyCondition?, legalTime: String?,
-         legalTimeSpoken: String?, dateLine: String?, compact: Bool, options: DialDisplay,
+         legalTimeSpoken: String?, solarTime: String?,
+         dateLine: String?, compact: Bool, options: DialDisplay,
          isExploring: Bool, isTimeFixed: Bool,
          titleSummary: SlotSummary, titleShown: Bool, placeName: String, placeIsFixed: Bool,
          onEndExploration: @escaping () -> Void, canUseForSlot: Bool, onUseForSlot: @escaping () -> Void,
@@ -64,6 +67,7 @@ struct ClockColumn<Dial: View>: View {
         self.condition = condition
         self.legalTime = legalTime
         self.legalTimeSpoken = legalTimeSpoken
+        self.solarTime = solarTime
         self.dateLine = dateLine
         self.compact = compact
         self.options = options
@@ -158,6 +162,28 @@ struct ClockColumn<Dial: View>: View {
                 .accessibilityAddTraits(.updatesFrequently)
                 .transition(.opacity)
             }
+            if let solarTime {
+                // Heure solaire vraie sous un cadran légal : un soleil, puis l’heure (contrepoids invisible).
+                HStack(spacing: 4) {
+                    Image(systemName: "sun.max")
+                        .font(.system(size: iconSize))
+                        .accessibilityHidden(true)
+                    Text(verbatim: solarTime)
+                        .font(.system(size: infoSize))
+                        .monospacedDigit()
+                    Image(systemName: "sun.max")
+                        .font(.system(size: iconSize))
+                        .hidden()
+                }
+                .foregroundStyle(Palette.textMid)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .help("True solar time")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("True solar time")
+                .accessibilityValue(solarTime)
+                .transition(.opacity)
+            }
             if let dateLine {
                 Text(verbatim: dateLine)
                     .font(.system(size: infoSize))
@@ -224,6 +250,7 @@ struct ClockColumn<Dial: View>: View {
         .animation(.easeInOut(duration: 0.3), value: isExploring)
         .animation(.easeInOut(duration: 0.3), value: isTimeFixed)
         .animation(.easeInOut(duration: 0.3), value: showLegalTime)
+        .animation(.easeInOut(duration: 0.3), value: solarTime != nil)
         .animation(.easeInOut(duration: 0.3), value: condition != nil)
         .animation(.easeInOut(duration: 0.3), value: showLatinName)
         .animation(.easeInOut(duration: 0.3), value: dateLine != nil)

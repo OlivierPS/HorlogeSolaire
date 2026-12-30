@@ -76,6 +76,7 @@ private struct DialDisplayEditor: View {
                     Toggle("Seconds", isOn: $options.flag(.readoutSeconds))
                         .disabled(!options.contains(.readout))
                         .padding(.leading, 12)
+                    Toggle("True solar time", isOn: $options.flag(.solarTime))
                 }
                 if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))

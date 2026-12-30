@@ -62,6 +62,7 @@ struct ClockScreen: View {
     private var showReadout: Bool { options.contains(.readout) }
     private var showLegalTime: Bool { options.contains(.legalTime) }
     private var showLegalTimeSeconds: Bool { options.contains(.legalTimeSeconds) }
+    private var showSolarTime: Bool { options.contains(.solarTime) }
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     /// Le jour de la semaine suit la date. Sous le cadran latin, la date s’affiche toujours avec son jour.
@@ -261,6 +262,12 @@ struct ClockScreen: View {
         let legalTimeSpoken: String? = legalTime != nil && showLegalTimeSeconds && !(isExploring || isTimeFixed)
             ? ClockTimeText.text(instant, timeZone: placeZone, withSeconds: false)
             : legalTime
+        // Heure solaire vraie en texte : sous un cadran légal seulement, hors exploration. Le second état n’est
+        // calculé que dans ce cas (même lieu, même instant, mise en page par défaut).
+        let solarTime: String? = showSolarTime && state.isLegalTime && !(isExploring || isTimeFixed)
+            ? ClockCalculator.state(for: activePlace.input(at: instant, timeType: .trueSolar,
+                                                           layout: DialLayout())).displayText
+            : nil
         // Fenêtres du quantième et du jour : cadrans non latins. Ligne de date sous le cadran : tous les types
         // d’heure, dans le format choisi (réglage « Date » de Additional information), pour le jour de l’échelle affichée.
         let dateInDial = !timeType.isLatin
@@ -280,7 +287,7 @@ struct ClockScreen: View {
                 layout {
                     ClockColumn(state: state, strip: strip, condition: shownCondition,
                                 legalTime: legalTime, legalTimeSpoken: legalTimeSpoken,
-                                dateLine: dateLine, compact: short,
+                                solarTime: solarTime, dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
                                 titleSummary: slot.summary(placeName: activePlace.label), titleShown: showDescription || titleVisible,
                                 placeName: activePlace.label, placeIsFixed: slot.place != nil,
