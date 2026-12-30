@@ -601,17 +601,6 @@
         }
       }
     },
-    "Empty" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vide"
-          }
-        }
-      }
-    },
     "End of astronomical twilight" : {
       "localizations" : {
         "fr" : {
@@ -965,50 +954,6 @@
         }
       }
     },
-    "Location 2" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieu 2"
-          }
-        }
-      }
-    },
-    "Location 3" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieu 3"
-          }
-        }
-      }
-    },
-    "Location 4" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieu 4"
-          }
-        }
-      }
-    },
-    "Location 5" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieu 5"
-          }
-        }
-      }
-    },
     "Location access is denied. Allow it in the system privacy settings." : {
       "localizations" : {
         "fr" : {
@@ -1095,17 +1040,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écart de l’heure solaire moyenne"
-          }
-        }
-      }
-    },
-    "Memories" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mémoires"
           }
         }
       }
