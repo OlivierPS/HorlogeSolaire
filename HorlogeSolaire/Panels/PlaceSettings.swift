@@ -26,10 +26,13 @@ struct PlaceSettings: View {
     /// Lieu actuellement affiché : le lieu exploré, sinon le lieu de référence.
     private var shown: PlaceRecord { exploration ?? memory.main }
 
-    /// Affiche ce lieu sur l’horloge. Le lieu de référence ne s’explore pas : on y revient.
+    /// Affiche ce lieu sur l’horloge, en exploration. Home est un lieu comme un autre : s’y rendre pendant une
+    /// exploration la continue (lignes dorées, lieu en or, pas de saut de mise en page) ; on n’en sort que par le
+    /// bouton de retour sous l’horloge. Hors exploration, se rendre à Home, où l’on est déjà, ne fait rien.
     private func go(to place: PlaceRecord) {
+        if exploration == nil && place.isSamePlace(as: memory.main) { return }
         withAnimation(.easeInOut(duration: 0.3)) {
-            exploration = place == memory.main ? nil : place
+            exploration = place
         }
     }
 
@@ -48,10 +51,29 @@ struct PlaceSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if isExploring {
-                Text("Exploration: the clock shows this place in real time. Home location is unchanged.")
+                VStack(alignment: .leading, spacing: 8) {
+                    Group {
+                        if shown.isSamePlace(as: memory.main) {
+                            Text("Exploration: the clock shows your Home location.")
+                        } else {
+                            Text("Exploration: the clock shows a different place.")
+                        }
+                    }
                     .font(.caption)
                     .foregroundStyle(Palette.gold)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Le lieu affiché n’est ni Home ni mémorisé (et il a un nom) : on peut le garder.
+                    if memory.refusal(adding: shown) == nil {
+                        Button {
+                            memory.add(shown)
+                        } label: {
+                            Label("Add to places", systemImage: "plus")
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .tint(Palette.gold)
+                    }
+                }
             }
             if memory.main == PlaceStore.defaultPlace {
                 Text("Home location is Greenwich until you set your own, in the Settings tab.")

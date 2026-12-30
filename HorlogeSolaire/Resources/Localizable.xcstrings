@@ -651,7 +651,11 @@
         }
       }
     },
+    "Exploration: the clock shows a different place." : {
+
+    },
     "Exploration: the clock shows this place in real time. Home location is unchanged." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -660,6 +664,9 @@
           }
         }
       }
+    },
+    "Exploration: the clock shows your Home location." : {
+
     },
     "Explore" : {
       "localizations" : {

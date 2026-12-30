@@ -31,8 +31,9 @@ struct OtherPlaceSheet: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    PlaceEntryZone(draft: $draft, shown: shown, onGo: onGo, fillHome: memory.main)
-                    PlaceAddRow(memory: $memory, working: draft.record)
+                    PlaceEntryZone(draft: $draft, shown: shown, onGo: onGo, offersMyLocation: false,
+                                   add: PlaceEntryAdd(refusal: { memory.refusal(adding: $0) },
+                                                      perform: { _ = memory.add($0) }))
                 }
             }
             .scrollBounceBehavior(.basedOnSize)

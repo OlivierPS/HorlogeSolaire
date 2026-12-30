@@ -32,9 +32,16 @@ enum PlaceEntryAction {
     }
 }
 
+/// Une seconde action de la zone, à côté du bouton d’action : « Add to places » (Explore). Elle mémorise la saisie
+/// sans rien afficher. `refusal` dit pourquoi la saisie ne peut pas l’être (nil si elle le peut).
+struct PlaceEntryAdd {
+    let refusal: (PlaceRecord) -> PlaceList.AddRefusal?
+    let perform: (PlaceRecord) -> Void
+}
+
 /// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton d’action
 /// (« Go » ou « Save », selon `action`).
-/// Les boutons de remplissage (Greenwich, My location ou Home, Cities…) renseignent les champs qu’ils connaissent
+/// Les boutons de remplissage (Greenwich, My location, Cities…) renseignent les champs qu’ils connaissent
 /// en écrasant la saisie ; ceux qu’ils ont changés clignotent brièvement.
 /// « Find nearby city » et « Use device time zone » ne sont proposés que lorsque les coordonnées
 /// ont été modifiées à la main depuis le dernier remplissage.
@@ -52,9 +59,11 @@ struct PlaceEntryZone: View {
     /// Appelé par le bouton d’action avec la saisie valide.
     let onGo: (PlaceRecord) -> Void
     var action: PlaceEntryAction = .go
-    /// La Home location, dans Explore : le bouton « Home » remplace alors « My location ». Seule la zone de
-    /// Settings > Home location (sans ce paramètre) demande la position de l’appareil.
-    var fillHome: PlaceRecord?
+    /// « My location » : proposé seulement dans Settings > Home location, le seul endroit où l’app demande la
+    /// position de l’appareil. Explore (`false`) n’y a pas accès : Home y est un bouton de destination.
+    var offersMyLocation = true
+    /// « Add to places », à côté du bouton d’action (nil dans Settings > Home location).
+    var add: PlaceEntryAdd?
 
     @State private var showCities = false
     @State private var findResult: FindResult?
@@ -148,7 +157,7 @@ struct PlaceEntryZone: View {
             if showsFindButton { findButton }
             findMessage
             fillRow
-            actionButton
+            actionRow
         }
         .submitLabel(.done)
         .onSubmit { hideKeyboard() }
@@ -240,22 +249,10 @@ struct PlaceEntryZone: View {
         .disabled(isLocating)
     }
 
-    /// Remplit avec la Home location, sans rien afficher. Grisé quand la saisie la reprend déjà.
-    private func homeButton(_ home: PlaceRecord) -> some View {
-        Button {
-            commit { $0.fill(home) }
-        } label: {
-            Label("Home", systemImage: "house")
-        }
-        .disabled(working?.isSamePlace(as: home) == true && working?.name == home.name)
-    }
-
-    /// « Home » quand la zone en reçoit la Home location (Explore), sinon « My location » (Settings).
+    /// « My location » seulement là où la zone le propose (Settings > Home location).
     @ViewBuilder
     private var sourceButton: some View {
-        if let fillHome {
-            homeButton(fillHome)
-        } else {
+        if offersMyLocation {
             locationButton
         }
     }
@@ -278,6 +275,57 @@ struct PlaceEntryZone: View {
         }
         .goldBordered()
         .disabled(working == nil || working == shown)
+    }
+
+    /// Pourquoi la saisie ne peut pas être ajoutée aux lieux (nil si elle le peut, ou s’il n’y a pas de saisie valide).
+    private var addRefusal: PlaceList.AddRefusal? {
+        guard let add, let working else { return nil }
+        return add.refusal(working)
+    }
+
+    private var addRefusalText: LocalizedStringKey? {
+        guard let addRefusal else { return nil }
+        switch addRefusal {
+        case .missingName: return "Give the place a name to add it."
+        case .isHome: return "This place is already your Home place."
+        case .alreadyPresent: return "This place is already in your list."
+        case .listFull: return "The list is full."
+        case .invalidPlace: return nil
+        }
+    }
+
+    /// « Add to places » mémorise la saisie sans rien afficher. Grisé si elle est invalide ou refusée.
+    private func addButton(_ add: PlaceEntryAdd) -> some View {
+        Button {
+            if let working {
+                hideKeyboard()
+                add.perform(working)
+            }
+        } label: {
+            Label("Add to places", systemImage: "plus")
+                .frame(maxWidth: .infinity)
+        }
+        .goldBordered()
+        .disabled(working == nil || addRefusal != nil)
+    }
+
+    /// Le bouton d’action seul, ou côte à côte avec « Add to places » (puis l’un sous l’autre si la place manque),
+    /// suivi de la raison d’un refus.
+    @ViewBuilder
+    private var actionRow: some View {
+        if let add {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { actionButton; addButton(add) }
+                HStack(spacing: 8) { actionButton; addButton(add) }
+                    .labelStyle(.titleOnly)
+                VStack(spacing: 8) { actionButton; addButton(add) }
+            }
+            if let addRefusalText {
+                resultText(addRefusalText, warning: false)
+            }
+        } else {
+            actionButton
+        }
     }
 
     // MARK: Résultat
