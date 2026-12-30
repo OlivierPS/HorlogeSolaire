@@ -1260,6 +1260,12 @@
         }
       }
     },
+    "Other place" : {
+
+    },
+    "Other place…" : {
+
+    },
     "Place" : {
       "localizations" : {
         "fr" : {
@@ -1411,7 +1417,7 @@
         }
       }
     },
-    "Saved places appear here. Use Add to places, above." : {
+    "Saved places appear here. Add one with Other place." : {
 
     },
     "Search a city" : {

@@ -41,7 +41,7 @@ struct PlaceShortcuts: View {
                 }
             }
             if memory.places.isEmpty {
-                Text("Saved places appear here. Use Add to places, above.")
+                Text("Saved places appear here. Add one with Other place.")
                     .font(.caption)
                     .foregroundStyle(Palette.textFaint)
                     .fixedSize(horizontal: false, vertical: true)

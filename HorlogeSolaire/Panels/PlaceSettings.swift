@@ -9,19 +9,19 @@
 import SwiftUI
 import SolarCore
 
-/// Panneau Place : la zone de saisie (avec ses sources et « Go »), « Add to places », puis les destinations
-/// (Home, puis les lieux mémorisés, en boutons).
-/// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur « Go » ou sur un bouton de destination : la saisie
-/// ne l’affiche pas en direct. Home location est le lieu de référence : s’y rendre met fin à l’exploration.
+/// Panneau Place : les destinations (Home, puis les lieux mémorisés, en boutons) et « Other place… », qui ouvre
+/// la feuille de saisie (`OtherPlaceSheet`).
+/// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur un bouton de destination ou sur « Go » : la saisie ne
+/// l’affiche pas en direct. Home location est le lieu de référence : s’y rendre met fin à l’exploration.
 struct PlaceSettings: View {
     @Binding var memory: PlaceMemory
     @Binding var exploration: PlaceRecord?
 
+    /// La saisie vit ici, et non dans la feuille : elle survit à sa fermeture.
     @State private var draft = PlaceDraft()
+    @State private var showsOtherPlace = false
 
     private var isExploring: Bool { exploration != nil }
-
-    private var working: PlaceRecord? { draft.record }
 
     /// Lieu actuellement affiché : le lieu exploré, sinon le lieu de référence.
     private var shown: PlaceRecord { exploration ?? memory.main }
@@ -33,9 +33,15 @@ struct PlaceSettings: View {
         }
     }
 
-    /// Un bouton de destination : affiche le lieu, et la zone de saisie le reprend.
+    /// Un bouton de destination : affiche le lieu, et la saisie le reprend.
     private func show(_ place: PlaceRecord) {
         draft.fill(place)
+        go(to: place)
+    }
+
+    /// « Go » de la feuille : affiche le lieu et ferme la feuille.
+    private func goFromSheet(_ place: PlaceRecord) {
+        showsOtherPlace = false
         go(to: place)
     }
 
@@ -53,11 +59,21 @@ struct PlaceSettings: View {
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            PlaceEntryZone(draft: $draft, shown: shown, onGo: go(to:), fillHome: memory.main)
-            PlaceAddRow(memory: $memory, working: working)
             PlaceShortcuts(memory: $memory, shown: shown, onGo: show(_:))
+            Button {
+                showsOtherPlace = true
+            } label: {
+                Label("Other place…", systemImage: "mappin.and.ellipse")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(Palette.gold)
         }
         .onAppear { draft.fill(exploration ?? memory.main) }
+        .sheet(isPresented: $showsOtherPlace) {
+            OtherPlaceSheet(draft: $draft, memory: $memory, shown: shown, onGo: goFromSheet(_:))
+        }
     }
 }
 
