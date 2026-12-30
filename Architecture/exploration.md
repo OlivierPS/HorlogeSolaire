@@ -4,6 +4,10 @@
 
 L’onglet Explore de Settings (`ExploreSettings`) change ce que l’horloge affiche sans toucher aux réglages du slot : le lieu (`exploration`) et la date et l’heure (`timeExploration`) sont temporaires, tenus par `ClockScreen`, et jamais enregistrés. L’onglet a deux sections ouvrables, Place (`PlaceSettings`, voir [Les lieux](places.md)) et Time (`TimeSettings`). Toutes deux sont fermées au départ, et une seule est ouverte à la fois (voir « Accordéon » dans [L’écran principal](clock-screen.md)). Fermée, une section signale une exploration en cours : le nom du lieu, en or, ou l’icône `calendar.badge.clock`.
 
+## Le lieu exploré
+
+L’exploration d’un lieu est un calque temporaire posé sur le lieu du slot (`slot.resolvedPlace(home:)`, voir [Les lieux](places.md)) : elle ne modifie pas le slot. Home est un lieu comme un autre : s’y rendre pendant une exploration la continue. On en sort par « Back to slot place », sous l’horloge ; « Use for this slot » y apparaît quand le lieu exploré n’est pas celui du slot, et en fait son lieu. « Add to places », dans le message d’exploration, mémorise un lieu exploré nommé.
+
 ## Le temps exploré
 
 `TimeExploration` porte `wall` (année, mois, jour, heure et minute, lus en UTC : la même heure murale vaut dans le fuseau de n’importe quel lieu) et `timeFixed`.
@@ -12,7 +16,7 @@ L’onglet Explore de Settings (`ExploreSettings`) change ce que l’horloge aff
 - Changer l’heure la fige (`timeFixed` vrai) : la date et l’heure sont alors l’heure légale du lieu affiché.
 - Quand tout est revenu à la valeur par défaut (aujourd’hui, horloge qui tourne), il n’y a plus d’exploration (`isDefault`, `timeExploration` nil).
 
-`TimeSettings` reçoit le fuseau du lieu de référence (`timeZone`, pour savoir ce qu’est « aujourd’hui ») et le lieu affiché (`place`, soit `exploration ?? memory.main`, fourni par `ExploreSettings`). Le jour où chaque slot aura son lieu, cette seule expression changera.
+`TimeSettings` reçoit le fuseau du lieu affiché (`timeZone`, venu de `ClockScreen.activePlace`, pour savoir ce qu’est « aujourd’hui ») et le lieu affiché (`place`, soit `exploration ?? slotPlace`, où `slotPlace` est le lieu du slot, fourni par `ExploreSettings`).
 
 ## La section Time
 

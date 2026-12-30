@@ -11,11 +11,12 @@ Un **slot** (`ClockSlot`, dans SolarCore) est ce qu’on voit à l’écran au r
 - `id` : identifiant opaque et stable (`slot01` à `slot04` au départ, puis `slot05`, etc.). Il ne dit rien du type d’heure, ne se réutilise jamais et termine les clés de réglages ;
 - `name` : nil pour le nom localisé par défaut du type d’heure, sinon le nom saisi (`ClockSlot.displayTitle`, dans `ClockSlot+Title.swift`) ;
 - `timeType`, `isActive` ;
-- `designID`, `handsID`, `variantID`, `place` : prévus par le modèle, stockés et copiés avec le slot, mais pas encore lus par le dessin ni par l’écran.
+- `place` : le lieu du slot (`PlaceRecord?`, nil = suit la Home location), lu par l’écran : voir [Les lieux](places.md) ;
+- `designID`, `handsID`, `variantID` : prévus par le modèle, stockés et copiés avec le slot, mais pas encore lus par le dessin.
 
-`ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `setTimeType`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
+`ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move`, `setActive`, `rename`, `setTimeType`, `setPlace`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
 
-`ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture : la migration s’en sert aussi. `add(preset:)` crée un slot d’après un préréglage (type d’heure, référence de cadran, aiguilles et variante du préréglage, puis copie de ses réglages par `SlotSettingsKeys.apply`) : voir [Les préréglages](presets.md).
+`ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture : la migration s’en sert aussi. `add(preset:)` crée un slot d’après un préréglage (type d’heure, référence de cadran, aiguilles et variante du préréglage, puis copie de ses réglages par `SlotSettingsKeys.apply`) : voir [Les préréglages](presets.md). `setPlace(_:id:)` fixe le lieu d’un slot, ou le fait suivre Home (nil), sans toucher à ses réglages.
 
 À l’écran, chaque fenêtre garde son slot dans un `@State` (voir [L’écran principal](clock-screen.md)) ; le magasin ne retient que le dernier slot affiché, pour le prochain lancement et les nouvelles fenêtres.
 
@@ -44,21 +45,24 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 
 | Bit | Option | Sens |
 | --- | --- | --- |
-| 0 | `description` | Nom du slot |
+| 0 | `description` | Ligne d’identité du slot : nom (s’il en a un), lieu affiché et type d’heure (réglage « Slot title ») |
 | 1 | `readout` | Lecture numérique |
 | 2 | `legalTime` | Heure légale en texte |
 | 3 | `condition` | Condition du ciel |
 | 4 | `place` | Nom du lieu |
 | 5 | `skyStrip` | Bande du ciel de 24 h |
-| 6 | `secondHand` | Trotteuse (cadran légal) |
+| 6 | `secondHand` | Trotteuse (cadran légal ; réglage de la section Dial, sous « Hands style ») |
 | 7 | `dateHidden` | Bit **inversé** : absent = quantième affiché |
 | 8 | `latinNameHidden` | Bit **inversé** : absent = nom de l’heure latine affiché |
 | 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, cadrans non latins) |
 | 10 à 12 | `dateLine` | Format de la ligne de date sous le cadran (`DateLineFormat` : 0 = aucune, 1 à 4 = les quatre formats). Champ numérique de trois bits, hors des options |
+| 13 | `readoutSeconds` | Secondes dans la lecture numérique (`ClockState.readoutText(withSeconds:)`), **pour l’heure légale seulement** : seule l’heure légale est exacte à la seconde, les heures solaires reposent sur des approximations (équation du temps), donc ce réglage n’existe pas pour elles ; il est ignoré si le cadran n’affiche pas l’heure légale. Éteint par défaut |
 
 Les bits 10 à 12 forment un champ numérique (`DialDisplay.dateLine`), non des options : 0, la valeur par défaut, veut dire pas de ligne, et les valeurs brutes de `DateLineFormat` ne changent jamais.
 
 Règle : une option qui doit être activée par défaut pour les réglages déjà enregistrés prend un bit inversé. Les jeux anciens la montrent alors sans migration. Une option désactivée par défaut prend un bit normal.
+
+Quand un slot reçoit un lieu propre (« Use for this slot »), l’option `place` est activée (`DialDisplay.enablePlace(for:)`, testée) : un slot qui n’affiche pas son lieu serait trompeur. Rien n’est écrit si elle l’est déjà, et elle reste libre ensuite. Le retour à Home n’éteint rien.
 
 ## Réglages globaux
 
