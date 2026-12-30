@@ -351,8 +351,11 @@ struct ClockScreen: View {
         guard let explored = exploration else { return }
         let place: PlaceRecord? = explored.isSamePlace(as: memory.main) ? nil : explored
         guard store.setPlace(place, id: slot.id) else { return }
+        // Un lieu propre au slot doit se voir : l’option « Place » est activée (elle reste libre ensuite).
+        let shownOptions = place == nil ? options : DialDisplay.enablePlace(for: slot)
         withAnimation(.easeInOut(duration: 0.3)) {
             if let updated = store.list.slot(id: slot.id) { slot = updated }
+            options = shownOptions
             exploration = nil
         }
     }
