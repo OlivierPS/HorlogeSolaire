@@ -2,9 +2,9 @@
 
 Ce document liste les chantiers à venir, un par fiche, et sert de point d’entrée à chaque nouveau fil de travail. Il complète `ARCHITECTURE.md` et le dossier `Architecture/` (qui décrivent l’état du code) : ici, on décrit ce qui reste à faire, dans quel ordre et avec quelles questions ouvertes.
 
-Mis à jour au 29 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
+Mis à jour au 30 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
 
-Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : l’ordre des onglets de Settings (Look, Slots, Explore, Settings) ; Explore replié au départ, avec « Greenwich » qui remplit seulement les champs ; l’exploration du temps (presets de dates des douze prochains mois, presets d’heures légales et solaires, `DayEvents`), voir `Architecture/exploration.md` ; l’accordéon de Look et d’Explore, avec remontée du titre de la section ouverte ; la condition du ciel (« Sky condition », avec « Solar noon ») ; la date sur le cadran (section Dial) et la ligne de date sous le cadran (menu « Date » et ses quatre formats) ; les préréglages de slots (`SlotPresets.json`, menu « New »), voir `Architecture/presets.md` ; l’affichage de la position du zéro (valeur enregistrée, valeur affichée), voir `Architecture/time-types.md`. La fiche 2 (préréglages) est retirée ; les autres fiches gardent leur numéro.
+Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : l’ordre des onglets de Settings (Look, Slots, Explore, Settings) ; Explore replié au départ, avec « Greenwich » qui remplit seulement les champs ; l’exploration du temps (presets de dates des douze prochains mois, presets d’heures légales et solaires, `DayEvents`), voir `Architecture/exploration.md` ; l’accordéon de Look et d’Explore, avec remontée du titre de la section ouverte ; la condition du ciel (« Sky condition », avec « Solar noon ») ; la date sur le cadran (section Dial) et la ligne de date sous le cadran (menu « Date » et ses quatre formats) ; les préréglages de slots (`SlotPresets.json`, menu « New »), voir `Architecture/presets.md` ; l’affichage de la position du zéro (valeur enregistrée, valeur affichée), voir `Architecture/time-types.md`. Le lieu par slot (fiche 3) est terminé : lieux mémorisés (dix au plus), destinations d’Explore > Place, feuille « Other place… », lieu du slot (« Use for this slot », « Back to slot place »), ligne d’identité du slot, nom du lieu plus visible, trotteuse dans la section Dial, secondes de la lecture (heure légale seulement) ; voir `Architecture/places.md`, `exploration.md`, `clock-screen.md` et `slots-and-preferences.md`. Les fiches 2 (préréglages) et 3 (lieu par slot) sont retirées ; les autres fiches gardent leur numéro.
 
 ## Socle commun
 
@@ -51,9 +51,8 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Lieu par slot (fiche 3), maintenant que la gestion des slots, la zone de saisie des lieux et les préréglages sont en place.
-2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
-3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
+1. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
+2. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
 ## 1. Designs : moteur
 
@@ -79,18 +78,6 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **À lire.** `Architecture/time-types.md`, `Architecture/drawing.md`, `Architecture/glossary.md`, `Architecture/presets.md` ; `HorlogeSolaire/Dial/` ; `HorlogeSolaire/Theme/` ; `SolarCore/Sources/SolarCore/Model/ClockSlot.swift`.
 
-## 3. Lieu par slot
-
-**Objectif.** Permettre à un slot d’avoir son propre lieu (par exemple un cadran pour une autre ville).
-
-**État.** `ClockSlot.place` (`PlaceRecord?`, nil = suit la Home location) est dans le modèle, mais l’écran ne l’utilise pas. La zone de saisie des lieux (`PlaceEntryZone`) est réutilisable : elle sert déjà à Explore > Place et à Settings > Home location (`Architecture/places.md`).
-
-**Principe retenu.** Le lieu fait partie des réglages mémorisés de chaque slot. Par défaut, le slot suit la Home location (`place` nil). L’exploration d’un lieu (Explore > Place) change ce que l’horloge affiche, en temps réel, sans modifier le slot : c’est un calque temporaire. Dès que l’horloge affiche un autre lieu que celui du slot, un bouton (« Set place », nom provisoire) permet de faire de ce lieu celui du slot, et la fin de l’exploration devient « Go back to set place », généralisation de « Go home » : le slot n’affiche plus forcément le Home. On pourra aussi aller directement à un lieu mémorisé : dix mémoires sont envisagées (`PlaceMemory` en compte cinq aujourd’hui), avec une interface proche de la gestion des slots.
-
-**À décider d’abord.** Les libellés (« Set place » dit mal « garder ce lieu pour ce slot » : « Keep this place », « Set as slot place » et « Back to slot place » sont des pistes) ; l’endroit du bouton, dans une zone qui change déjà (la ligne d’exploration sous l’horloge, ou la bannière « Exploration: … » de `PlaceSettings`) pour éviter un décalage de mise en page ; l’élargissement de `PlaceMemory` de cinq à dix mémoires sans casser le JSON (les mémoires vides sont déjà absentes) et son interface ; l’interface pour choisir le lieu d’un slot (la sheet de gestion, ou l’éditeur de nom, avec la zone de saisie) ; l’effet sur le calcul de chaque seconde (le lieu est déjà passé à `activePlace.input(...)`) et sur la mémoire ; le nom du lieu rappelé dans l’éditeur de nom du slot (« Use as name »). `TimeSettings` reçoit déjà « le lieu affiché » (`exploration ?? memory.main`, fourni par `ExploreSettings`) : le jour où le slot aura son lieu, cette seule expression changera.
-
-**À lire.** `Architecture/places.md`, `Architecture/slots-and-preferences.md`, `Architecture/clock-screen.md`.
-
 ## 4. Nettoyage du code
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
@@ -104,6 +91,7 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 - `DialDateText.line(weekday:day:)` n’est plus utilisée (la ligne de date passe par `DateLine`) : à retirer, avec `weekdayName` si rien d’autre ne s’en sert.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
+- Catalogue de chaînes : retirer les clés devenues obsolètes du lieu par slot (« Back to home location », « Slot name », « Exploration: the clock shows this place in real time. Home location is unchanged. »).
 - `PlaceEntryZone.swift` est long (résultats, offre de ville, actions) : envisager de sortir la logique de l’offre et des résultats dans un type testable.
 - Vocabulaire restant : variables et paramètres `dial` qui contiennent un `TimeType` (aperçus de `Dial/`, tests, anciens lecteurs ci-dessus), et commentaires qui parlent encore de « cadran » pour un type d’heure ou un slot. Un renommage d’identifiant ne change jamais une `rawValue`.
 - `Clock/Texts/Preset+Title.swift` ne contient aucun préréglage de slot : il donne les titres de `Season` et d’`EotPointKind` (presets de dates d’Explore). À renommer (par exemple `ExplorationPresets+Title.swift`).
@@ -127,16 +115,21 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 - Presets d’heures (`DayEvents`) : les crépuscules (civil, nautique, astronomique) pourraient s’ajouter aux repères solaires ; le calcul part de midi légal du jour (limites : quelques minutes près des limites polaires, minuit solaire décalé d’une heure les deux jours de changement d’heure).
 - Presets de dates : extraire la règle « douze mois à venir » (`TimeSettings`) dans SolarCore, avec des tests, et mettre en cache les points de l’équation du temps par année si les mesures le justifient (chantier performance).
 - La logique d’accordéon (état unique, `isOpen`, remontée du titre) est répétée dans `AppearanceSettings` et `ExploreSettings` : à extraire si une troisième vue en a besoin. La remontée du titre laisse une petite saccade (délai de 250 ms) ; une autre technique de défilement pourrait la supprimer.
-- Les mémoires de lieux (`PlaceMemoriesSection`) remplissent et affichent, alors que les boutons de remplissage de la zone de saisie remplissent seulement : à réexaminer avec le chantier « Lieu par slot ».
 - Fenêtre de date sur le cadran latin : à dessiner avec un design (fiche 1) ; les fenêtres et la ligne de date sont deux réglages distincts, donc le menu de la section Dial s’ouvrira au latin le jour venu.
 - Condition du ciel : la nuit n’a toujours pas de libellé (un « Solar midnight » symétrique de « Solar noon » est possible) ; la durée de « Solar noon » (±7,5 minutes) est une constante de SolarCore.
 - Préréglages : « Duplicate » ouvre encore l’éditeur de nom, alors que « New » ne l’ouvre plus ; à homogénéiser ou à garder (la copie s’appelle « <nom> copy »).
 - Préréglages : le solaire moyen n’en a pas (choix pédagogique : pousser vers le solaire vrai) ; il se choisit dans Look, ligne « Time type ». Le nom français de « Latin, switching » est à vérifier avec le catalogue de chaînes.
 - Préréglages de l’utilisateur (enregistrer le réglage d’un slot) : écartés pour l’instant, « Duplicate » en tient lieu. `SlotPreset` et le format de `SlotPresets.json` pourraient servir (fichier dans Application Support).
+- Réglage « Place » : une valeur « Auto » (afficher le lieu quand le slot a le sien ou quand on explore, le cacher quand il suit Home) serait l’alternative à l’activation automatique de `DialDisplay.enablePlace(for:)` ; écartée pour l’instant, car éteindre « Place » au retour à Home supprimerait un choix explicite, et les réglages de premier lancement l’activent partout. À tester en usage.
+- Interfaces de gestion : les lieux mémorisés se gèrent sur place (menu contextuel et popover), les slots dans une sheet ; deux interfaces à évaluer en usage et éventuellement à unifier.
+- Informations complémentaires : leur apparition et leur disparition dépendent trop des panneaux ouverts, et semblent aléatoires ; à reprendre dans un chantier distinct.
+- Ligne d’identité du slot : le lieu s’y répète quand « Place » est active (il disparaît en premier quand la place manque) ; à réexaminer en usage. Son séparateur est le losange (`TitleLabel.separator`), alors que la liste de gestion et « Use as name » emploient « · » : à harmoniser, ou à garder.
+- Préréglages : `readoutSeconds` n’a pas de champ ; en ajouter un, facultatif (absent = faux), si un préréglage doit allumer les secondes (schéma, décodeur, tests).
 
 ## 8. Publication
 
 - Retirer `ScreenshotClock` ou le garder derrière un drapeau de compilation.
 - `README.md` décrit la version 2 (mis à jour le 29 décembre 2026).
-- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app).
+- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app), les lieux mémorisés, le lieu de chaque slot et la ligne d’identité, les secondes de l’heure légale.
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
+- Guide de l’utilisateur, deux rubriques à prévoir : **les réglages par défaut** (toutes les options et tous les choix de design *avant toute configuration* : ce que l’app montre au premier lancement, par type d’heure et par préréglage) et **tout ce qui peut être personnalisé** (le catalogue des réglages). Les valeurs par défaut vivent dans le code (`DialDisplay.firstLaunch(for:)`, `DialLook`, `SlotPresets.json`) : pour que la rubrique ne dérive pas, la produire par un petit outil (dans `Tools/`, comme `make_cities.py`) ou la faire garder par un test qui échoue quand un défaut change.

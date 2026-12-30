@@ -49,6 +49,6 @@ Il est réservé au latin de 12 h. L’heure 0 est en bas tant que le Soleil est
 - `effectiveStyle` : le style réellement affiché. Aux latitudes sans lever ou coucher, le latin retombe sur `.solar`, et la mise en page (12 h ou 24 h) est conservée.
 - `cycleHours`, `originDeg` : la mise en page effective, repli polaire compris.
 - `hands: HandAngles` : `hourDeg` est nil quand il n’y a qu’une aiguille, dont l’angle est alors dans `minuteDeg` (latin, solaire de 24 h à une aiguille). Le dessin s’en sert pour savoir s’il y a une piste des minutes.
-- `displayText` : la lecture numérique. Minuit s’écrit 24 sur un cadran de 24 h, mais la lecture reste 00:00.
+- `displayText` : la lecture numérique. Minuit s’écrit 24 sur un cadran de 24 h, mais la lecture reste 00:00. Les secondes viennent de `readoutText(withSeconds:)` (« HH:mm:ss »), seulement quand `isLegalTime` est vrai : l’heure légale est la seule exacte à la seconde.
 - `latinHour`, `tau` : l’heure latine, avec son nom complet (`fullName`).
 - `isDaytime` (géométrique), `currentZone`, `isLegalTime`.
