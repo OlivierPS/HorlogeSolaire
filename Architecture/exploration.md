@@ -52,6 +52,16 @@ Le menu a deux sections.
 
 Choisir un preset fixe l’heure (`settingTime(from:)`) : l’horloge se fige, la date n’est pas touchée. Les heures s’affichent dans le format de la langue de l’utilisateur. Le menu se recalcule quand la date choisie ou le lieu affiché changent ; ce calcul n’a pas lieu chaque seconde.
 
+## Le panneau « détails » d’exploration
+
+Pendant une exploration (lieu ou temps), le bouton ⓘ, toujours affiché et teinté en or, ouvre `ExplorationDetailsPanel` au-dessus de Settings : on le consulte sans quitter l’onglet Explore. Il n’apparaît jamais de lui-même, et se referme quand une exploration commence ou se termine (voir [L’écran principal](clock-screen.md)).
+
+Ses valeurs sont dans `ExplorationDetails` (SolarCore, `Calculation/ExplorationDetails.swift`), assemblé par `ExplorationDetails.make(details:events:)` à partir de `TimeDetails` (l’instant affiché : écart vrai − légal, hauteur du Soleil, durée des heures latines, état du Soleil) et de `DayEvents` (le jour civil de l’instant affiché, dans le fuseau du lieu affiché : midi solaire, lever et coucher, déjà en heure légale et arrondis comme les presets d’heures). La durée du jour est le coucher moins le lever, tels qu’affichés, et celle de la nuit complète les 24 h : les trois valeurs restent cohérentes. Le Soleil du jour est `.regular`, `.polarDay`, `.noSunrise` ou `.unknown` (sans latitude).
+
+Six lignes, de la plus essentielle à la plus anecdotique : Solar noon (legal time) ; True solar − legal ; Sun altitude ; Sunrise / sunset (legal time) ; Day / night length ; Latin hour duration (day / night). `ExplorationDetailsPanel` retient la première variante de `ViewThatFits(in: .vertical)` qui tient dans la hauteur proposée, de six lignes à une : moins de lignes plutôt qu’un défilement.
+
 ## Tests
 
 `DayEventsTests` (SolarCore) : Greenwich au solstice d’hiver (lever, coucher, midi et minuit solaires), symétrie du lever et du coucher et heure d’été à Lausanne, minuit solaire avant 24:00 à Kolkata, absence de lever et de coucher à Tromsø aux deux solstices, lieu sans latitude, lieu invalide.
+
+`ExplorationDetailsTests` (SolarCore) : Greenwich au solstice de décembre (midi solaire, écart d’environ +2 min, jour d’environ 7 h 49, jour plus nuit égal 24 h), durée des heures latines, nuit et jour polaires à Tromsø, lieu sans latitude.
