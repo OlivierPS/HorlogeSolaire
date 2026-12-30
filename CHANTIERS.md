@@ -4,7 +4,7 @@ Ce document liste les chantiers à venir, un par fiche, et sert de point d’ent
 
 Mis à jour au 30 décembre 2026 (branche `v2`). À reprendre à la fin de chaque chantier : fiche terminée → la retirer d’ici et la décrire dans `Architecture/`.
 
-Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : l’ordre des onglets de Settings (Look, Slots, Explore, Settings) ; Explore replié au départ, avec « Greenwich » qui remplit seulement les champs ; l’exploration du temps (presets de dates des douze prochains mois, presets d’heures légales et solaires, `DayEvents`), voir `Architecture/exploration.md` ; l’accordéon de Look et d’Explore, avec remontée du titre de la section ouverte ; la condition du ciel (« Sky condition », avec « Solar noon ») ; la date sur le cadran (section Dial) et la ligne de date sous le cadran (menu « Date » et ses quatre formats) ; les préréglages de slots (`SlotPresets.json`, menu « New »), voir `Architecture/presets.md` ; l’affichage de la position du zéro (valeur enregistrée, valeur affichée), voir `Architecture/time-types.md`. Le lieu par slot (fiche 3) est terminé : lieux mémorisés (dix au plus), destinations d’Explore > Place, feuille « Other place… », lieu du slot (« Use for this slot », « Back to slot place »), ligne d’identité du slot, nom du lieu plus visible, trotteuse dans la section Dial, secondes de la lecture (heure légale seulement) ; voir `Architecture/places.md`, `exploration.md`, `clock-screen.md` et `slots-and-preferences.md`. Les fiches 2 (préréglages) et 3 (lieu par slot) sont retirées ; les autres fiches gardent leur numéro. La fiche 9 (ordre des slots par glisser-déposer) est terminée et retirée aussi : voir `Architecture/conventions.md` (« Gérer les slots dans l’interface », « Pièges SwiftUI et macOS ») et `Architecture/design-decisions.md`.
+Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/` : l’ordre des onglets de Settings (Look, Slots, Explore, Settings) ; Explore replié au départ, avec « Greenwich » qui remplit seulement les champs ; l’exploration du temps (presets de dates des douze prochains mois, presets d’heures légales et solaires, `DayEvents`), voir `Architecture/exploration.md` ; l’accordéon de Look et d’Explore, avec remontée du titre de la section ouverte ; la condition du ciel (« Sky condition », avec « Solar noon ») ; la date sur le cadran (section Dial) et la ligne de date sous le cadran (menu « Date » et ses quatre formats) ; les préréglages de slots (`SlotPresets.json`, menu « New »), voir `Architecture/presets.md` ; l’affichage de la position du zéro (valeur enregistrée, valeur affichée), voir `Architecture/time-types.md`. Le lieu par slot (fiche 3) est terminé : lieux mémorisés (dix au plus), destinations d’Explore > Place, feuille « Other place… », lieu du slot (« Use for this slot », « Back to slot place »), ligne d’identité du slot, nom du lieu plus visible, trotteuse dans la section Dial, secondes de la lecture (heure légale seulement) ; voir `Architecture/places.md`, `exploration.md`, `clock-screen.md` et `slots-and-preferences.md`. Les fiches 2 (préréglages) et 3 (lieu par slot) sont retirées ; les autres fiches gardent leur numéro. La fiche 9 (ordre des slots par glisser-déposer) est terminée et retirée aussi : voir `Architecture/conventions.md` (« Gérer les slots dans l’interface », « Pièges SwiftUI et macOS ») et `Architecture/design-decisions.md`. La fiche 10 (seconde ligne d’heure : icône, secondes facultatives, heure solaire vraie sous un cadran légal) est terminée et retirée aussi : voir `Architecture/clock-screen.md` (« Seconde ligne d’heure »), `Architecture/design-decisions.md` et le tableau des bits de `Architecture/slots-and-preferences.md`. L’onglet Explore se referme à chaque ouverture hors exploration.
 
 ## Socle commun
 
@@ -51,9 +51,8 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Seconde ligne d’heure (fiche 10) : un chantier court, utile tout de suite.
-2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
-3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
+1. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
+2. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
 ## 1. Designs : moteur
 
@@ -104,7 +103,7 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
 ## 6. Performance
 
-Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Le coût mesuré reste à établir (Instruments), dans son propre chantier, avant toute optimisation. Les `DateFormatter` créés chaque seconde (heure légale, ligne de date) en font partie.
+Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Le coût mesuré reste à établir (Instruments), dans son propre chantier, avant toute optimisation. Les `DateFormatter` créés chaque seconde (heure légale, ligne de date) en font partie ; `ClockTimeText.text` (SolarCore) est maintenant le point d’entrée unique de l’heure légale. Le second `ClockCalculator.state` de l’heure solaire (cadran légal, option active) est à mesurer aussi.
 
 ## 7. Évolutions notées
 
@@ -130,48 +129,13 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 - Ordre des slots : une ligne d’insertion selon le sens du glissement, à la place de la surbrillance de la ligne visée. Elle demande de connaître le slot glissé pendant le survol (`onDrop` ne le donne qu’au dépôt) ; à reconsidérer si la surbrillance paraît vague en usage.
 - Ordre des slots : un raccourci clavier pour monter ou descendre le slot affiché (Mac) ; à vérifier contre `SlotKeyboardNavigation`. Un retour haptique au dépôt (iOS) n’est pas fait non plus.
 - Ordre des slots : `reorderable()` et `reorderContainer(for:isEnabled:move:)` (iOS 27, macOS 27) remplaceraient `draggable` et `onDrop`, avec des voisins qui s’écartent ; écartés tant que le déploiement minimal est iOS 18 et macOS 15.
+- Seconde ligne d’heure : le solaire moyen en second est écarté (pas de menu « Second time ») ; il pourrait aller dans les informations (bouton « i »). En exploration, rapprocher la ligne d’heure solaire de la ligne « date, heure légale » en or si elles prêtent à confusion en usage.
+- Seconde ligne d’heure : l’icône `sun.max` et l’icône `clock` sont à juger en usage (taille de 12 pt à côté d’un texte de 16 pt, lisibilité du contrepoids invisible en grand texte).
 
 ## 8. Publication
 
 - Retirer `ScreenshotClock` ou le garder derrière un drapeau de compilation.
 - `README.md` décrit la version 2 (mis à jour le 29 décembre 2026).
-- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion (dont leur ordre, par glisser-déposer et par « Move up » et « Move down »), la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app), les lieux mémorisés, le lieu de chaque slot et la ligne d’identité, les secondes de l’heure légale.
+- `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion (dont leur ordre, par glisser-déposer et par « Move up » et « Move down »), la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app), les lieux mémorisés, le lieu de chaque slot et la ligne d’identité, les secondes de l’heure légale, la seconde ligne d’heure (heure légale ou heure solaire vraie, avec son icône et ses secondes facultatives) et l’ouverture d’Explore (sections fermées hors exploration).
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
 - Guide de l’utilisateur, deux rubriques à prévoir : **les réglages par défaut** (toutes les options et tous les choix de design *avant toute configuration* : ce que l’app montre au premier lancement, par type d’heure et par préréglage) et **tout ce qui peut être personnalisé** (le catalogue des réglages). Les valeurs par défaut vivent dans le code (`DialDisplay.firstLaunch(for:)`, `DialLook`, `SlotPresets.json`) : pour que la rubrique ne dérive pas, la produire par un petit outil (dans `Tools/`, comme `make_cities.py`) ou la faire garder par un test qui échoue quand un défaut change.
-
-
-## 10. Seconde ligne d’heure : heure légale et heure solaire
-
-**Objectif.** Clarifier la ligne qui montre une seconde heure sous la lecture numérique : lui mettre une icône qui dit de quelle heure il s’agit, rendre ses secondes facultatives, et lui donner un pendant (l’heure solaire sous un cadran légal).
-
-**État.**
-
-- `ClockColumn` affiche `legalTime: String?` dans un `Text(verbatim:)`, sans libellé ni icône, sous la lecture numérique. Sous un cadran solaire, deux heures proches se suivent donc sans qu’on sache laquelle est laquelle.
-- `ClockScreen.legalTimeText(_:in:)` utilise un `DateFormatter` avec `timeStyle = .medium` : les secondes sont toujours affichées, et le format suit les réglages régionaux (24 h ou AM/PM).
-- L’option `DialDisplay.legalTime` (« Legal time », bit 2) l’active, sauf sur le cadran légal. Hors exploration seulement : en exploration, la même chaîne devient la ligne « date, heure légale » (`ExplorationText.line`), placée sous le lieu, avec l’icône `calendar.badge.clock` (`iconSize`, `@ScaledMetric`).
-- L’option « Seconds » (bit 13, `readoutSeconds`) ne concerne que la lecture numérique de l’heure légale.
-- Cadran légal : aucune seconde ligne (`showLegalTime && !state.isLegalTime`).
-
-**Décidé.**
-
-- Une icône devant l’heure légale : `clock`, à la taille et dans le style de l’icône d’exploration (`iconSize`), en `Palette.textMid`, décorative pour VoiceOver (`accessibilityHidden`), avec un libellé « Legal time » lu avec l’heure.
-- Pas de secondes pour l’heure solaire : elle repose sur des approximations (voir `Architecture/design-decisions.md`, « Les secondes de la lecture »).
-
-**À décider d’abord.**
-
-- *Secondes de la ligne.* Un nouveau bit de `DialDisplay` (« Seconds », en retrait sous « Legal time »), ou réutiliser `readoutSeconds` pour tout texte d’heure légale. Défaut : éteint, comme pour la lecture numérique ; cela change le comportement actuel (secondes toujours affichées), sans conséquence pour les slots existants tant que la version 2 n’est installée que chez son auteur. Un bit de plus n’exige pas d’entrée dans `SlotSettingsKeys` ; les préréglages restent éteints tant qu’un champ ne le porte pas (voir `Architecture/conventions.md`).
-- *Heure solaire sous un cadran légal.* Solaire vrai (cohérent avec le choix pédagogique des préréglages) ou moyen. Piste simple : le solaire vrai, sans choix. Piste plus complète : remplacer l’interrupteur par un menu « Second time » (Off, Legal time, True solar time, Mean solar time), sur le modèle du menu « Date » (champ numérique de bits).
-- *Un seul réglage pour les deux sens ou deux réglages.* Le bit 2 (`legalTime`) pourrait devenir « l’autre heure » : l’heure légale sous un cadran non légal, l’heure solaire sous un cadran légal. Sans migration, mais le nom de l’option devrait changer (`otherTime`) et son libellé s’adapter au type d’heure du slot. Alternative : un bit distinct pour l’heure solaire.
-- *Exploration.* Garder la ligne « date, heure légale » telle quelle ; décider si l’heure solaire s’y ajoute.
-- *VoiceOver.* L’heure change chaque seconde : lire « Legal time, HH:mm » sans les secondes, comme la lecture numérique.
-
-**Étapes envisagées.**
-
-1. L’icône `clock` devant l’heure légale (`ClockColumn` : `HStack` d’une icône et du texte, un seul élément VoiceOver), sans réglage ni chaîne nouvelle.
-2. Les secondes facultatives : bit, `DialDisplay`, ligne en retrait dans `DisplaySettings`, `legalTimeText` (`timeStyle` `.short` ou `.medium`), chaîne, test sur le modèle de `DialDisplaySecondsTests`.
-3. L’heure solaire sous un cadran légal : un second `ClockCalculator.state` (même lieu, même instant, type solaire vrai), calculé seulement si l’option est active ; texte `HH:mm` (`displayText`).
-4. Documentation (`clock-screen.md`, `design-decisions.md`, tableau des bits de `slots-and-preferences.md`), catalogue de chaînes, rubrique « tout ce qui peut être personnalisé » du guide.
-
-**Ressources.** Le second état n’est calculé que si l’option est active. Le `DateFormatter` est recréé chaque seconde, comme celui de l’heure légale et de la ligne de date : à traiter dans le chantier performance (§6).
-
-**À lire.** `HorlogeSolaire/Clock/Screen/ClockColumn.swift` et `ClockScreen.swift` (`legalTimeText`, `content(at:)`), `HorlogeSolaire/Panels/DisplaySettings.swift`, `HorlogeSolaire/Settings/DisplayPreferences.swift`, `Architecture/clock-screen.md`, `Architecture/slots-and-preferences.md`, `Architecture/presets.md`.

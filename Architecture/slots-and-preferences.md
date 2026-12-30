@@ -57,6 +57,8 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 | 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, cadrans non latins) |
 | 10 à 12 | `dateLine` | Format de la ligne de date sous le cadran (`DateLineFormat` : 0 = aucune, 1 à 4 = les quatre formats). Champ numérique de trois bits, hors des options |
 | 13 | `readoutSeconds` | Secondes dans la lecture numérique (`ClockState.readoutText(withSeconds:)`), **pour l’heure légale seulement** : seule l’heure légale est exacte à la seconde, les heures solaires reposent sur des approximations (équation du temps), donc ce réglage n’existe pas pour elles ; il est ignoré si le cadran n’affiche pas l’heure légale. Éteint par défaut |
+| 14 | `legalTimeSeconds` | Secondes dans l’heure légale en texte (la seconde ligne sous la lecture, sous un cadran qui n’est pas légal ; `ClockTimeText`). Indépendant de `readoutSeconds`. Éteint par défaut |
+| 15 | `solarTime` | Heure solaire vraie en texte (« HH:mm »), sous un cadran légal seulement. Distinct de `legalTime`, allumé par défaut pour tous les types d’heure mais ignoré sur le cadran légal. Éteint par défaut |
 
 Les bits 10 à 12 forment un champ numérique (`DialDisplay.dateLine`), non des options : 0, la valeur par défaut, veut dire pas de ligne, et les valeurs brutes de `DateLineFormat` ne changent jamais.
 
