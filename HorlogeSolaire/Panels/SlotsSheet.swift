@@ -311,34 +311,6 @@ private struct SlotRow: View {
     }
 }
 
-/// Le dépôt d’un slot sur une ligne. Un `DropDelegate` plutôt que `dropDestination` : il permet de
-/// proposer l’opération « déplacer » (`DropProposal(operation: .move)`), donc pas de croix verte de copie
-/// sur Mac ; et il n’est pas déprécié. Le contenu est chargé dans `performDrop`, pas avant.
-private struct SlotDropDelegate: DropDelegate {
-    @Binding var isTargeted: Bool
-    let onDrop: (String) -> Void
-
-    func validateDrop(info: DropInfo) -> Bool {
-        info.hasItemsConforming(to: [.slotDragItem])
-    }
-
-    func dropEntered(info: DropInfo) { isTargeted = true }
-
-    func dropExited(info: DropInfo) { isTargeted = false }
-
-    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
-
-    func performDrop(info: DropInfo) -> Bool {
-        isTargeted = false
-        guard let provider = info.itemProviders(for: [.slotDragItem]).first else { return false }
-        _ = provider.loadTransferable(type: SlotDragItem.self) { result in
-            guard case .success(let item) = result else { return }
-            Task { @MainActor in onDrop(item.id) }
-        }
-        return true
-    }
-}
-
 /// L’éditeur du nom d’un slot : un champ, un mémento de ce que le slot est aujourd’hui (le nom est un
 /// texte libre : c’est à l’utilisateur d’en garder la cohérence), puis Cancel et Rename.
 /// Un nom vide redonne le nom par défaut du type d’heure (voir `ClockSlot.normalizedName`).

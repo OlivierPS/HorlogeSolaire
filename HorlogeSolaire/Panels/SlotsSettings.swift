@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import CoreTransferable
+import UniformTypeIdentifiers
 import SolarCore
 
 /// Onglet Slots : la liste des slots actifs (un tap affiche le slot) et le bouton qui ouvre la gestion
@@ -41,6 +43,9 @@ private struct ActiveSlotsList: View {
 
     @Environment(ClockSlotStore.self) private var store
     @Environment(\.showSlot) private var showSlot
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// La ligne qu’un slot glissé survole (une seule à la fois).
+    @State private var targetedID: String?
 
     /// Hauteur d’une ligne : 44 pt sur iOS (HIG), plus compacte sur Mac.
     private var rowHeight: CGFloat {
@@ -92,5 +97,33 @@ private struct ActiveSlotsList: View {
         .buttonStyle(.plain)
         .accessibilityHint("Displays this slot.")
         .accessibilityAddTraits(isDisplayed ? .isSelected : [])
+        .draggable(SlotDragItem(id: slot.id)) {
+            SlotDragPreview(title: slot.displayTitle, subtitle: nil)
+        }
+        .background(targetedID == slot.id ? Palette.gold.opacity(0.18) : Color.clear)
+        .onDrop(of: [.slotDragItem],
+                delegate: SlotDropDelegate(isTargeted: targeted(slot),
+                                           onDrop: { moveOnto(slot, droppedID: $0) }))
+    }
+
+    /// Le survol de la ligne du slot, sous forme de `Binding` pour le `DropDelegate`.
+    private func targeted(_ slot: ClockSlot) -> Binding<Bool> {
+        Binding(get: { targetedID == slot.id },
+                set: { isOver in
+                    if isOver { targetedID = slot.id } else if targetedID == slot.id { targetedID = nil }
+                })
+    }
+
+    /// Dépose le slot `droppedID` sur `target` : il prend sa place dans la liste complète (voir
+    /// `ClockSlotList.move(id:onto:)`) ; les slots inactifs gardent leur ordre relatif. VoiceOver annonce
+    /// la position dans le balayage, c’est-à-dire parmi les slots actifs.
+    private func moveOnto(_ target: ClockSlot, droppedID: String) {
+        guard droppedID != target.id else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+            _ = store.move(id: droppedID, onto: target.id)
+        }
+        guard let position = store.list.activeSlots.firstIndex(where: { $0.id == droppedID }) else { return }
+        AccessibilityNotification.Announcement(
+            String(localized: "Position \(position + 1) of \(store.activeCount)")).post()
     }
 }
