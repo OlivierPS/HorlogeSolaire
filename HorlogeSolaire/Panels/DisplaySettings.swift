@@ -64,6 +64,9 @@ private struct DialDisplayEditor: View {
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))
                 Toggle("Time readout", isOn: $options.flag(.readout))
                 Toggle("Legal time", isOn: $options.flag(.legalTime))
+                Toggle("Seconds", isOn: $options.flag(.legalTimeSeconds))
+                    .disabled(!options.contains(.legalTime))
+                    .padding(.leading, 12)
             } else {
                 // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`),
                 // la trotteuse aussi (`SecondHandSettings`).
@@ -76,6 +79,9 @@ private struct DialDisplayEditor: View {
                 }
                 if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
+                    Toggle("Seconds", isOn: $options.flag(.legalTimeSeconds))
+                        .disabled(!options.contains(.legalTime))
+                        .padding(.leading, 12)
                 }
             }
             dateLineRow

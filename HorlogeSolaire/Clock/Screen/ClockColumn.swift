@@ -18,6 +18,8 @@ struct ClockColumn<Dial: View>: View {
     let strip: SkyStrip?
     let condition: SkyCondition?
     let legalTime: String?
+    /// La même heure sans les secondes, pour VoiceOver (nil : on lit `legalTime`).
+    let legalTimeSpoken: String?
     let dateLine: String?
     let compact: Bool
     let options: DialDisplay
@@ -51,7 +53,7 @@ struct ClockColumn<Dial: View>: View {
     @ScaledMetric(relativeTo: .caption2) private var iconSize = 12
 
     init(state: ClockState, strip: SkyStrip?, condition: SkyCondition?, legalTime: String?,
-         dateLine: String?, compact: Bool, options: DialDisplay,
+         legalTimeSpoken: String?, dateLine: String?, compact: Bool, options: DialDisplay,
          isExploring: Bool, isTimeFixed: Bool,
          titleSummary: SlotSummary, titleShown: Bool, placeName: String, placeIsFixed: Bool,
          onEndExploration: @escaping () -> Void, canUseForSlot: Bool, onUseForSlot: @escaping () -> Void,
@@ -61,6 +63,7 @@ struct ClockColumn<Dial: View>: View {
         self.strip = strip
         self.condition = condition
         self.legalTime = legalTime
+        self.legalTimeSpoken = legalTimeSpoken
         self.dateLine = dateLine
         self.compact = compact
         self.options = options
@@ -151,7 +154,7 @@ struct ClockColumn<Dial: View>: View {
                 .help("Legal time")
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Legal time")
-                .accessibilityValue(legalTime)
+                .accessibilityValue(legalTimeSpoken ?? legalTime)
                 .accessibilityAddTraits(.updatesFrequently)
                 .transition(.opacity)
             }

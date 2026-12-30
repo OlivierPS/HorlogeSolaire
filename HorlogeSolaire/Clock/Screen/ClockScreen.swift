@@ -61,6 +61,7 @@ struct ClockScreen: View {
     private var showDescription: Bool { options.contains(.description) }
     private var showReadout: Bool { options.contains(.readout) }
     private var showLegalTime: Bool { options.contains(.legalTime) }
+    private var showLegalTimeSeconds: Bool { options.contains(.legalTimeSeconds) }
     private var showSecondHand: Bool { options.contains(.secondHand) }
     private var showDate: Bool { !options.contains(.dateHidden) }
     /// Le jour de la semaine suit la date. Sous le cadran latin, la date s’affiche toujours avec son jour.
@@ -252,10 +253,14 @@ struct ClockScreen: View {
             legalTime = ExplorationText.line(instant, in: placeZone,
                                              withTime: !state.isLegalTime || !showReadout)
         } else if showLegalTime && !state.isLegalTime {
-            legalTime = ClockTimeText.text(instant, timeZone: placeZone, withSeconds: true)
+            legalTime = ClockTimeText.text(instant, timeZone: placeZone, withSeconds: showLegalTimeSeconds)
         } else {
             legalTime = nil
         }
+        // Valeur lue par VoiceOver : sans les secondes, comme la lecture numérique (elles changent chaque seconde).
+        let legalTimeSpoken: String? = legalTime != nil && showLegalTimeSeconds && !(isExploring || isTimeFixed)
+            ? ClockTimeText.text(instant, timeZone: placeZone, withSeconds: false)
+            : legalTime
         // Fenêtres du quantième et du jour : cadrans non latins. Ligne de date sous le cadran : tous les types
         // d’heure, dans le format choisi (réglage « Date » de Additional information), pour le jour de l’échelle affichée.
         let dateInDial = !timeType.isLatin
@@ -274,7 +279,8 @@ struct ClockScreen: View {
                     : AnyLayout(VStackLayout(spacing: 12))
                 layout {
                     ClockColumn(state: state, strip: strip, condition: shownCondition,
-                                legalTime: legalTime, dateLine: dateLine, compact: short,
+                                legalTime: legalTime, legalTimeSpoken: legalTimeSpoken,
+                                dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
                                 titleSummary: slot.summary(placeName: activePlace.label), titleShown: showDescription || titleVisible,
                                 placeName: activePlace.label, placeIsFixed: slot.place != nil,

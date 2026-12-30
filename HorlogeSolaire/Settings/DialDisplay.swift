@@ -31,6 +31,9 @@ struct DialDisplay: OptionSet, Hashable {
     /// secondes sont exactes. Ignoré pour les autres types d’heure. Éteint par défaut. Bit 13 : les bits 10 à 12
     /// portent la ligne de date.
     static let readoutSeconds = DialDisplay(rawValue: 1 << 13)
+    /// Les secondes dans l’heure légale en texte (la ligne sous la lecture, réglage « Legal time »), sous un cadran
+    /// qui n’est pas légal. Indépendant de `readoutSeconds`. Éteint par défaut. Bit 14.
+    static let legalTimeSeconds = DialDisplay(rawValue: 1 << 14)
 
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
     static let keyBase = "display.options"

@@ -27,4 +27,21 @@ struct DialDisplaySecondsTests {
             #expect(!DialDisplay.firstLaunch(for: timeType).contains(.readoutSeconds))
         }
     }
+
+    @Test func theLegalTimeSecondsBitIsIndependent() {
+        var options: DialDisplay = [.legalTimeSeconds]
+        options.dateLine = .dayMonth
+        #expect(DialDisplay.legalTimeSeconds.rawValue == 1 << 14)
+        #expect(options.contains(.legalTimeSeconds))
+        #expect(!options.contains(.readoutSeconds))
+        #expect(options.dateLine == .dayMonth)
+        options.dateLine = .off
+        #expect(options == [.legalTimeSeconds])
+    }
+
+    @Test func theLegalTimeSecondsAreOffByDefaultForEveryTimeType() {
+        for timeType in TimeType.allCases {
+            #expect(!DialDisplay.firstLaunch(for: timeType).contains(.legalTimeSeconds))
+        }
+    }
 }
