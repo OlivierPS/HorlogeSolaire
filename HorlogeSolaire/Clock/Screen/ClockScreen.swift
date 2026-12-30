@@ -194,6 +194,12 @@ struct ClockScreen: View {
             showTitle()
             AccessibilityNotification.Announcement(slot.spokenSummary(placeName: slotPlace.label)).post()
         }
+        // Details fait partie de l’exploration : il se referme quand elle se termine (lieu et temps revenus à la normale).
+        .onChange(of: isExploring || isTimeFixed) { _, exploring in
+            guard !exploring, openPanels.contains(.details) else { return }
+            withAnimation(.easeInOut(duration: 0.3)) { openPanels.remove(.details) }
+            if openPanels.isEmpty { hideControls() }
+        }
         .onChange(of: keepAwake) { _, on in KeepAwake.set(on) }
         .onChange(of: scenePhase) { _, phase in
             KeepAwake.set(keepAwake && phase == .active)
