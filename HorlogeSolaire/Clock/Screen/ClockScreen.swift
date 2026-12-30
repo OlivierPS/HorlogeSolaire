@@ -197,7 +197,7 @@ struct ClockScreen: View {
         // Details change de contenu avec l’exploration : il se referme quand elle commence et quand elle se termine.
         .onChange(of: isExploring || isTimeFixed) { _, _ in
             guard openPanels.contains(.details) else { return }
-            withAnimation(.easeInOut(duration: 0.3)) { openPanels.remove(.details) }
+            withAnimation(.easeInOut(duration: 0.3)) { _ = openPanels.remove(.details) }
             if openPanels.isEmpty { hideControls() }
         }
         .onChange(of: keepAwake) { _, on in KeepAwake.set(on) }
