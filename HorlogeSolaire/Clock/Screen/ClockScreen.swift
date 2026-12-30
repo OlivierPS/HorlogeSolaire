@@ -240,10 +240,13 @@ struct ClockScreen: View {
             for: state, input: input, config: look.ring,
             isExploring: isExploring || isTimeFixed).fadedRing
         let strip = SkyStripCalculator.strip(for: state, input: input)
-        let details = TimeDetailsCalculator.details(for: state, input: input)
-        // Panneau « détails » de l’exploration : calculé seulement quand il est ouvert.
-        let explorationDetails: ExplorationDetails? = openPanels.contains(.details) && (isExploring || isTimeFixed)
-            ? makeExplorationDetails(details, instant: instant, in: placeZone)
+        // Les détails ne se calculent que quand le panneau Details est ouvert.
+        let details: TimeDetails? = openPanels.contains(.details)
+            ? TimeDetailsCalculator.details(for: state, input: input)
+            : nil
+        // Panneau « détails » de l’exploration : pendant une exploration seulement.
+        let explorationDetails: ExplorationDetails? = (isExploring || isTimeFixed)
+            ? details.flatMap { makeExplorationDetails($0, instant: instant, in: placeZone) }
             : nil
         // Les conditions « jour » et « nuit » ne méritent pas de texte : seules les autres sont affichées.
         let condition = SkyConditionCalculator.condition(for: state, input: input)

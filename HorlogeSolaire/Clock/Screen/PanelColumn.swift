@@ -15,7 +15,8 @@ import SolarCore
 struct PanelColumn: View {
     /// Les panneaux ouverts : Details (en haut) et/ou Settings.
     let panels: Set<SidePanel>
-    let details: TimeDetails
+    /// Les détails du temps ; nil tant que Details n’est pas ouvert (ils ne se calculent alors pas).
+    let details: TimeDetails?
     /// Les valeurs du panneau d’exploration, pendant une exploration ; nil sinon (le panneau est alors `DetailsPanel`).
     let explorationDetails: ExplorationDetails?
     /// Hauteur maximale de Details : il montre moins de lignes plutôt que de défiler.
@@ -36,7 +37,7 @@ struct PanelColumn: View {
                 if let explorationDetails {
                     ExplorationDetailsPanel(details: explorationDetails)
                         .frame(maxHeight: detailsMaxHeight)
-                } else {
+                } else if let details {
                     DetailsPanel(details: details,
                                  onClose: nil)
                 }
