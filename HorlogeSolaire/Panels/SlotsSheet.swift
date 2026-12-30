@@ -61,7 +61,8 @@ struct SlotsSheet: View {
                                     onDuplicate: { duplicate(slot) },
                                     onMove: { move(slot, by: $0) },
                                     onDelete: { slotToDelete = slot },
-                                    onEditingDone: { editingID = nil })
+                                    onEditingDone: { editingID = nil },
+                                    onDropSlot: { moveOnto(slot, droppedID: $0) })
                                 .padding(.horizontal, 16)
                             Divider()
                                 .overlay(Palette.rule)
@@ -175,6 +176,18 @@ struct SlotsSheet: View {
         }
     }
 
+    /// Dépose le slot `droppedID` sur `target` : il prend sa place (voir `ClockSlotList.move(id:onto:)`),
+    /// et VoiceOver annonce sa nouvelle position.
+    private func moveOnto(_ target: ClockSlot, droppedID: String) {
+        guard droppedID != target.id else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+            _ = store.move(id: droppedID, onto: target.id)
+        }
+        guard let position = store.list.index(of: droppedID) else { return }
+        AccessibilityNotification.Announcement(
+            String(localized: "Position \(position + 1) of \(store.list.count)")).post()
+    }
+
     /// Déplace un slot d’un cran (`step` : -1 vers le haut, 1 vers le bas) et annonce sa nouvelle position.
     private func move(_ slot: ClockSlot, by step: Int) {
         guard let index = store.list.index(of: slot.id) else { return }
@@ -205,8 +218,13 @@ private struct SlotRow: View {
     let onMove: (Int) -> Void
     let onDelete: () -> Void
     let onEditingDone: () -> Void
+    /// Un slot est déposé sur cette ligne (son identifiant).
+    let onDropSlot: (String) -> Void
 
     @Environment(ClockSlotStore.self) private var store
+
+    /// Vrai pendant qu’un slot glissé survole cette ligne.
+    @State private var isDropTargeted = false
 
     /// Zone de toucher du bouton d’actions : 44 pt sur iOS (HIG), plus compacte sur Mac.
     private var actionsSize: CGFloat {
@@ -279,6 +297,12 @@ private struct SlotRow: View {
             }
         }
         .padding(.vertical, 4)
+        .background(isDropTargeted ? Palette.gold.opacity(0.18) : Color.clear)
+        .dropDestination(for: SlotDragItem.self) { items, _ in
+            guard let item = items.first else { return false }
+            onDropSlot(item.id)
+            return true
+        } isTargeted: { isDropTargeted = $0 }
     }
 
     private var isActive: Binding<Bool> {
