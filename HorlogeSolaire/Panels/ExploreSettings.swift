@@ -10,7 +10,8 @@ import SolarCore
 
 /// Onglet Explore : le lieu et le temps explorés. Rien n’y est enregistré dans le slot : l’exploration
 /// est temporaire (voir `ClockScreen`). Deux sections ouvrables, dont une seule est ouverte à la fois
-/// (l’état est mémorisé par fenêtre), toutes deux fermées au départ.
+/// (l’état est mémorisé par fenêtre), toutes deux fermées au départ, et chaque fois qu’on ouvre l’onglet
+/// tant qu’aucune exploration n’est active.
 /// Fermée, une section signale qu’une exploration est active (nom du lieu, icône du calendrier).
 struct ExploreSettings: View {
     @Binding var memory: PlaceMemory
@@ -70,6 +71,10 @@ struct ExploreSettings: View {
             }
         }
         .disclosureGroupStyle(PanelDisclosureStyle())
+        .onAppear {
+            // L’onglet est recréé à chaque ouverture : hors exploration, on repart des deux sections fermées.
+            if !openSection.isEmpty, exploration == nil, timeExploration == nil { openSection = "" }
+        }
         .onChange(of: openSection) { _, section in
             guard let target = ExploreSection(rawValue: section) else { return }
             // Après l’animation d’ouverture et de fermeture (0,2 s) : la mise en page est alors stable.
