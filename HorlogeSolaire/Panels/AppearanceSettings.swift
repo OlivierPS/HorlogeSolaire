@@ -219,7 +219,7 @@ private struct LookEditor: View {
                     .padding(.leading, 12)
             }
             pickerRow("Up to", selection: $ringUpTo, options: TwilightLimit.allCases) { $0.title }
-            Toggle("Golden hour", isOn: $showGoldenHour)
+            Toggle("ring.golden.hours", isOn: $showGoldenHour)
         }
     }
 
