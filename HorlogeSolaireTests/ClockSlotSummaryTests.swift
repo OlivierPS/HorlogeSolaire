@@ -19,21 +19,32 @@ struct ClockSlotSummaryTests {
 
     @Test func anUnnamedSlotShowsThePlaceThenTheTimeTypeOnce() throws {
         let slot = try slot(named: nil)
-        #expect(slot.summaryParts(placeName: "Lausanne") == ["Lausanne", String(localized: slot.timeType.defaultTitle)])
+        let summary = slot.summary(placeName: "Lausanne")
+        #expect(summary.parts() == ["Lausanne", String(localized: slot.timeType.defaultTitle)])
     }
 
     @Test func aNamedSlotShowsItsNameThePlaceThenTheTimeType() throws {
         let slot = try slot(named: "Mon slot")
-        #expect(slot.summaryParts(placeName: "Tokyo")
-                == ["Mon slot", "Tokyo", String(localized: slot.timeType.defaultTitle)])
+        let summary = slot.summary(placeName: "Tokyo")
+        #expect(summary.parts() == ["Mon slot", "Tokyo", String(localized: slot.timeType.defaultTitle)])
+    }
+
+    @Test func thePlaceIsTheFirstThingToGoWhenTheLineIsShortened() throws {
+        let slot = try slot(named: "Mon slot")
+        let summary = slot.summary(placeName: "Tokyo")
+        #expect(summary.parts(withPlace: false) == ["Mon slot", String(localized: slot.timeType.defaultTitle)])
+        #expect(summary.parts(withPlace: false).last == String(localized: slot.timeType.defaultTitle),
+                "le type d’heure reste toujours")
     }
 
     @Test func aPlaceWithoutNameIsOmitted() throws {
         let slot = try slot(named: "Mon slot")
-        #expect(slot.summaryParts(placeName: "") == ["Mon slot", String(localized: slot.timeType.defaultTitle)])
+        let summary = slot.summary(placeName: "")
+        #expect(summary.place == nil)
+        #expect(summary.parts() == ["Mon slot", String(localized: slot.timeType.defaultTitle)])
     }
 
-    @Test func theSpokenSummaryUsesCommas() throws {
+    @Test func theSpokenSummaryUsesCommasAndKeepsThePlace() throws {
         let slot = try slot(named: "Mon slot")
         #expect(slot.spokenSummary(placeName: "Tokyo")
                 == "Mon slot, Tokyo, " + String(localized: slot.timeType.defaultTitle))

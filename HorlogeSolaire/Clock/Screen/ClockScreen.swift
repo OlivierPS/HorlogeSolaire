@@ -287,7 +287,7 @@ struct ClockScreen: View {
                     ClockColumn(state: state, strip: strip, condition: shownCondition,
                                 legalTime: legalTime, dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
-                                titleParts: slot.summaryParts(placeName: activePlace.label), titleShown: showDescription || titleVisible,
+                                titleSummary: slot.summary(placeName: activePlace.label), titleShown: showDescription || titleVisible,
                                 placeName: activePlace.label, placeIsFixed: slot.place != nil,
                                 onEndExploration: endExploration,
                                 canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,
