@@ -270,6 +270,9 @@ private struct SlotRow: View {
                 .fixedSize()
                 .accessibilityLabel("Actions for \(slot.displayTitle)")
             }
+            .draggable(SlotDragItem(id: slot.id)) {
+                SlotDragPreview(title: slot.displayTitle, subtitle: slot.managementSubtitle)
+            }
             if isEditing {
                 SlotNameEditor(slot: slot, placeName: slot.place?.label ?? placeName, onDone: onEditingDone)
             }
