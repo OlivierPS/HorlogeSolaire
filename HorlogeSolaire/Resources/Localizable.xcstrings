@@ -777,6 +777,9 @@
         }
       }
     },
+    "Home location is Greenwich until you set your own, in the Settings tab." : {
+
+    },
     "Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location." : {
       "localizations" : {
         "fr" : {
@@ -1217,9 +1220,6 @@
         }
       }
     },
-    "No saved places yet" : {
-
-    },
     "No sunrise" : {
       "localizations" : {
         "fr" : {
@@ -1269,9 +1269,6 @@
           }
         }
       }
-    },
-    "Places" : {
-
     },
     "Polar day" : {
       "localizations" : {
@@ -1413,6 +1410,9 @@
           }
         }
       }
+    },
+    "Saved places appear here. Use Add to places, above." : {
+
     },
     "Search a city" : {
       "localizations" : {
