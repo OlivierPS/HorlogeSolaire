@@ -55,8 +55,8 @@ struct PlaceSettings: View {
             if isExploring {
                 VStack(alignment: .leading, spacing: 8) {
                     Group {
-                        if shown.isSamePlace(as: memory.main) {
-                            Text("Exploration: the clock shows your Home location.")
+                        if shown.isSamePlace(as: slotPlace) {
+                            Text("Exploration: the clock shows this slot’s place.")
                         } else {
                             Text("Exploration: the clock shows a different place.")
                         }
@@ -83,7 +83,7 @@ struct PlaceSettings: View {
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            PlaceShortcuts(memory: $memory, shown: shown, onGo: show(_:))
+            PlaceShortcuts(memory: $memory, shown: shown, slotPlace: slotPlace, onGo: show(_:))
             Button {
                 showsOtherPlace = true
             } label: {

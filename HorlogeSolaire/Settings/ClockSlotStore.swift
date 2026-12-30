@@ -146,6 +146,12 @@ final class ClockSlotStore {
         mutate { $0.setTimeType(timeType, id: id) }
     }
 
+    /// Fixe le lieu d’un slot, ou le fait suivre Home (nil) ; ses réglages enregistrés ne changent pas.
+    @discardableResult
+    func setPlace(_ place: PlaceRecord?, id: String) -> Bool {
+        mutate { $0.setPlace(place, id: id) }
+    }
+
     // MARK: - Interne
 
     private func mutate(_ change: (inout ClockSlotList) -> Bool) -> Bool {

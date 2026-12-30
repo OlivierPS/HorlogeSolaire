@@ -31,6 +31,10 @@ struct ClockScreen: View {
     /// Lieu utilisé pour tous les calculs : le lieu exploré s’il y en a un, sinon le lieu du slot
     /// (le sien, sinon Home).
     private var activePlace: PlaceRecord { exploration ?? slot.resolvedPlace(home: memory.main) }
+    /// Le lieu du slot affiché : le sien, sinon Home.
+    private var slotPlace: PlaceRecord { slot.resolvedPlace(home: memory.main) }
+    /// Vrai si l’horloge affiche, en exploration, un autre lieu que celui du slot : « Use for this slot » est proposé.
+    private var canUseForSlot: Bool { exploration.map { !$0.isSamePlace(as: slotPlace) } ?? false }
 
     // MARK: - Slot affiché
 
@@ -285,6 +289,7 @@ struct ClockScreen: View {
                                 title: slot.displayTitle, titleShown: showDescription || titleVisible,
                                 placeName: activePlace.label,
                                 onEndExploration: endExploration,
+                                canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,
                                 onEndTimeExploration: endTimeExploration) {
                         DialArea(state: state, ring: ring, secondHand: secondHand,
                                  dayOfMonth: dayOfMonth, weekday: weekday,
@@ -335,6 +340,19 @@ struct ClockScreen: View {
 
     private func endExploration() {
         withAnimation(.easeInOut(duration: 0.3)) {
+            exploration = nil
+        }
+    }
+
+    /// Fait du lieu exploré le lieu du slot (si c’est Home, le slot suit de nouveau Home), puis met fin à l’exploration :
+    /// l’horloge affiche alors le lieu du slot, sans changer de lieu à l’écran. Le slot affiché est mis à jour dans la
+    /// même transaction, pour éviter un instant à l’ancien lieu.
+    private func useExplorationForSlot() {
+        guard let explored = exploration else { return }
+        let place: PlaceRecord? = explored.isSamePlace(as: memory.main) ? nil : explored
+        guard store.setPlace(place, id: slot.id) else { return }
+        withAnimation(.easeInOut(duration: 0.3)) {
+            if let updated = store.list.slot(id: slot.id) { slot = updated }
             exploration = nil
         }
     }

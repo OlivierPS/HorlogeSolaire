@@ -13,8 +13,10 @@ import SolarCore
 /// graisse, trait « sélectionné » pour VoiceOver). Un menu contextuel renomme (popover) ou retire un lieu mémorisé.
 struct PlaceShortcuts: View {
     @Binding var memory: PlaceMemory
-    /// Le lieu affiché sur l’horloge (exploré, sinon Home).
+    /// Le lieu affiché sur l’horloge (exploré, sinon celui du slot).
     let shown: PlaceRecord
+    /// Le lieu du slot affiché : son bouton porte une épingle.
+    let slotPlace: PlaceRecord
     let onGo: (PlaceRecord) -> Void
 
     /// Largeur minimale d’un bouton : elle grandit avec « Larger Text » (iOS, iPadOS), fixe sur Mac.
@@ -77,6 +79,7 @@ struct PlaceShortcuts: View {
     private func destination<Content: View>(_ place: PlaceRecord,
                                             @ViewBuilder label: () -> Content) -> some View {
         let isShown = place.isSamePlace(as: shown)
+        let isSlotPlace = place.isSamePlace(as: slotPlace)
         return Button {
             onGo(place)
         } label: {
@@ -96,6 +99,16 @@ struct PlaceShortcuts: View {
                 .allowsHitTesting(false)
         }
         .accessibilityAddTraits(isShown ? .isSelected : [])
+        .overlay(alignment: .topTrailing) {
+            if isSlotPlace {
+                Image(systemName: "pin.fill")
+                    .font(.system(size: 9))
+                    .foregroundStyle(Palette.gold)
+                    .padding(3)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityHint(isSlotPlace ? Text("This slot’s place.") : Text(verbatim: ""))
     }
 }
 
@@ -108,7 +121,8 @@ struct PlaceShortcuts: View {
                                timeZoneIdentifier: "Europe/Zurich"))
         return memory
     }()
-    PlaceShortcuts(memory: .constant(memory), shown: PlaceStore.defaultPlace, onGo: { _ in })
+    PlaceShortcuts(memory: .constant(memory), shown: PlaceStore.defaultPlace,
+                   slotPlace: PlaceStore.defaultPlace, onGo: { _ in })
         .padding(16)
         .frame(width: 300)
         .foregroundStyle(Palette.ivory)

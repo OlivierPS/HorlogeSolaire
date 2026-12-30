@@ -27,6 +27,9 @@ struct ClockColumn<Dial: View>: View {
     let titleShown: Bool
     let placeName: String
     let onEndExploration: () -> Void
+    /// Vrai si le lieu exploré n’est pas celui du slot : « Use for this slot » est alors proposé.
+    let canUseForSlot: Bool
+    let onUseForSlot: () -> Void
     let onEndTimeExploration: () -> Void
     let dial: Dial
 
@@ -46,7 +49,8 @@ struct ClockColumn<Dial: View>: View {
          dateLine: String?, compact: Bool, options: DialDisplay,
          isExploring: Bool, isTimeFixed: Bool,
          title: String, titleShown: Bool, placeName: String,
-         onEndExploration: @escaping () -> Void, onEndTimeExploration: @escaping () -> Void,
+         onEndExploration: @escaping () -> Void, canUseForSlot: Bool, onUseForSlot: @escaping () -> Void,
+         onEndTimeExploration: @escaping () -> Void,
          @ViewBuilder dial: () -> Dial) {
         self.state = state
         self.strip = strip
@@ -61,8 +65,31 @@ struct ClockColumn<Dial: View>: View {
         self.titleShown = titleShown
         self.placeName = placeName
         self.onEndExploration = onEndExploration
+        self.canUseForSlot = canUseForSlot
+        self.onUseForSlot = onUseForSlot
         self.onEndTimeExploration = onEndTimeExploration
         self.dial = dial()
+    }
+
+    /// Les boutons de sortie d’exploration : retour au lieu du slot, garder le lieu exploré pour ce slot, retour à
+    /// maintenant.
+    @ViewBuilder
+    private var returnButtons: some View {
+        if isExploring {
+            Button(action: onEndExploration) {
+                Label("Back to slot place", systemImage: "arrow.uturn.backward")
+            }
+            if canUseForSlot {
+                Button(action: onUseForSlot) {
+                    Label("Use for this slot", systemImage: "pin")
+                }
+            }
+        }
+        if isTimeFixed {
+            Button(action: onEndTimeExploration) {
+                Label("Back to now", systemImage: "clock.arrow.circlepath")
+            }
+        }
     }
 
     private var showReadout: Bool { options.contains(.readout) }
@@ -148,17 +175,10 @@ struct ClockColumn<Dial: View>: View {
                 .transition(.opacity)
             }
             if isExploring || isTimeFixed {
-                HStack(spacing: 8) {
-                    if isExploring {
-                        Button(action: onEndExploration) {
-                            Label("Back to home location", systemImage: "arrow.uturn.backward")
-                        }
-                    }
-                    if isTimeFixed {
-                        Button(action: onEndTimeExploration) {
-                            Label("Back to now", systemImage: "clock.arrow.circlepath")
-                        }
-                    }
+                // Côte à côte, ou l’un sous l’autre quand la largeur manque (jusqu’à trois boutons).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { returnButtons }
+                    VStack(spacing: 8) { returnButtons }
                 }
                 .font(.system(size: labelSize))
                 .buttonStyle(.bordered)

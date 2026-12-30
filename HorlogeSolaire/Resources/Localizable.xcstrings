@@ -226,6 +226,7 @@
       }
     },
     "Back to home location" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -244,6 +245,9 @@
           }
         }
       }
+    },
+    "Back to slot place" : {
+
     },
     "Background" : {
       "localizations" : {
@@ -665,7 +669,7 @@
         }
       }
     },
-    "Exploration: the clock shows your Home location." : {
+    "Exploration: the clock shows this slot’s place." : {
 
     },
     "Explore" : {
@@ -1769,6 +1773,9 @@
     "This place is already your Home place." : {
 
     },
+    "This slot’s place." : {
+
+    },
     "Time" : {
       "localizations" : {
         "fr" : {
@@ -1918,6 +1925,9 @@
           }
         }
       }
+    },
+    "Use for this slot" : {
+
     },
     "Use its name" : {
       "localizations" : {

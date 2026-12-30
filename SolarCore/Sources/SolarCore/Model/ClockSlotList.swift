@@ -153,6 +153,17 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         return true
     }
 
+    /// Fixe le lieu d’un slot, ou le fait suivre Home (nil). Le lieu est copié : le changer ou le retirer des lieux
+    /// mémorisés ensuite ne touche pas le slot. Refusé pour un lieu invalide et pour un identifiant inconnu.
+    @discardableResult
+    public mutating func setPlace(_ place: PlaceRecord?, id: String) -> Bool {
+        guard let position = index(of: id) else { return false }
+        let normalized = place?.normalized()
+        if let normalized, !normalized.isValid { return false }
+        slots[position].place = normalized
+        return true
+    }
+
     /// Duplique un slot : même type, design, aiguilles, variante, nom et lieu, nouvel identifiant,
     /// inséré juste après l’original et actif. Nil si le plafond est atteint ou si l’identifiant est inconnu.
     /// (Les réglages stockés sous les clés `<base>.<identifiant>` se copient côté app.)
