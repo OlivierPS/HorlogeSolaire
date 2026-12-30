@@ -58,9 +58,6 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
     public mutating func remove(id: String) -> Bool { places.remove(id: id) }
 
     @discardableResult
-    public mutating func move(id: String, to newIndex: Int) -> Bool { places.move(id: id, to: newIndex) }
-
-    @discardableResult
     public mutating func rename(id: String, to name: String?) -> Bool { places.rename(id: id, to: name) }
 
     // MARK: - Codable

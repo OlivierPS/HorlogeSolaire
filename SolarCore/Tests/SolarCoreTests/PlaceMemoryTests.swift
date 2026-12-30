@@ -48,19 +48,16 @@ import Testing
 
     // MARK: - Lieux mémorisés
 
-    @Test func placesAreAddedRemovedMovedAndRenamed() {
+    @Test func placesAreAddedRenamedAndRemoved() {
         var memory = PlaceMemory(main: bern)
         let addedSydney = memory.add(sydney)
         let addedOslo = memory.add(oslo)
         #expect(addedSydney?.id == "place01")
         #expect(addedOslo?.id == "place02")
         #expect(names(memory) == ["Sydney", "Oslo"])
-        let moved = memory.move(id: "place02", to: 0)
-        #expect(moved)
-        #expect(names(memory) == ["Oslo", "Sydney"])
         let renamed = memory.rename(id: "place01", to: "Sidney")
         #expect(renamed)
-        #expect(names(memory) == ["Oslo", "Sidney"])
+        #expect(names(memory) == ["Sidney", "Oslo"])
         let removed = memory.remove(id: "place02")
         #expect(removed)
         #expect(names(memory) == ["Sidney"])

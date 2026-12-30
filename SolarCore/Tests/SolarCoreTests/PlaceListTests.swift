@@ -169,7 +169,7 @@ import Testing
         #expect(list.entry(matching: record("Lausanne", timeZone: "Europe/Paris")) == nil, "autre fuseau")
     }
 
-    // MARK: - Suppression et ordre
+    // MARK: - Suppression
 
     @Test func removeTakesOutAPlace() {
         var list = filled(3)
@@ -188,27 +188,52 @@ import Testing
         #expect(list.isEmpty)
     }
 
-    @Test func moveChangesTheOrder() {
-        var list = filled(3)
-        let toFront = list.move(id: "place03", to: 0)
-        #expect(toFront)
-        #expect(ids(list) == ["place03", "place01", "place02"])
-        let toEnd = list.move(id: "place03", to: 2)
-        #expect(toEnd)
-        #expect(ids(list) == ["place01", "place02", "place03"])
+    // MARK: - Ordre d’affichage
+
+    private func makeList(named names: [String]) -> PlaceList {
+        var list = PlaceList()
+        for (index, name) in names.enumerated() {
+            list.add(record(name, latitude: 10 + Double(index), longitude: 0, timeZone: "Europe/London"))
+        }
+        return list
     }
 
-    @Test func moveRefusesBadInput() {
-        var list = filled(3)
-        let tooHigh = list.move(id: "place03", to: 3)
-        let negative = list.move(id: "place03", to: -1)
-        let unknown = list.move(id: "nope", to: 0)
-        let stay = list.move(id: "place02", to: 1)
-        #expect(!tooHigh)
-        #expect(!negative)
-        #expect(!unknown)
-        #expect(stay, "même position : rien à faire, mais permis")
-        #expect(ids(list) == ["place01", "place02", "place03"])
+    private func sortedNames(_ list: PlaceList, locale: String = "en_US") -> [String] {
+        list.sortedPlaces(locale: Locale(identifier: locale)).map { $0.name }
+    }
+
+    private func sortedIDs(_ list: PlaceList) -> [String] {
+        list.sortedPlaces(locale: Locale(identifier: "en_US")).map { $0.id }
+    }
+
+    @Test func sortedPlacesAreAlphabeticalIgnoringCaseAndAccents() {
+        let list = makeList(named: ["Sydney", "bern", "Zürich", "Éze", "Oslo", "Zagreb"])
+        let expected = ["bern", "Éze", "Oslo", "Sydney", "Zagreb", "Zürich"]
+        #expect(sortedNames(list) == expected)
+        #expect(sortedNames(list, locale: "fr_CH") == expected)
+    }
+
+    @Test func sortedPlacesCompareNumbersAsNumbers() {
+        let list = makeList(named: ["Lieu 10", "Lieu 2", "Lieu 1"])
+        #expect(sortedNames(list) == ["Lieu 1", "Lieu 2", "Lieu 10"])
+    }
+
+    @Test func sortedPlacesKeepTheAdditionOrderForEqualNames() {
+        let list = makeList(named: ["Zed", "oslo", "Oslo", "OSLO"])
+        #expect(sortedIDs(list) == ["place02", "place03", "place04", "place01"])
+    }
+
+    @Test func sortingDoesNotChangeTheStoredOrderAndFollowsRenames() {
+        var list = makeList(named: ["Zurich", "Bern", "Oslo"])
+        #expect(sortedIDs(list) == ["place02", "place03", "place01"])
+        #expect(ids(list) == ["place01", "place02", "place03"], "l’ordre enregistré ne change pas")
+        let renamed = list.rename(id: "place02", to: "Zagreb")
+        #expect(renamed)
+        #expect(sortedIDs(list) == ["place03", "place02", "place01"])
+    }
+
+    @Test func sortingAnEmptyListGivesAnEmptyArray() {
+        #expect(PlaceList().sortedPlaces().isEmpty)
     }
 
     // MARK: - Nom

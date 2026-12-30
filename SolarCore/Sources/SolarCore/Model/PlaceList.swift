@@ -93,6 +93,17 @@ public struct PlaceList: Sendable, Equatable, Codable {
         places.first { $0.place.isSamePlace(as: record) }
     }
 
+    /// Les lieux dans l’ordre d’affichage : alphabétique selon la langue (casse et accents ignorés, nombres
+    /// comparés comme des nombres : « Lieu 2 » avant « Lieu 10 »). À nom égal, l’ordre d’ajout.
+    /// L’ordre enregistré (`places`) reste celui de l’ajout : il ne dépend pas de la langue.
+    public func sortedPlaces(locale: Locale = .current) -> [SavedPlace] {
+        let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .numeric]
+        return places.enumerated().sorted { first, second in
+            let order = first.element.name.compare(second.element.name, options: options, range: nil, locale: locale)
+            return order == .orderedSame ? first.offset < second.offset : order == .orderedAscending
+        }.map { $0.element }
+    }
+
     // MARK: - Ajout
 
     /// La raison pour laquelle ce lieu ne pourrait pas être ajouté, ou nil s’il le peut.
@@ -121,17 +132,6 @@ public struct PlaceList: Sendable, Equatable, Codable {
     public mutating func remove(id: String) -> Bool {
         guard let position = index(of: id) else { return false }
         places.remove(at: position)
-        return true
-    }
-
-    /// Place le lieu à une nouvelle position (`newIndex` : sa position finale, de 0 à `count - 1`).
-    @discardableResult
-    public mutating func move(id: String, to newIndex: Int) -> Bool {
-        guard let position = index(of: id), places.indices.contains(newIndex) else { return false }
-        if position != newIndex {
-            let saved = places.remove(at: position)
-            places.insert(saved, at: newIndex)
-        }
         return true
     }
 

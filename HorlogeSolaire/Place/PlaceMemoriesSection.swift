@@ -61,7 +61,7 @@ struct PlaceMemoriesSection: View {
                     .italic()
                     .foregroundStyle(Palette.textFaint)
             } else {
-                ForEach(memory.places.places) { saved in
+                ForEach(memory.places.sortedPlaces()) { saved in
                     Divider()
                         .overlay(Palette.rule)
                     row(saved)
