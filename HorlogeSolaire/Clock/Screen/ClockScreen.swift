@@ -262,9 +262,9 @@ struct ClockScreen: View {
         let legalTimeSpoken: String? = legalTime != nil && showLegalTimeSeconds && !(isExploring || isTimeFixed)
             ? ClockTimeText.text(instant, timeZone: placeZone, withSeconds: false)
             : legalTime
-        // Heure solaire vraie en texte : sous un cadran légal seulement, hors exploration. Le second état n’est
-        // calculé que dans ce cas (même lieu, même instant, mise en page par défaut).
-        let solarTime: String? = showSolarTime && state.isLegalTime && !(isExploring || isTimeFixed)
+        // Heure solaire vraie en texte : sous un cadran légal seulement, exploration comprise (lieu et instant
+        // affichés). Le second état n’est calculé que dans ce cas (mise en page par défaut).
+        let solarTime: String? = showSolarTime && state.isLegalTime
             ? ClockCalculator.state(for: activePlace.input(at: instant, timeType: .trueSolar,
                                                            layout: DialLayout())).displayText
             : nil
