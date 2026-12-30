@@ -58,7 +58,7 @@ private struct DialDisplayEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle("Slot name", isOn: $options.flag(.description))
+            Toggle("Slot title", isOn: $options.flag(.description))
             if timeType.isLatin {
                 // Cadran latin : l’ordre de la colonne de l’horloge.
                 Toggle("Latin hour name", isOn: $options.absent(.latinNameHidden))

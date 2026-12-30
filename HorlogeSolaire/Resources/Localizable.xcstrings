@@ -173,7 +173,14 @@
       }
     },
     "Add to places" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter aux lieux"
+          }
+        }
+      }
     },
     "Additional information" : {
       "localizations" : {
@@ -225,17 +232,6 @@
         }
       }
     },
-    "Back to home location" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retour au domicile"
-          }
-        }
-      }
-    },
     "Back to now" : {
       "localizations" : {
         "fr" : {
@@ -247,7 +243,14 @@
       }
     },
     "Back to slot place" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au lieu du slot"
+          }
+        }
+      }
     },
     "Background" : {
       "localizations" : {
@@ -656,21 +659,24 @@
       }
     },
     "Exploration: the clock shows a different place." : {
-
-    },
-    "Exploration: the clock shows this place in real time. Home location is unchanged." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exploration : l’horloge affiche ce lieu en temps réel. Le domicile n’est pas modifié."
+            "value" : "Exploration : l’horloge affiche un autre lieu."
           }
         }
       }
     },
     "Exploration: the clock shows this slot’s place." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exploration : l’horloge affiche le lieu du slot."
+          }
+        }
+      }
     },
     "Explore" : {
       "localizations" : {
@@ -703,7 +709,14 @@
       }
     },
     "Give the place a name to add it." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez un nom au lieu pour l’ajouter."
+          }
+        }
+      }
     },
     "Global maximum" : {
       "localizations" : {
@@ -776,7 +789,14 @@
       }
     },
     "Home" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domicile"
+          }
+        }
+      }
     },
     "Home location" : {
       "localizations" : {
@@ -789,7 +809,14 @@
       }
     },
     "Home location is Greenwich until you set your own, in the Settings tab." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le domicile est Greenwich tant que vous n’avez pas défini le vôtre, dans l’onglet Réglages."
+          }
+        }
+      }
     },
     "Home location is Greenwich until you set your own. Fill in the fields below, or use My location, then Save it in Home location." : {
       "localizations" : {
@@ -1272,10 +1299,24 @@
       }
     },
     "Other place" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre lieu"
+          }
+        }
+      }
     },
     "Other place…" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre lieu…"
+          }
+        }
+      }
     },
     "Place" : {
       "localizations" : {
@@ -1364,10 +1405,24 @@
       }
     },
     "Remove" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
+        }
+      }
     },
     "Rename place" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer le lier"
+          }
+        }
+      }
     },
     "Rename…" : {
       "localizations" : {
@@ -1432,7 +1487,14 @@
       }
     },
     "Saved places appear here. Add one with Other place." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les lieux mémorisés apparaissent ici. Ajoutez-en un avec Autre lieu."
+          }
+        }
+      }
     },
     "Search a city" : {
       "localizations" : {
@@ -1455,7 +1517,14 @@
       }
     },
     "Seconds" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondes"
+          }
+        }
+      }
     },
     "September equinox" : {
       "localizations" : {
@@ -1567,12 +1636,12 @@
         }
       }
     },
-    "Slot name" : {
+    "Slot title" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom du slot"
+            "value" : "Titre du slot"
           }
         }
       }
@@ -1748,7 +1817,14 @@
       }
     },
     "The list is full." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste est pleine."
+          }
+        }
+      }
     },
     "The nearest listed city, %@, is %@ away; its solar time differs by %lld min." : {
       "localizations" : {
@@ -1771,13 +1847,34 @@
       }
     },
     "This place is already in your list." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lieu figure déjà dans votre liste."
+          }
+        }
+      }
     },
     "This place is already your Home place." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce lieu est déjà votre domicile."
+          }
+        }
+      }
     },
     "This slot’s place." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieu de ce slot."
+          }
+        }
+      }
     },
     "Time" : {
       "localizations" : {
@@ -1930,7 +2027,14 @@
       }
     },
     "Use for this slot" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser pour ce slot"
+          }
+        }
+      }
     },
     "Use its name" : {
       "localizations" : {
