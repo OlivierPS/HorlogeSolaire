@@ -10,7 +10,7 @@ import SolarCore
 
 /// Les destinations d’Explore > Place : Home (toujours là, en tête), puis les lieux mémorisés par ordre
 /// alphabétique. Un bouton affiche le lieu sur l’horloge ; celui du lieu affiché est marqué (contour doré,
-/// graisse, trait « sélectionné » pour VoiceOver). Un menu contextuel retire un lieu mémorisé.
+/// graisse, trait « sélectionné » pour VoiceOver). Un menu contextuel renomme (popover) ou retire un lieu mémorisé.
 struct PlaceShortcuts: View {
     @Binding var memory: PlaceMemory
     /// Le lieu affiché sur l’horloge (exploré, sinon Home).
@@ -19,6 +19,8 @@ struct PlaceShortcuts: View {
 
     /// Largeur minimale d’un bouton : elle grandit avec « Larger Text » (iOS, iPadOS), fixe sur Mac.
     @ScaledMetric(relativeTo: .subheadline) private var cellWidth = 120
+    /// Le lieu dont le popover de renommage est ouvert (un seul à la fois).
+    @State private var renaming: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -34,8 +36,16 @@ struct PlaceShortcuts: View {
                     }
                     .help(saved.place.label)
                     .contextMenu {
+                        Button("Rename…") { startRenaming(saved) }
                         Button("Remove", role: .destructive) {
                             memory.remove(id: saved.id)
+                        }
+                    }
+                    .accessibilityAction(named: Text("Rename…")) { startRenaming(saved) }
+                    .accessibilityAction(named: Text("Remove")) { memory.remove(id: saved.id) }
+                    .popover(isPresented: isRenaming(saved)) {
+                        RenamePlaceView(name: saved.name) { newName in
+                            memory.rename(id: saved.id, to: newName)
                         }
                     }
                 }
@@ -46,6 +56,20 @@ struct PlaceShortcuts: View {
                     .foregroundStyle(Palette.textFaint)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    private func isRenaming(_ saved: SavedPlace) -> Binding<Bool> {
+        Binding(get: { renaming == saved.id },
+                set: { if !$0 && renaming == saved.id { renaming = nil } })
+    }
+
+    /// Ouvre le popover de renommage. Le menu contextuel se ferme d’abord : sans ce court délai, le popover
+    /// demandé par son action est écarté.
+    private func startRenaming(_ saved: SavedPlace) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(50))
+            renaming = saved.id
         }
     }
 
