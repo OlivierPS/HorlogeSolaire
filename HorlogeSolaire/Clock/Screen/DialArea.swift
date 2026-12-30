@@ -32,6 +32,8 @@ struct DialArea: View {
     let controlsShown: Bool
     let openPanel: SidePanel?
     let showsChevrons: Bool
+    /// Une exploration (lieu ou temps) est active : le bouton ⓘ reste affiché.
+    let isExploring: Bool
     /// Tap sur le disque.
     let onTap: () -> Void
     /// Changement de slot : 1 pour le suivant, -1 pour le précédent.
@@ -45,7 +47,7 @@ struct DialArea: View {
     init(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
          dayOfMonth: Int?, weekday: Int?, look: DialLook,
          slotID: String, slotTitle: String, dialOpacity: Double, slideEdge: Edge,
-         controlsShown: Bool, openPanel: SidePanel?, showsChevrons: Bool,
+         controlsShown: Bool, openPanel: SidePanel?, showsChevrons: Bool, isExploring: Bool,
          onTap: @escaping () -> Void, onStep: @escaping (Int) -> Void,
          onReveal: @escaping () -> Void, onToggle: @escaping (SidePanel) -> Void) {
         self.state = state
@@ -61,6 +63,7 @@ struct DialArea: View {
         self.controlsShown = controlsShown
         self.openPanel = openPanel
         self.showsChevrons = showsChevrons
+        self.isExploring = isExploring
         self.onTap = onTap
         self.onStep = onStep
         self.onReveal = onReveal
@@ -97,6 +100,7 @@ struct DialArea: View {
             SlotControls(isVisible: controlsShown,
                          openPanel: openPanel,
                          showsChevrons: showsChevrons,
+                         isExploring: isExploring,
                          onPrevious: { onReveal(); onStep(-1) },
                          onNext: { onReveal(); onStep(1) },
                          onSettings: { onToggle(.settings) },

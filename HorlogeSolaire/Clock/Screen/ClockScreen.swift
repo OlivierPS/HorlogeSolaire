@@ -300,6 +300,7 @@ struct ClockScreen: View {
                                  dialOpacity: dialOpacity, slideEdge: slideEdge,
                                  controlsShown: controlsShown, openPanel: openPanel,
                                  showsChevrons: store.activeCount > 1,
+                                 isExploring: isExploring || isTimeFixed,
                                  onTap: tapDial, onStep: go,
                                  onReveal: revealControls, onToggle: toggle)
                     }

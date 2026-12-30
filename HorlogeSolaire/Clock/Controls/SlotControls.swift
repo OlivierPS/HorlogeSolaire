@@ -13,6 +13,8 @@ struct SlotControls: View {
     let openPanel: SidePanel?
     /// Faux quand un seul cadran est actif : il n’y a plus de cadran voisin.
     var showsChevrons = true
+    /// Vrai pendant une exploration (lieu ou temps) : le bouton ⓘ reste affiché et prend la couleur de l’exploration.
+    var isExploring = false
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSettings: () -> Void
@@ -31,7 +33,8 @@ struct SlotControls: View {
                 HStack {
                     controlButton("info",
                                   label: openPanel == .details ? "Hide Details" : "Show Details",
-                                  visible: isVisible || openPanel == .details, action: onInfo)
+                                  visible: isVisible || openPanel == .details || isExploring,
+                                  tint: isExploring ? Palette.gold : Palette.ivory, action: onInfo)
                     Spacer()
                     controlButton("gearshape",
                                   label: openPanel == .settings ? "Close settings" : "Settings",
@@ -43,14 +46,16 @@ struct SlotControls: View {
         .padding(8)
         .animation(.easeInOut(duration: 0.25), value: isVisible)
         .animation(.easeInOut(duration: 0.25), value: openPanel)
+        .animation(.easeInOut(duration: 0.25), value: isExploring)
     }
 
     private func controlButton(_ symbol: String, label: LocalizedStringKey, visible: Bool,
+                               tint: Color = Palette.ivory,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Palette.ivory)
+                .foregroundStyle(tint)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Palette.bezel.opacity(0.7)))
                 .overlay(Circle().stroke(Palette.rule, lineWidth: 1))
