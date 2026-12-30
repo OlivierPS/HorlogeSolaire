@@ -187,7 +187,8 @@ struct SlotsSheet: View {
     }
 }
 
-/// Une ligne : le nom du slot (et son type d’heure s’il porte un nom saisi), sa marque « affiché »,
+/// Une ligne : le nom du slot (et, dessous, son type d’heure s’il porte un nom saisi, et son lieu s’il a le sien),
+/// sa marque « affiché »,
 /// son interrupteur d’activation, son menu d’actions. En édition, l’éditeur de nom s’ouvre dessous.
 private struct SlotRow: View {
     let slot: ClockSlot
@@ -228,8 +229,8 @@ private struct SlotRow: View {
                     Text(slot.displayTitle)
                         .fontWeight(isDisplayed ? .semibold : .regular)
                         .foregroundStyle(Palette.ivory)
-                    if slot.name != nil {
-                        Text(String(localized: slot.timeType.defaultTitle))
+                    if let subtitle = slot.managementSubtitle {
+                        Text(subtitle)
                             .font(.footnote)
                             .foregroundStyle(Palette.textDim)
                     }
@@ -270,7 +271,7 @@ private struct SlotRow: View {
                 .accessibilityLabel("Actions for \(slot.displayTitle)")
             }
             if isEditing {
-                SlotNameEditor(slot: slot, placeName: placeName, onDone: onEditingDone)
+                SlotNameEditor(slot: slot, placeName: slot.place?.label ?? placeName, onDone: onEditingDone)
             }
         }
         .padding(.vertical, 4)
