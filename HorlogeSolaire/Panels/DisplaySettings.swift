@@ -65,10 +65,8 @@ private struct DialDisplayEditor: View {
                 Toggle("Time readout", isOn: $options.flag(.readout))
                 Toggle("Legal time", isOn: $options.flag(.legalTime))
             } else {
-                // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`).
-                if timeType == .legal {
-                    Toggle("Second hand", isOn: $options.flag(.secondHand))
-                }
+                // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`),
+                // la trotteuse aussi (`SecondHandSettings`).
                 Toggle("Time readout", isOn: $options.flag(.readout))
                 if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
@@ -109,6 +107,28 @@ private struct DialDateEditor: View {
                 .disabled(options.contains(.dateHidden))
                 .padding(.leading, 12)
         }
+    }
+}
+
+/// La trotteuse de l’heure légale : réglage de la section « Dial » de Look, sous le style des aiguilles.
+struct SecondHandSettings: View {
+    let slot: ClockSlot
+
+    var body: some View {
+        SecondHandEditor(slot: slot)
+            .id("secondHand.\(slot.id)")
+    }
+}
+
+private struct SecondHandEditor: View {
+    @AppStorage private var options: DialDisplay
+
+    init(slot: ClockSlot) {
+        _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
+    }
+
+    var body: some View {
+        Toggle("Second hand", isOn: $options.flag(.secondHand))
     }
 }
 

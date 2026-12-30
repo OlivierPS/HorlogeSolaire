@@ -186,6 +186,9 @@ private struct LookEditor: View {
                 }
             }
             pickerRow("Hands style", selection: $handStyle, options: HandStyle.allCases) { $0.title }
+            if timeType == .legal {
+                SecondHandSettings(slot: slot)
+            }
             pickerRow("Dial background", selection: $dialBackground,
                       options: DialBackground.allCases) { $0.title }
             if !timeType.isLatin {
