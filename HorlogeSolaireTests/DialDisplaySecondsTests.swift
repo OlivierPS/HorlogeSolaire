@@ -10,6 +10,7 @@ import Testing
 import SolarCore
 @testable import HorlogeSolaire
 
+@MainActor
 struct DialDisplaySecondsTests {
 
     @Test func theSecondsBitDoesNotOverlapTheDateLineBits() {
