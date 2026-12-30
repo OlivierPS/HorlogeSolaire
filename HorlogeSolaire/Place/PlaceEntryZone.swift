@@ -34,7 +34,7 @@ enum PlaceEntryAction {
 
 /// La zone de saisie : nom, latitude, longitude, fuseau, les sources pour la remplir et le bouton d’action
 /// (« Go » ou « Save », selon `action`).
-/// Les boutons de remplissage (Greenwich, My location, Cities…) renseignent les champs qu’ils connaissent
+/// Les boutons de remplissage (Greenwich, My location ou Home, Cities…) renseignent les champs qu’ils connaissent
 /// en écrasant la saisie ; ceux qu’ils ont changés clignotent brièvement.
 /// « Find nearby city » et « Use device time zone » ne sont proposés que lorsque les coordonnées
 /// ont été modifiées à la main depuis le dernier remplissage.
@@ -52,6 +52,9 @@ struct PlaceEntryZone: View {
     /// Appelé par le bouton d’action avec la saisie valide.
     let onGo: (PlaceRecord) -> Void
     var action: PlaceEntryAction = .go
+    /// La Home location, dans Explore : le bouton « Home » remplace alors « My location ». Seule la zone de
+    /// Settings > Home location (sans ce paramètre) demande la position de l’appareil.
+    var fillHome: PlaceRecord?
 
     @State private var showCities = false
     @State private var findResult: FindResult?
@@ -210,11 +213,11 @@ struct PlaceEntryZone: View {
     private var fillRow: some View {
         SettingsField("Fill from") {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { greenwichButton; locationButton; citiesButton }
-                HStack(spacing: 8) { greenwichButton; locationButton; citiesButton }
+                HStack(spacing: 8) { greenwichButton; sourceButton; citiesButton }
+                HStack(spacing: 8) { greenwichButton; sourceButton; citiesButton }
                     .labelStyle(.titleOnly)
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) { greenwichButton; locationButton }
+                    HStack(spacing: 8) { greenwichButton; sourceButton }
                     citiesButton
                 }
             }
@@ -235,6 +238,26 @@ struct PlaceEntryZone: View {
             Label("My location", systemImage: "location")
         }
         .disabled(isLocating)
+    }
+
+    /// Remplit avec la Home location, sans rien afficher. Grisé quand la saisie la reprend déjà.
+    private func homeButton(_ home: PlaceRecord) -> some View {
+        Button {
+            commit { $0.fill(home) }
+        } label: {
+            Label("Home", systemImage: "house")
+        }
+        .disabled(working?.isSamePlace(as: home) == true && working?.name == home.name)
+    }
+
+    /// « Home » quand la zone en reçoit la Home location (Explore), sinon « My location » (Settings).
+    @ViewBuilder
+    private var sourceButton: some View {
+        if let fillHome {
+            homeButton(fillHome)
+        } else {
+            locationButton
+        }
     }
 
     private var citiesButton: some View {

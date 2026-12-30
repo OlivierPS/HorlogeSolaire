@@ -46,7 +46,7 @@ struct PlaceSettings: View {
                     .foregroundStyle(Palette.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            PlaceEntryZone(draft: $draft, shown: shown, onGo: go(to:))
+            PlaceEntryZone(draft: $draft, shown: shown, onGo: go(to:), fillHome: memory.main)
             PlaceMemoriesSection(memory: $memory, working: working,
                                  onGo: { place in
                                      draft.fill(place)
