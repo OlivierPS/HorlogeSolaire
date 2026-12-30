@@ -211,17 +211,6 @@ struct ClockScreen: View {
         }
     }
 
-    // MARK: - Calcul de l’heure
-
-    /// Heure légale (avec les secondes) dans le fuseau donné, au format des réglages régionaux.
-    private static func legalTimeText(_ instant: Date, in timeZone: TimeZone) -> String {
-        let formatter = DateFormatter()
-        formatter.timeZone = timeZone
-        formatter.dateStyle = .none
-        formatter.timeStyle = .medium
-        return formatter.string(from: instant)
-    }
-
     // MARK: - Contenu
 
     /// Toute la mise en page pour l’instant `date` (fourni par le `TimelineView`, une fois par seconde).
@@ -263,7 +252,7 @@ struct ClockScreen: View {
             legalTime = ExplorationText.line(instant, in: placeZone,
                                              withTime: !state.isLegalTime || !showReadout)
         } else if showLegalTime && !state.isLegalTime {
-            legalTime = Self.legalTimeText(instant, in: placeZone)
+            legalTime = ClockTimeText.text(instant, timeZone: placeZone, withSeconds: true)
         } else {
             legalTime = nil
         }
