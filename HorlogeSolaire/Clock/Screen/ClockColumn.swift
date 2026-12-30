@@ -34,6 +34,9 @@ struct ClockColumn<Dial: View>: View {
     let onUseForSlot: () -> Void
     let onEndTimeExploration: () -> Void
     let dial: Dial
+    /// Le côté du cadran (le plus petit de sa largeur et de sa hauteur), mesuré : la bande du ciel s’en sert
+    /// pour sa largeur. Zéro avant la première mesure.
+    @State private var dialSide: CGFloat = 0
 
     // Tailles de départ des textes. Elles suivent le réglage « Larger Text » (iOS, iPadOS).
     // Sur Mac, SwiftUI n’a pas de Dynamic Type : elles restent fixes.
@@ -106,6 +109,7 @@ struct ClockColumn<Dial: View>: View {
         VStack(spacing: 8) {
             TitleLabel(summary: titleSummary, isShown: titleShown)
             dial
+                .onGeometryChange(for: CGFloat.self) { min($0.size.width, $0.size.height) } action: { dialSide = $0 }
             let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
             let nameShown = showLatinName && latinName != nil
             if showReadout || nameShown {
@@ -154,7 +158,8 @@ struct ClockColumn<Dial: View>: View {
             }
             if showSkyStrip, let strip {
                 SkyStripView(strip: strip, showLatinMarks: state.effectiveStyle != .solar,
-                             maxWidth: compact ? 300 : 560)
+                             maxWidth: max(dialSide, compact ? 300 : 560),
+                             scaleLimit: compact ? 300 : 560)
                     .padding(.top, compact ? 0 : 4)
                     .transition(.opacity)
             }
