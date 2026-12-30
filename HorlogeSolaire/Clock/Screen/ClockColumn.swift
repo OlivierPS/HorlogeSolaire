@@ -140,6 +140,10 @@ struct ClockColumn<Dial: View>: View {
                     Text(verbatim: legalTime)
                         .font(.system(size: infoSize))
                         .monospacedDigit()
+                    // Contrepoids invisible, de la taille de l’icône : le texte reste centré sur l’axe du cadran.
+                    Image(systemName: "clock")
+                        .font(.system(size: iconSize))
+                        .hidden()
                 }
                 .foregroundStyle(Palette.textMid)
                 .lineLimit(1)
