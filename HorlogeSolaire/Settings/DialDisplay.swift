@@ -34,6 +34,10 @@ struct DialDisplay: OptionSet, Hashable {
     /// Les secondes dans l’heure légale en texte (la ligne sous la lecture, réglage « Legal time »), sous un cadran
     /// qui n’est pas légal. Indépendant de `readoutSeconds`. Éteint par défaut. Bit 14.
     static let legalTimeSeconds = DialDisplay(rawValue: 1 << 14)
+    /// L’heure solaire vraie en texte (la ligne sous la lecture), sous un cadran légal seulement. Distinct de
+    /// `legalTime` : ce bit est allumé par défaut pour tous les types d’heure (`firstLaunch`) mais ignoré sur un cadran
+    /// légal, et le réutiliser aurait montré l’heure solaire sous chaque cadran légal. Éteint par défaut. Bit 15.
+    static let solarTime = DialDisplay(rawValue: 1 << 15)
 
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
     static let keyBase = "display.options"
