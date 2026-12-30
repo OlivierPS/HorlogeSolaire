@@ -132,13 +132,24 @@ struct ClockColumn<Dial: View>: View {
                 .transition(.opacity)
             }
             if let legalTime, !(isExploring || isTimeFixed) {
-                Text(verbatim: legalTime)
-                    .font(.system(size: infoSize))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.textMid)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .transition(.opacity)
+                // Heure légale en texte : l’icône dit de quelle heure il s’agit. Un seul élément VoiceOver.
+                HStack(spacing: 4) {
+                    Image(systemName: "clock")
+                        .font(.system(size: iconSize))
+                        .accessibilityHidden(true)
+                    Text(verbatim: legalTime)
+                        .font(.system(size: infoSize))
+                        .monospacedDigit()
+                }
+                .foregroundStyle(Palette.textMid)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .help("Legal time")
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Legal time")
+                .accessibilityValue(legalTime)
+                .accessibilityAddTraits(.updatesFrequently)
+                .transition(.opacity)
             }
             if let dateLine {
                 Text(verbatim: dateLine)
