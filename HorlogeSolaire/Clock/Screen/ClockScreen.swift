@@ -287,7 +287,7 @@ struct ClockScreen: View {
                                 legalTime: legalTime, dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
                                 title: slot.displayTitle, titleShown: showDescription || titleVisible,
-                                placeName: activePlace.label,
+                                placeName: activePlace.label, placeIsFixed: slot.place != nil,
                                 onEndExploration: endExploration,
                                 canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,
                                 onEndTimeExploration: endTimeExploration) {

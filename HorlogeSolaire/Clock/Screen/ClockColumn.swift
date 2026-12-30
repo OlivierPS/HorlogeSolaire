@@ -26,6 +26,8 @@ struct ClockColumn<Dial: View>: View {
     let title: String
     let titleShown: Bool
     let placeName: String
+    /// Vrai si le slot a son propre lieu (il ne suit pas Home) : le nom du lieu porte alors une épingle.
+    let placeIsFixed: Bool
     let onEndExploration: () -> Void
     /// Vrai si le lieu exploré n’est pas celui du slot : « Use for this slot » est alors proposé.
     let canUseForSlot: Bool
@@ -48,7 +50,7 @@ struct ClockColumn<Dial: View>: View {
     init(state: ClockState, strip: SkyStrip?, condition: SkyCondition?, legalTime: String?,
          dateLine: String?, compact: Bool, options: DialDisplay,
          isExploring: Bool, isTimeFixed: Bool,
-         title: String, titleShown: Bool, placeName: String,
+         title: String, titleShown: Bool, placeName: String, placeIsFixed: Bool,
          onEndExploration: @escaping () -> Void, canUseForSlot: Bool, onUseForSlot: @escaping () -> Void,
          onEndTimeExploration: @escaping () -> Void,
          @ViewBuilder dial: () -> Dial) {
@@ -64,6 +66,7 @@ struct ClockColumn<Dial: View>: View {
         self.title = title
         self.titleShown = titleShown
         self.placeName = placeName
+        self.placeIsFixed = placeIsFixed
         self.onEndExploration = onEndExploration
         self.canUseForSlot = canUseForSlot
         self.onUseForSlot = onUseForSlot
@@ -156,7 +159,7 @@ struct ClockColumn<Dial: View>: View {
                     .transition(.opacity)
             }
             if showPlace || isExploring {
-                PlaceLabel(label: placeName, isExploring: isExploring)
+                PlaceLabel(label: placeName, isExploring: isExploring, isFixed: placeIsFixed)
                     .transition(.opacity)
             }
             // En exploration : date et heure légale, juste sous le lieu.
