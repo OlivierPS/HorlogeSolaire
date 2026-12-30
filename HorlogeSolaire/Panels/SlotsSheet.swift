@@ -270,6 +270,7 @@ private struct SlotRow: View {
                 .fixedSize()
                 .accessibilityLabel("Actions for \(slot.displayTitle)")
             }
+            .contentShape(Rectangle())
             .draggable(SlotDragItem(id: slot.id)) {
                 SlotDragPreview(title: slot.displayTitle, subtitle: slot.managementSubtitle)
             }
