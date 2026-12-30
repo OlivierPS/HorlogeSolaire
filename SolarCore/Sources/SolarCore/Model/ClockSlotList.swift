@@ -125,6 +125,16 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         return true
     }
 
+    /// Dépose un slot sur un autre (glisser-déposer) : le slot prend la place du slot visé. Venant d’au-dessus,
+    /// il se retrouve juste après lui ; venant d’en dessous, juste avant. Les autres slots, actifs ou non, gardent
+    /// leur ordre relatif : l’ordre de balayage est donc celui que montre une liste qui ne présente que les
+    /// slots actifs. Déposer un slot sur lui-même est permis et ne change rien ; refusé pour un identifiant inconnu.
+    @discardableResult
+    public mutating func move(id: String, onto targetID: String) -> Bool {
+        guard index(of: id) != nil, let target = index(of: targetID) else { return false }
+        return move(id: id, to: target)
+    }
+
     /// Active ou désactive un slot. Refusé pour désactiver le dernier slot actif et pour un identifiant inconnu.
     @discardableResult
     public mutating func setActive(_ isActive: Bool, id: String) -> Bool {

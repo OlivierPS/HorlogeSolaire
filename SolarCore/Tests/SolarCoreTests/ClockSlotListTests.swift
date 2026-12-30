@@ -143,6 +143,60 @@ import Testing
         #expect(ids(list) == ["slot01", "slot02", "slot03", "slot04"])
     }
 
+    @Test func moveOntoPutsTheSlotAfterTheTargetWhenMovingDown() {
+        var list = ClockSlotList.initial()
+        let moved = list.move(id: "slot01", onto: "slot03")
+        #expect(moved)
+        #expect(ids(list) == ["slot02", "slot03", "slot01", "slot04"])
+    }
+
+    @Test func moveOntoPutsTheSlotBeforeTheTargetWhenMovingUp() {
+        var list = ClockSlotList.initial()
+        let moved = list.move(id: "slot04", onto: "slot02")
+        #expect(moved)
+        #expect(ids(list) == ["slot01", "slot04", "slot02", "slot03"])
+    }
+
+    @Test func moveOntoKeepsTheScrollOrderOfActiveSlotsWhenInactiveOnesAreInBetween() {
+        var list = ClockSlotList.initial()
+        let deactivated = list.setActive(false, id: "slot02")
+        #expect(deactivated)
+        let down = list.move(id: "slot01", onto: "slot03")
+        #expect(down)
+        #expect(ids(list) == ["slot02", "slot03", "slot01", "slot04"])
+        #expect(activeIDs(list) == ["slot03", "slot01", "slot04"])
+        let up = list.move(id: "slot04", onto: "slot03")
+        #expect(up)
+        #expect(activeIDs(list) == ["slot04", "slot03", "slot01"])
+        let inactive = list.slot(id: "slot02")
+        #expect(inactive?.isActive == false, "un slot inactif reste inactif")
+    }
+
+    @Test func moveOntoRefusesUnknownIdentifiersAndAllowsTheSameSlot() {
+        var list = ClockSlotList.initial()
+        let unknownSlot = list.move(id: "nope", onto: "slot01")
+        let unknownTarget = list.move(id: "slot01", onto: "nope")
+        let sameSlot = list.move(id: "slot03", onto: "slot03")
+        #expect(!unknownSlot)
+        #expect(!unknownTarget)
+        #expect(sameSlot, "même slot : rien à faire, mais permis")
+        #expect(list == ClockSlotList.initial())
+    }
+
+    @Test func moveOntoKeepsTheInvariants() {
+        var list = ClockSlotList.initial()
+        let deactivated = list.setActive(false, id: "slot03")
+        #expect(deactivated)
+        let before = list
+        let moved = list.move(id: "slot02", onto: "slot04")
+        #expect(moved)
+        #expect(Set(ids(list)) == Set(ids(before)))
+        #expect(list.count == before.count)
+        #expect(list.activeCount == before.activeCount)
+        #expect(list.nextSerial == before.nextSerial)
+        #expect(list.slot(id: "slot02") == before.slot(id: "slot02"), "le slot lui-même ne change pas")
+    }
+
     // MARK: - Activation
 
     @Test func setActiveRefusesToDeactivateTheLastActiveSlot() {

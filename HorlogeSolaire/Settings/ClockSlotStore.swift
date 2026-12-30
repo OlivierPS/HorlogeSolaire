@@ -129,6 +129,12 @@ final class ClockSlotStore {
         mutate { $0.move(id: id, to: newIndex) }
     }
 
+    /// Dépose un slot sur un autre (glisser-déposer) : voir `ClockSlotList.move(id:onto:)`.
+    @discardableResult
+    func move(id: String, onto targetID: String) -> Bool {
+        mutate { $0.move(id: id, onto: targetID) }
+    }
+
     /// Active ou désactive un slot. Si le slot affiché est désactivé, le suivant actif s’affiche.
     @discardableResult
     func setActive(_ isActive: Bool, id: String) -> Bool {

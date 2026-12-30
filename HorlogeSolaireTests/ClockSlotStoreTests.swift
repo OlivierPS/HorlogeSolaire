@@ -119,6 +119,49 @@ struct ClockSlotStoreTests {
         }
     }
 
+    // MARK: - Dépôt d’un slot sur un autre
+
+    @Test func movingOntoAnotherSlotIsPersistedAndKeepsTheDisplayedSlot() {
+        withDefaults { d in
+            let store = ClockSlotStore(defaults: d)
+            store.select("slot03")
+            let moved = store.move(id: "slot03", onto: "slot01")
+            #expect(moved)
+            let ids = store.list.slots.map { $0.id }
+            #expect(ids == ["slot03", "slot01", "slot02", "slot04"])
+            #expect(store.currentID == "slot03", "le slot affiché ne change pas en changeant de place")
+            let reloaded = ClockSlotStore(defaults: d)
+            let before = store.list
+            let after = reloaded.list
+            #expect(before == after)
+            #expect(reloaded.currentID == "slot03")
+        }
+    }
+
+    @Test func movingOntoAnUnknownSlotChangesNothing() {
+        withDefaults { d in
+            let store = ClockSlotStore(defaults: d)
+            let moved = store.move(id: "slot01", onto: "nope")
+            #expect(!moved)
+            #expect(d.data(forKey: ClockSlotStorage.listKey) == nil, "rien n’est écrit")
+            let list = store.list
+            #expect(list == ClockSlotList.initial())
+        }
+    }
+
+    @Test func movingOntoAnotherSlotLeavesTheScrollOrderCoherent() {
+        withDefaults { d in
+            let store = ClockSlotStore(defaults: d)
+            let deactivated = store.setActive(false, id: "slot02")
+            #expect(deactivated)
+            let moved = store.move(id: "slot01", onto: "slot03")
+            #expect(moved)
+            store.select("slot03")
+            #expect(store.nextSlot.id == "slot01")
+            #expect(store.previousSlot.id == "slot04")
+        }
+    }
+
     // MARK: - Slot affiché
 
     @Test func selectOnlyAcceptsAnActiveKnownSlot() {
