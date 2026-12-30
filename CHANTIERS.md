@@ -45,7 +45,9 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ### Prompt de reprise (modèle)
 
-> Reprends le chantier « NOM » du projet Horloge solaire. Lis `CHANTIERS.md` (socle commun et fiche « NOM »), puis `ARCHITECTURE.md` (sommaire) et les documents de `Architecture/` indiqués par la fiche, avec les fichiers cités. Donne-moi d’abord tes réflexions (ergonomie, HIG, règles de l’art, ressources) et un découpage en petites étapes testables. Ne modifie aucun fichier avant mon feu vert.
+> Reprends le chantier « NOM » du projet Horloge solaire. 
+> Nous travaillons sur la branche v2 du dépôt.
+> Lis `CHANTIERS.md` (socle commun et fiche « NOM »), puis `ARCHITECTURE.md` (sommaire) et les documents de `Architecture/` indiqués par la fiche, avec les fichiers cités. Donne-moi d’abord tes réflexions (ergonomie, HIG, règles de l’art, ressources) et un découpage en petites étapes testables. Ne modifie aucun fichier avant mon feu vert.
 
 ## Ordre conseillé
 
