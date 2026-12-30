@@ -28,8 +28,9 @@ struct ClockScreen: View {
 
     private var isExploring: Bool { exploration != nil }
     private var isTimeFixed: Bool { timeExploration != nil }
-    /// Lieu utilisé pour tous les calculs : le lieu exploré s’il y en a un, sinon le lieu de référence.
-    private var activePlace: PlaceRecord { exploration ?? memory.main }
+    /// Lieu utilisé pour tous les calculs : le lieu exploré s’il y en a un, sinon le lieu du slot
+    /// (le sien, sinon Home).
+    private var activePlace: PlaceRecord { exploration ?? slot.resolvedPlace(home: memory.main) }
 
     // MARK: - Slot affiché
 

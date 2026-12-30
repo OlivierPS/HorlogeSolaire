@@ -17,6 +17,8 @@ struct ExploreSettings: View {
     @Binding var exploration: PlaceRecord?
     @Binding var timeExploration: TimeExploration?
     let timeZone: TimeZone
+    /// Le lieu du slot affiché (le sien, sinon Home) : le lieu normal de l’horloge, hors exploration.
+    let slotPlace: PlaceRecord
 
     /// Les sections ouvrables d’Explore : une seule est ouverte à la fois (accordéon), comme dans Look.
     private enum ExploreSection: String {
@@ -41,7 +43,7 @@ struct ExploreSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             DisclosureGroup(isExpanded: isOpen(.place)) {
-                PlaceSettings(memory: $memory, exploration: $exploration)
+                PlaceSettings(memory: $memory, exploration: $exploration, slotPlace: slotPlace)
             } label: {
                 PanelSectionLabel("Place") {
                     if !placeOpen, let exploration {
@@ -55,7 +57,7 @@ struct ExploreSettings: View {
                 .overlay(Palette.rule)
             DisclosureGroup(isExpanded: isOpen(.time)) {
                 TimeSettings(timeExploration: $timeExploration, timeZone: timeZone,
-                             place: exploration ?? memory.main)
+                             place: exploration ?? slotPlace)
             } label: {
                 PanelSectionLabel("Time") {
                     if !timeOpen, timeExploration != nil {

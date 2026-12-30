@@ -16,6 +16,8 @@ import SolarCore
 struct PlaceSettings: View {
     @Binding var memory: PlaceMemory
     @Binding var exploration: PlaceRecord?
+    /// Le lieu du slot affiché (le sien, sinon Home) : le lieu normal de l’horloge, hors exploration.
+    let slotPlace: PlaceRecord
 
     /// La saisie vit ici, et non dans la feuille : elle survit à sa fermeture.
     @State private var draft = PlaceDraft()
@@ -23,14 +25,14 @@ struct PlaceSettings: View {
 
     private var isExploring: Bool { exploration != nil }
 
-    /// Lieu actuellement affiché : le lieu exploré, sinon le lieu de référence.
-    private var shown: PlaceRecord { exploration ?? memory.main }
+    /// Lieu actuellement affiché : le lieu exploré, sinon le lieu du slot.
+    private var shown: PlaceRecord { exploration ?? slotPlace }
 
     /// Affiche ce lieu sur l’horloge, en exploration. Home est un lieu comme un autre : s’y rendre pendant une
     /// exploration la continue (lignes dorées, lieu en or, pas de saut de mise en page) ; on n’en sort que par le
-    /// bouton de retour sous l’horloge. Hors exploration, se rendre à Home, où l’on est déjà, ne fait rien.
+    /// bouton de retour sous l’horloge. Hors exploration, se rendre au lieu du slot, où l’on est déjà, ne fait rien.
     private func go(to place: PlaceRecord) {
-        if exploration == nil && place.isSamePlace(as: memory.main) { return }
+        if exploration == nil && place.isSamePlace(as: slotPlace) { return }
         withAnimation(.easeInOut(duration: 0.3)) {
             exploration = place
         }
@@ -92,7 +94,7 @@ struct PlaceSettings: View {
             .controlSize(.small)
             .tint(Palette.gold)
         }
-        .onAppear { draft.fill(exploration ?? memory.main) }
+        .onAppear { draft.fill(exploration ?? slotPlace) }
         .sheet(isPresented: $showsOtherPlace) {
             OtherPlaceSheet(draft: $draft, memory: $memory, shown: shown, onGo: goFromSheet(_:))
         }
@@ -101,7 +103,8 @@ struct PlaceSettings: View {
 
 #Preview {
     PlaceSettings(memory: .constant(PlaceMemory(main: PlaceStore.defaultPlace)),
-                  exploration: .constant(nil))
+                  exploration: .constant(nil),
+                  slotPlace: PlaceStore.defaultPlace)
         .padding(16)
         .frame(width: 300)
         .foregroundStyle(Palette.ivory)

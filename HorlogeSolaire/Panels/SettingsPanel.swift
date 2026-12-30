@@ -87,7 +87,8 @@ struct SettingsPanel: View {
             AppearanceSettings(slot: slot)
         case .explore:
             ExploreSettings(memory: $memory, exploration: $exploration,
-                            timeExploration: $timeExploration, timeZone: timeZone)
+                            timeExploration: $timeExploration, timeZone: timeZone,
+                            slotPlace: slot.resolvedPlace(home: memory.main))
         case .slots:
             SlotsSettings(displayedID: slot.id, placeName: memory.main.label)
         case .app:
