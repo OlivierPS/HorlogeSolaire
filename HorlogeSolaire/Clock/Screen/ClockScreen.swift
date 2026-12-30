@@ -193,7 +193,7 @@ struct ClockScreen: View {
             look = DialLook.stored(for: slot)
             store.select(newID)
             showTitle()
-            AccessibilityNotification.Announcement(slot.displayTitle).post()
+            AccessibilityNotification.Announcement(slot.spokenSummary(placeName: slotPlace.label)).post()
         }
         .onChange(of: keepAwake) { _, on in KeepAwake.set(on) }
         .onChange(of: scenePhase) { _, phase in
@@ -286,7 +286,7 @@ struct ClockScreen: View {
                     ClockColumn(state: state, strip: strip, condition: shownCondition,
                                 legalTime: legalTime, dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
-                                title: slot.displayTitle, titleShown: showDescription || titleVisible,
+                                titleParts: slot.summaryParts(placeName: activePlace.label), titleShown: showDescription || titleVisible,
                                 placeName: activePlace.label, placeIsFixed: slot.place != nil,
                                 onEndExploration: endExploration,
                                 canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,

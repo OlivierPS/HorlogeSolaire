@@ -7,38 +7,59 @@
 
 import SwiftUI
 
-/// Nom du slot au-dessus du cadran. Toujours affiché si l’option Description est activée,
-/// sinon seulement un court instant après un tap sur le cadran ou un changement de slot
+/// La ligne d’identité du slot au-dessus du cadran : son nom (s’il en porte un), le lieu affiché et le type d’heure,
+/// séparés par un point médian estompé (`ClockSlot.summaryParts`). Toujours affichée si l’option « Slot name » est
+/// activée, sinon seulement un court instant après un tap sur le cadran ou un changement de slot
 /// (la minuterie reste dans `ClockScreen` : elle décide de `isShown`).
-/// Sa hauteur est fixe : le cadran ne bouge pas quand il apparaît ou disparaît.
+/// Sa hauteur est fixe : le cadran ne bouge pas quand elle apparaît ou disparaît. Si la ligne est trop longue,
+/// elle rétrécit un peu, puis le type d’heure (dernier élément) est tronqué en premier.
 struct TitleLabel: View {
-    let title: String
+    let parts: [String]
     let isShown: Bool
 
     @ScaledMetric(relativeTo: .subheadline) private var infoSize = 16
     @ScaledMetric(relativeTo: .subheadline) private var height = 26
 
-    init(title: String, isShown: Bool) {
-        self.title = title
+    init(parts: [String], isShown: Bool) {
+        self.parts = parts
         self.isShown = isShown
     }
 
+    /// Les éléments, séparés par « · » en gris plus discret que le texte.
+    private var line: AttributedString {
+        var result = AttributedString()
+        for (index, part) in parts.enumerated() {
+            if index > 0 {
+                var separator = AttributedString(" · ")
+                separator.foregroundColor = Palette.textDim
+                result.append(separator)
+            }
+            result.append(AttributedString(part))
+        }
+        return result
+    }
+
     var body: some View {
-        Text(title)
+        Text(line)
             .font(.system(size: infoSize))
             .foregroundStyle(Palette.textMid)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            .truncationMode(.tail)
             .frame(height: height)
             .opacity(isShown ? 1 : 0)
             .animation(.easeInOut(duration: 0.3), value: isShown)
+            // Le point médian n’est pas lu : VoiceOver marque une pause entre les éléments.
+            .accessibilityLabel(parts.joined(separator: ", "))
     }
 }
 
 #Preview {
     VStack(spacing: 8) {
-        TitleLabel(title: "True solar time", isShown: true)
-        TitleLabel(title: "Hidden", isShown: false)
+        TitleLabel(parts: ["True solar time"], isShown: true)
+        TitleLabel(parts: ["Lausanne", "Legal time"], isShown: true)
+        TitleLabel(parts: ["Mon slot", "Tokyo", "Legal time"], isShown: true)
+        TitleLabel(parts: ["Hidden"], isShown: false)
     }
     .padding()
     .background(Palette.pageBackground)

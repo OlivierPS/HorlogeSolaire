@@ -23,7 +23,7 @@ struct ClockColumn<Dial: View>: View {
     let options: DialDisplay
     let isExploring: Bool
     let isTimeFixed: Bool
-    let title: String
+    let titleParts: [String]
     let titleShown: Bool
     let placeName: String
     /// Vrai si le slot a son propre lieu (il ne suit pas Home) : le nom du lieu porte alors une épingle.
@@ -50,7 +50,7 @@ struct ClockColumn<Dial: View>: View {
     init(state: ClockState, strip: SkyStrip?, condition: SkyCondition?, legalTime: String?,
          dateLine: String?, compact: Bool, options: DialDisplay,
          isExploring: Bool, isTimeFixed: Bool,
-         title: String, titleShown: Bool, placeName: String, placeIsFixed: Bool,
+         titleParts: [String], titleShown: Bool, placeName: String, placeIsFixed: Bool,
          onEndExploration: @escaping () -> Void, canUseForSlot: Bool, onUseForSlot: @escaping () -> Void,
          onEndTimeExploration: @escaping () -> Void,
          @ViewBuilder dial: () -> Dial) {
@@ -63,7 +63,7 @@ struct ClockColumn<Dial: View>: View {
         self.options = options
         self.isExploring = isExploring
         self.isTimeFixed = isTimeFixed
-        self.title = title
+        self.titleParts = titleParts
         self.titleShown = titleShown
         self.placeName = placeName
         self.placeIsFixed = placeIsFixed
@@ -104,7 +104,7 @@ struct ClockColumn<Dial: View>: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            TitleLabel(title: title, isShown: titleShown)
+            TitleLabel(parts: titleParts, isShown: titleShown)
             dial
             let latinName: String? = state.effectiveStyle != .solar ? state.latinHour?.fullName : nil
             let nameShown = showLatinName && latinName != nil
