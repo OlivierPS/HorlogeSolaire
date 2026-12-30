@@ -19,7 +19,7 @@ struct ClockScreen: View {
 
     // MARK: - Données (lieux et temps)
 
-    /// Les trois mémoires de lieux, enregistrées. Home location = lieu de référence.
+    /// Les lieux enregistrés : Home location (lieu de référence) et lieux mémorisés.
     @State private var memory = PlaceStore.load()
     /// Lieu exploré, temporaire (jamais enregistré). nil hors exploration.
     @State private var exploration: PlaceRecord?

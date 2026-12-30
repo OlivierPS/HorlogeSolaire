@@ -59,41 +59,4 @@ import Testing
         #expect(greenwich.longitudeDeg == 0)
         #expect(greenwich.timeZoneIdentifier == "Europe/London")
     }
-
-    @Test func memorySavesAndRecallsEachSlot() {
-        var memory = PlaceMemory(main: bern)
-        #expect(memory[.main] == bern)
-        #expect(memory[.second] == nil)
-        #expect(memory[.third] == nil)
-
-        let saved = memory.save(sydney, in: .second)
-        #expect(saved)
-        #expect(memory[.second] == sydney)
-        #expect(memory[.main] == bern)
-        #expect(memory[.third] == nil)
-    }
-
-    @Test func memoryRefusesInvalidPlaceAndKeepsMain() {
-        var memory = PlaceMemory(main: bern)
-        let invalid = PlaceRecord(name: "Bad", latitudeDeg: 95, longitudeDeg: 0,
-                                  timeZoneIdentifier: "Europe/Zurich")
-        let savedInvalid = memory.save(invalid, in: .main)
-        #expect(!savedInvalid)
-        #expect(memory[.main] == bern)
-
-        let clearedMain = memory.clear(.main)
-        #expect(!clearedMain)
-        #expect(memory[.main] == bern)
-    }
-
-    @Test func memoryClearsOptionalSlotsAndRoundTripsThroughJSON() throws {
-        var memory = PlaceMemory(main: bern, second: sydney, third: .greenwich)
-        let cleared = memory.clear(.third)
-        #expect(cleared)
-        #expect(memory[.third] == nil)
-
-        let data = try JSONEncoder().encode(memory)
-        let decoded = try JSONDecoder().decode(PlaceMemory.self, from: data)
-        #expect(decoded == memory)
-    }
 }

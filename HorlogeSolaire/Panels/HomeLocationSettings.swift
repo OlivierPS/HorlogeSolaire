@@ -9,7 +9,7 @@ import SwiftUI
 import SolarCore
 
 /// Le contenu de la section « Home location » de l’onglet Settings : la zone de saisie des lieux, avec
-/// « Save » comme action. Elle enregistre le lieu de référence (`PlaceRegister.main`), sans exploration.
+/// « Save » comme action. Elle enregistre le lieu de référence (`PlaceMemory.main`), sans exploration.
 /// Même composant que dans Explore > Place (`PlaceEntryZone`).
 struct HomeLocationSettings: View {
     @Binding var memory: PlaceMemory
@@ -27,7 +27,7 @@ struct HomeLocationSettings: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             PlaceEntryZone(draft: $draft, shown: memory.main,
-                           onGo: { memory.save($0, in: .main) }, action: .save)
+                           onGo: { memory.setHome($0) }, action: .save)
         }
         .onAppear { draft.fill(memory.main) }
         .onChange(of: memory.main) { _, place in draft.fill(place) }

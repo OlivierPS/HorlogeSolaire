@@ -9,67 +9,88 @@
 import SwiftUI
 import SolarCore
 
-/// Les cinq mémoires de lieux : Go recopie la mémoire dans la saisie et l’affiche sur l’horloge,
-/// Save y enregistre la zone de saisie.
+/// Les lieux mémorisés (version provisoire, en attendant les boutons d’Explore > Place).
+/// « Add to places » mémorise la zone de saisie sans rien afficher ; « Go » recopie un lieu mémorisé dans la
+/// saisie et l’affiche sur l’horloge ; « Remove » le retire de la liste.
 struct PlaceMemoriesSection: View {
     @Binding var memory: PlaceMemory
     let working: PlaceRecord?
     let onGo: (PlaceRecord) -> Void
-    /// Tailles qui suivent « Larger Text » (iOS, iPadOS) ; fixes sur Mac.
-
+    /// Taille qui suit « Larger Text » (iOS, iPadOS) ; fixe sur Mac.
     @ScaledMetric(relativeTo: .subheadline) private var nameSize = 15
-    /// Largeur de la colonne des titres de mémoire : elle grandit avec le texte.
-    @ScaledMetric(relativeTo: .footnote) private var slotTitleWidth = 100
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SettingsSectionTitle("Memories")
-            ForEach(Array(PlaceRegister.allCases.enumerated()), id: \.offset) { index, slot in
-                if index > 0 {
-                    Divider()
-                        .overlay(Palette.rule)
-                }
-                slotRow(slot)
-            }
+    /// Pourquoi la saisie ne peut pas être ajoutée (nil si elle le peut, ou s’il n’y a pas de saisie valide).
+    private var refusal: PlaceList.AddRefusal? {
+        guard let working else { return nil }
+        return memory.refusal(adding: working)
+    }
+
+    private var refusalText: LocalizedStringKey? {
+        guard let refusal else { return nil }
+        switch refusal {
+        case .missingName: return "Give the place a name to add it."
+        case .alreadyPresent: return "This place is already in your list."
+        case .listFull: return "The list is full."
+        case .invalidPlace: return nil
         }
     }
 
-    private func slotRow(_ slot: PlaceRegister) -> some View {
-        let stored = memory[slot]
-        return VStack(alignment: .leading, spacing: 3) {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingsSectionTitle("Places")
             HStack(spacing: 8) {
-                Text(slot.title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.ivory)
-                    .frame(width: slotTitleWidth, alignment: .leading)
-                Button("Save") {
-                    if let working { memory.save(working, in: slot) }
+                Button("Add to places") {
+                    if let working { memory.add(working) }
                 }
-                .disabled(working == nil || working == stored)
-                Button("Go") {
-                    if let stored { onGo(stored) }
-                }
-                .disabled(stored == nil)
+                .disabled(working == nil || refusal != nil)
                 Spacer(minLength: 0)
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
             .tint(Palette.gold)
-            if let stored {
-                Text(stored.label)
-                    .font(.system(size: nameSize))
-                    .foregroundStyle(Palette.ivory)
-                    .lineLimit(1)
-                Text(stored.timeZoneIdentifier)
+            if let refusalText {
+                Text(refusalText)
                     .font(.caption)
                     .foregroundStyle(Palette.textDim)
-                    .lineLimit(1)
-            } else {
-                Text("Empty")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if memory.places.isEmpty {
+                Text("No saved places yet")
                     .font(.system(size: nameSize))
                     .italic()
                     .foregroundStyle(Palette.textFaint)
+            } else {
+                ForEach(memory.places.places) { saved in
+                    Divider()
+                        .overlay(Palette.rule)
+                    row(saved)
+                }
             }
+        }
+    }
+
+    private func row(_ saved: SavedPlace) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 8) {
+                Button("Go") {
+                    onGo(saved.place)
+                }
+                Button("Remove", role: .destructive) {
+                    memory.remove(id: saved.id)
+                }
+                Spacer(minLength: 0)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .tint(Palette.gold)
+            Text(saved.place.label)
+                .font(.system(size: nameSize))
+                .foregroundStyle(Palette.ivory)
+                .lineLimit(1)
+            Text(saved.place.timeZoneIdentifier)
+                .font(.caption)
+                .foregroundStyle(Palette.textDim)
+                .lineLimit(1)
         }
     }
 }

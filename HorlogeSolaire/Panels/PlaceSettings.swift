@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-/// Panneau Place : zone de saisie (avec ses sources et « Go »), puis cinq mémoires.
+/// Panneau Place : zone de saisie (avec ses sources et « Go »), puis les lieux mémorisés.
 /// Rien n’agit sur l’horloge tant qu’on n’appuie pas sur « Go » : la saisie ne l’affiche pas en direct.
 /// Home location est le lieu de référence : s’y rendre met fin à l’exploration.
 struct PlaceSettings: View {
