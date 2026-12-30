@@ -16,6 +16,10 @@ struct PanelColumn: View {
     /// Les panneaux ouverts : Details (en haut) et/ou Settings.
     let panels: Set<SidePanel>
     let details: TimeDetails
+    /// Les valeurs du panneau d’exploration, pendant une exploration ; nil sinon (le panneau est alors `DetailsPanel`).
+    let explorationDetails: ExplorationDetails?
+    /// Hauteur maximale de Details : il montre moins de lignes plutôt que de défiler.
+    let detailsMaxHeight: CGFloat
     /// Le slot affiché dans la fenêtre : c’est lui que les onglets Look et Display modifient.
     let slot: ClockSlot
     @Binding var memory: PlaceMemory
@@ -29,8 +33,13 @@ struct PanelColumn: View {
     var body: some View {
         VStack(spacing: 12) {
             if panels.contains(.details) {
-                DetailsPanel(details: details,
-                             onClose: nil)
+                if let explorationDetails {
+                    ExplorationDetailsPanel(details: explorationDetails)
+                        .frame(maxHeight: detailsMaxHeight)
+                } else {
+                    DetailsPanel(details: details,
+                                 onClose: nil)
+                }
             }
             if panels.contains(.settings) {
                 SettingsPanel(slot: slot, memory: $memory, exploration: $exploration,

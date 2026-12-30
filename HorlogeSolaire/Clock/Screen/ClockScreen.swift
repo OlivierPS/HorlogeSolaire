@@ -194,9 +194,9 @@ struct ClockScreen: View {
             showTitle()
             AccessibilityNotification.Announcement(slot.spokenSummary(placeName: slotPlace.label)).post()
         }
-        // Details fait partie de l’exploration : il se referme quand elle se termine (lieu et temps revenus à la normale).
-        .onChange(of: isExploring || isTimeFixed) { _, exploring in
-            guard !exploring, openPanels.contains(.details) else { return }
+        // Details change de contenu avec l’exploration : il se referme quand elle commence et quand elle se termine.
+        .onChange(of: isExploring || isTimeFixed) { _, _ in
+            guard openPanels.contains(.details) else { return }
             withAnimation(.easeInOut(duration: 0.3)) { openPanels.remove(.details) }
             if openPanels.isEmpty { hideControls() }
         }
@@ -241,6 +241,10 @@ struct ClockScreen: View {
             isExploring: isExploring || isTimeFixed).fadedRing
         let strip = SkyStripCalculator.strip(for: state, input: input)
         let details = TimeDetailsCalculator.details(for: state, input: input)
+        // Panneau « détails » de l’exploration : calculé seulement quand il est ouvert.
+        let explorationDetails: ExplorationDetails? = openPanels.contains(.details) && (isExploring || isTimeFixed)
+            ? makeExplorationDetails(details, instant: instant, in: placeZone)
+            : nil
         // Les conditions « jour » et « nuit » ne méritent pas de texte : seules les autres sont affichées.
         let condition = SkyConditionCalculator.condition(for: state, input: input)
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
@@ -308,6 +312,8 @@ struct ClockScreen: View {
                     }
                     if !openPanels.isEmpty {
                         PanelColumn(panels: openPanels, details: details,
+                                    explorationDetails: explorationDetails,
+                                    detailsMaxHeight: geo.size.height * 0.45,
                                     slot: slot, memory: $memory, exploration: $exploration,
                                     timeExploration: $timeExploration,
                                     timeZone: activePlace.timeZone ?? .current,
@@ -333,6 +339,21 @@ struct ClockScreen: View {
             dialOpacity = 0.25
             withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.9)) { dialOpacity = 1 }
         }
+    }
+
+    // MARK: - Panneau d’exploration
+
+    /// Les valeurs du panneau « détails » d’exploration : repères du jour civil de l’instant affiché, dans le fuseau
+    /// du lieu affiché (nil si le lieu est invalide).
+    private func makeExplorationDetails(_ details: TimeDetails, instant: Date, in zone: TimeZone) -> ExplorationDetails? {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let day = calendar.dateComponents([.year, .month, .day], from: instant)
+        guard let year = day.year, let month = day.month, let dayOfMonth = day.day,
+              let events = DayEvents.make(year: year, month: month, day: dayOfMonth, place: activePlace) else {
+            return nil
+        }
+        return ExplorationDetails.make(details: details, events: events)
     }
 
     // MARK: - Fin de l’exploration

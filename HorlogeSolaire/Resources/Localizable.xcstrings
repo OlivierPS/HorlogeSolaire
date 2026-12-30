@@ -488,6 +488,26 @@
         }
       }
     },
+    "Day / night length" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée du jour / de la nuit"
+          }
+        }
+      }
+    },
+    "Solar noon (legal time)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midi solaire (heure légale)"
+          }
+        }
+      }
+    },
     "Day/night indicator" : {
       "localizations" : {
         "fr" : {
