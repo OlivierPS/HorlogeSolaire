@@ -27,6 +27,10 @@ struct DialDisplay: OptionSet, Hashable {
     /// Jour de la semaine : fenêtre à gauche du quantième (cadrans non latins).
     /// Les bits 10 à 12 portent le format de la ligne de date sous le cadran (`dateLine` ; 0 = pas de ligne).
     static let weekday = DialDisplay(rawValue: 1 << 9)
+    /// Les secondes dans la lecture de l’heure (HH:mm:ss), pour l’heure légale seulement : c’est la seule dont les
+    /// secondes sont exactes. Ignoré pour les autres types d’heure. Éteint par défaut. Bit 13 : les bits 10 à 12
+    /// portent la ligne de date.
+    static let readoutSeconds = DialDisplay(rawValue: 1 << 13)
 
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
     static let keyBase = "display.options"

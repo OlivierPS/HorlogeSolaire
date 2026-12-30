@@ -68,6 +68,12 @@ private struct DialDisplayEditor: View {
                 // Autres cadrans : la date est dans le cadran (section Dial de Look, `DialDateSettings`),
                 // la trotteuse aussi (`SecondHandSettings`).
                 Toggle("Time readout", isOn: $options.flag(.readout))
+                if timeType == .legal {
+                    // Seule l’heure légale a des secondes exactes : aucun réglage équivalent pour les heures solaires.
+                    Toggle("Seconds", isOn: $options.flag(.readoutSeconds))
+                        .disabled(!options.contains(.readout))
+                        .padding(.leading, 12)
+                }
                 if timeType != .legal {
                     Toggle("Legal time", isOn: $options.flag(.legalTime))
                 }

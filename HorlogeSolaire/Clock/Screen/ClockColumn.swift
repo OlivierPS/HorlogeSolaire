@@ -119,7 +119,7 @@ struct ClockColumn<Dial: View>: View {
                             .minimumScaleFactor(0.7)
                     }
                     if showReadout {
-                        Text(state.displayText)
+                        Text(state.readoutText(withSeconds: options.contains(.readoutSeconds)))
                             .font(.system(size: nameShown ? infoSize : readoutSize, weight: .light))
                             .monospacedDigit()
                             .foregroundStyle(nameShown ? Palette.textMid : Palette.gold)
