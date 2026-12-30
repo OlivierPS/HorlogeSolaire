@@ -83,8 +83,9 @@ struct ClockScreen: View {
 
     /// Délai avant le masquage automatique des contrôles.
     private static let controlsHideDelay: Duration = .seconds(5)
-    /// Durée d’affichage du nom du slot.
-    private static let titleHideDelay: Duration = .seconds(2)
+    /// Durée d’affichage de la ligne d’identité du slot (tap sur le cadran, changement de slot) : elle a plus à lire
+    /// que le seul nom.
+    private static let titleHideDelay: Duration = .seconds(3)
 
     /// Seconde entière de référence : les ticks tombent sur les secondes pleines de l’horloge système.
     private static let tickAnchor = Date(timeIntervalSince1970: floor(Date.now.timeIntervalSince1970))
