@@ -78,6 +78,10 @@ private struct ActiveSlotsList: View {
 
     private func row(_ slot: ClockSlot) -> some View {
         let isDisplayed = slot.id == displayedID
+        let actives = store.list.activeSlots
+        let position = actives.firstIndex { $0.id == slot.id }
+        let above = position.flatMap { $0 > 0 ? actives[$0 - 1] : nil }
+        let below = position.flatMap { $0 < actives.count - 1 ? actives[$0 + 1] : nil }
         return Button { showSlot(slot) } label: {
             HStack(spacing: 8) {
                 Text(slot.displayTitle)
@@ -97,6 +101,10 @@ private struct ActiveSlotsList: View {
         .buttonStyle(.plain)
         .accessibilityHint("Displays this slot.")
         .accessibilityAddTraits(isDisplayed ? .isSelected : [])
+        .accessibilityActions {
+            if let above { Button("Move up") { moveOnto(above, droppedID: slot.id) } }
+            if let below { Button("Move down") { moveOnto(below, droppedID: slot.id) } }
+        }
         .draggable(SlotDragItem(id: slot.id)) {
             SlotDragPreview(title: slot.displayTitle, subtitle: nil)
         }

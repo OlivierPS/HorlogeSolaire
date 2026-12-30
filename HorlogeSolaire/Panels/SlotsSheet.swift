@@ -256,6 +256,11 @@ private struct SlotRow: View {
                     }
                 }
                 .opacity(slot.isActive ? 1 : 0.55)
+                .accessibilityElement(children: .combine)
+                .accessibilityActions {
+                    if !isFirst { Button("Move up") { onMove(-1) } }
+                    if !isLast { Button("Move down") { onMove(1) } }
+                }
                 Spacer(minLength: 8)
                 if isDisplayed {
                     Image(systemName: "checkmark.circle.fill")
