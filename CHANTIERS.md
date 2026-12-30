@@ -51,8 +51,9 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
-2. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
+1. Ordre des slots par glisser-déposer (fiche 9) : un chantier court, utile tout de suite.
+2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
+3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
 ## 1. Designs : moteur
 
@@ -133,3 +134,29 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 - `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion, la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app), les lieux mémorisés, le lieu de chaque slot et la ligne d’identité, les secondes de l’heure légale.
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
 - Guide de l’utilisateur, deux rubriques à prévoir : **les réglages par défaut** (toutes les options et tous les choix de design *avant toute configuration* : ce que l’app montre au premier lancement, par type d’heure et par préréglage) et **tout ce qui peut être personnalisé** (le catalogue des réglages). Les valeurs par défaut vivent dans le code (`DialDisplay.firstLaunch(for:)`, `DialLook`, `SlotPresets.json`) : pour que la rubrique ne dérive pas, la produire par un petit outil (dans `Tools/`, comme `make_cities.py`) ou la faire garder par un test qui échoue quand un défaut change.
+
+## 9. Ordre des slots par glisser-déposer
+
+**Objectif.** Ordonner les slots par glisser-déposer, dans l’onglet Slots (et, selon la décision, dans la sheet « Manage slots… »). L’ordre de la liste est celui du balayage.
+
+**État.** `ClockSlotList.move(id:to:)` et `ClockSlotStore.move(id:to:)` existent et sont testés (`ClockSlotListTests`, `ClockSlotStoreTests`). La sheet (`SlotsSheet`) propose « Move up » et « Move down » dans le menu d’actions de chaque ligne, grisés aux extrémités, avec l’annonce VoiceOver de la nouvelle position. La liste de l’onglet (`ActiveSlotsList`, dans `SlotsSettings`) n’affiche que les slots actifs et sert à naviguer : un tap affiche le slot (`showSlot`). La sheet est un `ScrollView` et non un `List`, parce que, sur Mac, le premier clic sur un interrupteur dans un `List` de sheet était perdu : `onMove` n’y est donc pas disponible (voir `Architecture/conventions.md`, « Pièges SwiftUI et macOS »). Le glisser-déposer avait été laissé pour plus tard, sans geste ambigu : la sheet ne sert qu’à gérer.
+
+**À décider d’abord.**
+
+- *Quelle liste.* L’onglet (slots actifs seulement), la sheet (tous les slots), ou les deux. Dans l’onglet, il faut dire où arrive un slot déposé par rapport aux slots inactifs. Piste : il prend la place du slot visé dans la liste complète, et les inactifs gardent leurs positions relatives.
+- *Le geste.* Appui long qui soulève la ligne (iOS, iPadOS), glissement direct (Mac) ; une poignée visible ou non ; conflit avec le tap qui affiche le slot dans l’onglet. Mécanisme : `draggable` et `dropDestination` avec un type transférable limité à l’identifiant du slot et non exporté hors de l’app, ou `onDrag` et `onDrop`.
+- *L’indication de dépôt.* Une ligne d’insertion, ou les lignes voisines qui s’écartent ; l’animation (sans animation avec Reduce Motion) ; un dépôt hors de la liste annule.
+- *Accessibilité.* Garder « Move up » et « Move down » (actions VoiceOver comprises) et annoncer la nouvelle position, comme `SlotsSheet.move` le fait déjà ; le glisser-déposer s’ajoute, il ne remplace rien.
+- *Clavier (Mac).* Un raccourci pour monter ou descendre le slot sélectionné, à évaluer.
+- *Plusieurs fenêtres.* Le magasin est partagé : la liste se met à jour partout, et chaque fenêtre garde son slot affiché, même s’il change de place.
+
+**Étapes envisagées.**
+
+1. Le type transférable et l’indication de dépôt, sans effet.
+2. Le déplacement effectif dans la sheet (`ClockSlotStore.move`), avec l’annonce VoiceOver.
+3. Le déplacement dans l’onglet Slots, avec la règle pour les slots inactifs.
+4. Tests (le calcul de la position d’arrivée est une fonction pure, à mettre dans SolarCore), documentation (`conventions.md`, `design-decisions.md`) et chaînes.
+
+**Ressources.** Aucun coût à la seconde : le glisser-déposer n’agit qu’au geste, et la liste n’est pas relue (le magasin la garde en mémoire).
+
+**À lire.** `Architecture/conventions.md` (« Gérer les slots dans l’interface », « Pièges SwiftUI et macOS »), `Architecture/slots-and-preferences.md` ; `HorlogeSolaire/Panels/SlotsSheet.swift` et `SlotsSettings.swift` ; `HorlogeSolaire/Settings/ClockSlotStore.swift` ; `SolarCore/Sources/SolarCore/Model/ClockSlotList.swift`.
