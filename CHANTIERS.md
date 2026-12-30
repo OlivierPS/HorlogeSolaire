@@ -51,8 +51,9 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 ## Ordre conseillé
 
-1. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
-2. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
+1. Seconde ligne d’heure (fiche 10) : un chantier court, utile tout de suite ; le plein écran sur Mac (fiche 11) est à vérifier d’abord, il peut se réduire à rien.
+2. Designs : moteur (fiche 1), indépendant, mais plus gros ; l’interface de gestion laisse déjà de la place au choix d’un design.
+3. Nettoyage (fiche 4), tests et intégration continue (fiche 5), performance (fiche 6), évolutions (fiche 7) et publication (fiche 8), au fil de l’eau.
 
 ## 1. Designs : moteur
 
@@ -137,3 +138,58 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et détails ; chaqu
 - `docs/` (guide de l’utilisateur, publié depuis `main` seulement, donc sans effet tant que `v2` n’y est pas fusionnée) décrit encore la version 1 : onglets Look, Place, Time et Display, « Main location », « dial », captures de l’ancienne interface. À réécrire (le vocabulaire est maintenant fixé), avec de nouvelles captures (`Scripts/screenshot-prep.sh`). Pages concernées : `index.md` (« Quick path »), `interface.md` (contrôles, menu « Dial », accessibilité), `dials.md` (à vérifier). Nouveautés à expliquer : les slots et leur gestion (dont leur ordre, par glisser-déposer et par « Move up » et « Move down »), la ligne « Time type », la section Home location, la ville la plus proche, l’ordre des onglets (Look, Slots, Explore, Settings), l’accordéon, l’exploration du temps (presets de dates et d’heures), « Sky condition » et « Solar noon », la ligne de date et ses quatre formats, la date sur le cadran dans la section Dial, les préréglages du menu « New » (six livrés avec l’app), les lieux mémorisés, le lieu de chaque slot et la ligne d’identité, les secondes de l’heure légale.
 - Préparation des captures : `Scripts/screenshot-prep.sh`.
 - Guide de l’utilisateur, deux rubriques à prévoir : **les réglages par défaut** (toutes les options et tous les choix de design *avant toute configuration* : ce que l’app montre au premier lancement, par type d’heure et par préréglage) et **tout ce qui peut être personnalisé** (le catalogue des réglages). Les valeurs par défaut vivent dans le code (`DialDisplay.firstLaunch(for:)`, `DialLook`, `SlotPresets.json`) : pour que la rubrique ne dérive pas, la produire par un petit outil (dans `Tools/`, comme `make_cities.py`) ou la faire garder par un test qui échoue quand un défaut change.
+
+
+## 10. Seconde ligne d’heure : heure légale et heure solaire
+
+**Objectif.** Clarifier la ligne qui montre une seconde heure sous la lecture numérique : lui mettre une icône qui dit de quelle heure il s’agit, rendre ses secondes facultatives, et lui donner un pendant (l’heure solaire sous un cadran légal).
+
+**État.**
+
+- `ClockColumn` affiche `legalTime: String?` dans un `Text(verbatim:)`, sans libellé ni icône, sous la lecture numérique. Sous un cadran solaire, deux heures proches se suivent donc sans qu’on sache laquelle est laquelle.
+- `ClockScreen.legalTimeText(_:in:)` utilise un `DateFormatter` avec `timeStyle = .medium` : les secondes sont toujours affichées, et le format suit les réglages régionaux (24 h ou AM/PM).
+- L’option `DialDisplay.legalTime` (« Legal time », bit 2) l’active, sauf sur le cadran légal. Hors exploration seulement : en exploration, la même chaîne devient la ligne « date, heure légale » (`ExplorationText.line`), placée sous le lieu, avec l’icône `calendar.badge.clock` (`iconSize`, `@ScaledMetric`).
+- L’option « Seconds » (bit 13, `readoutSeconds`) ne concerne que la lecture numérique de l’heure légale.
+- Cadran légal : aucune seconde ligne (`showLegalTime && !state.isLegalTime`).
+
+**Décidé.**
+
+- Une icône devant l’heure légale : `clock`, à la taille et dans le style de l’icône d’exploration (`iconSize`), en `Palette.textMid`, décorative pour VoiceOver (`accessibilityHidden`), avec un libellé « Legal time » lu avec l’heure.
+- Pas de secondes pour l’heure solaire : elle repose sur des approximations (voir `Architecture/design-decisions.md`, « Les secondes de la lecture »).
+
+**À décider d’abord.**
+
+- *Secondes de la ligne.* Un nouveau bit de `DialDisplay` (« Seconds », en retrait sous « Legal time »), ou réutiliser `readoutSeconds` pour tout texte d’heure légale. Défaut : éteint, comme pour la lecture numérique ; cela change le comportement actuel (secondes toujours affichées), sans conséquence pour les slots existants tant que la version 2 n’est installée que chez son auteur. Un bit de plus n’exige pas d’entrée dans `SlotSettingsKeys` ; les préréglages restent éteints tant qu’un champ ne le porte pas (voir `Architecture/conventions.md`).
+- *Heure solaire sous un cadran légal.* Solaire vrai (cohérent avec le choix pédagogique des préréglages) ou moyen. Piste simple : le solaire vrai, sans choix. Piste plus complète : remplacer l’interrupteur par un menu « Second time » (Off, Legal time, True solar time, Mean solar time), sur le modèle du menu « Date » (champ numérique de bits).
+- *Un seul réglage pour les deux sens ou deux réglages.* Le bit 2 (`legalTime`) pourrait devenir « l’autre heure » : l’heure légale sous un cadran non légal, l’heure solaire sous un cadran légal. Sans migration, mais le nom de l’option devrait changer (`otherTime`) et son libellé s’adapter au type d’heure du slot. Alternative : un bit distinct pour l’heure solaire.
+- *Exploration.* Garder la ligne « date, heure légale » telle quelle ; décider si l’heure solaire s’y ajoute.
+- *VoiceOver.* L’heure change chaque seconde : lire « Legal time, HH:mm » sans les secondes, comme la lecture numérique.
+
+**Étapes envisagées.**
+
+1. L’icône `clock` devant l’heure légale (`ClockColumn` : `HStack` d’une icône et du texte, un seul élément VoiceOver), sans réglage ni chaîne nouvelle.
+2. Les secondes facultatives : bit, `DialDisplay`, ligne en retrait dans `DisplaySettings`, `legalTimeText` (`timeStyle` `.short` ou `.medium`), chaîne, test sur le modèle de `DialDisplaySecondsTests`.
+3. L’heure solaire sous un cadran légal : un second `ClockCalculator.state` (même lieu, même instant, type solaire vrai), calculé seulement si l’option est active ; texte `HH:mm` (`displayText`).
+4. Documentation (`clock-screen.md`, `design-decisions.md`, tableau des bits de `slots-and-preferences.md`), catalogue de chaînes, rubrique « tout ce qui peut être personnalisé » du guide.
+
+**Ressources.** Le second état n’est calculé que si l’option est active. Le `DateFormatter` est recréé chaque seconde, comme celui de l’heure légale et de la ligne de date : à traiter dans le chantier performance (§6).
+
+**À lire.** `HorlogeSolaire/Clock/Screen/ClockColumn.swift` et `ClockScreen.swift` (`legalTimeText`, `content(at:)`), `HorlogeSolaire/Panels/DisplaySettings.swift`, `HorlogeSolaire/Settings/DisplayPreferences.swift`, `Architecture/clock-screen.md`, `Architecture/slots-and-preferences.md`, `Architecture/presets.md`.
+
+## 11. Plein écran sur Mac
+
+**Objectif.** Un mode plein écran sur Mac. À vérifier d’abord : le système l’offre peut-être déjà.
+
+**État.** Rien dans l’app ne le désactive. `HorlogeSolaireApp` est un `WindowGroup` standard ; `ClockCommands` ajoute des commandes avec `CommandGroup(after: .toolbar)` (menu View) sans remplacer `.toolbar` ni les commandes de fenêtre. Le bouton vert, ⌃⌘F et « Enter Full Screen » du menu View devraient donc exister. La barre d’état n’est masquée que sur iOS (`hidesStatusBar`).
+
+**À vérifier d’abord, sur Mac.**
+
+- Le bouton vert, ⌃⌘F et le menu View > Enter Full Screen fonctionnent-ils ?
+- Si oui, qu’est-ce qui manque ? La mise en page (cadran très grand, panneau latéral de 300 pt, bande du ciel, textes à tailles fixes : `@ScaledMetric` n’agit pas sur Mac) ? Ou un vrai « mode horloge » ?
+- Si non : chercher ce qui l’empêche (`grep -rn "fullScreen\|windowResizability\|windowStyle" --include="*.swift" HorlogeSolaire`).
+
+**Idées pour un mode horloge** (à évaluer, sans engagement) : masquer les contrôles dès l’entrée en plein écran, masquer le curseur après un moment d’inactivité, activer « Keep screen on » le temps du plein écran, agrandir les textes. Les HIG demandent surtout de respecter le plein écran du système : barre de menus qui se masque, Esc et ⌃⌘F pour en sortir, et des raccourcis qui continuent de fonctionner (flèches, ⌘, et ⌘I).
+
+**Ressources.** Aucune dépense en plus : le plein écran ne change pas le calcul.
+
+**À lire.** `HorlogeSolaire/HorlogeSolaireApp.swift`, `HorlogeSolaire/Clock/Controls/ClockCommands.swift`, `HorlogeSolaire/Clock/Screen/ClockScreen.swift` (tap, minuteries de l’interface, `hidesStatusBar`), `Architecture/clock-screen.md`.
