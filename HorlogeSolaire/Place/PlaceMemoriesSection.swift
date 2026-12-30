@@ -29,6 +29,7 @@ struct PlaceMemoriesSection: View {
         guard let refusal else { return nil }
         switch refusal {
         case .missingName: return "Give the place a name to add it."
+        case .isHome: return "This place is already your Home place."
         case .alreadyPresent: return "This place is already in your list."
         case .listFull: return "The list is full."
         case .invalidPlace: return nil

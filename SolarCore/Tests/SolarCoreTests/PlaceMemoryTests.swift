@@ -71,8 +71,8 @@ import Testing
         var memory = PlaceMemory(main: bern)
         let nearHome = PlaceRecord(name: "Chez moi", latitudeDeg: 46.9484, longitudeDeg: 7.4474,
                                    timeZoneIdentifier: "Europe/Zurich")
-        #expect(memory.refusal(adding: bern) == .alreadyPresent)
-        #expect(memory.refusal(adding: nearHome) == .alreadyPresent, "44 m, nom différent")
+        #expect(memory.refusal(adding: bern) == .isHome)
+        #expect(memory.refusal(adding: nearHome) == .isHome, "44 m, nom différent")
         let added = memory.add(nearHome)
         #expect(added == nil)
         #expect(memory.places.isEmpty)

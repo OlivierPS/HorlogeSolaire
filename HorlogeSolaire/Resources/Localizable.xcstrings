@@ -1747,6 +1747,9 @@
     "This place is already in your list." : {
 
     },
+    "This place is already your Home place." : {
+
+    },
     "Time" : {
       "localizations" : {
         "fr" : {

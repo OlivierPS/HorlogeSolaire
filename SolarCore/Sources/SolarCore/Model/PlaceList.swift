@@ -29,6 +29,8 @@ public struct PlaceList: Sendable, Equatable, Codable {
         case invalidPlace
         /// Pas de nom : le bouton n’aurait pas d’étiquette.
         case missingName
+        /// C’est la Home location : décidé par `PlaceMemory` (`PlaceList` ne la connaît pas).
+        case isHome
         /// Un lieu mémorisé est déjà le même (`isSamePlace(as:)`).
         case alreadyPresent
         /// La liste a atteint `maxCount`.

@@ -38,11 +38,11 @@ public struct PlaceMemory: Equatable, Codable, Sendable {
     // MARK: - Lieux mémorisés
 
     /// La raison pour laquelle ce lieu ne pourrait pas être mémorisé, ou nil s’il le peut.
-    /// Un lieu qui est la Home location (même lieu, nom ignoré) est déjà là : `.alreadyPresent`.
+    /// Un lieu qui est la Home location (même lieu, nom ignoré) est déjà là : `.isHome`.
     public func refusal(adding record: PlaceRecord) -> PlaceList.AddRefusal? {
         let normalized = record.normalized()
         if normalized.isValid, normalized.name != nil, main.isSamePlace(as: normalized) {
-            return .alreadyPresent
+            return .isHome
         }
         return places.refusal(adding: record)
     }
