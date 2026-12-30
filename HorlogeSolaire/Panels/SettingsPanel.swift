@@ -30,21 +30,6 @@ enum SettingsTab: String, CaseIterable {
     }
 }
 
-extension SettingsTab {
-    /// Hauteur dont les panneaux ont besoin pour que Details accompagne Settings en exploration :
-    /// Details (environ 340 pt) plus la hauteur utile de l’onglet. Un onglet plus long défile.
-    /// Valeurs provisoires, estimées d’après l’ancien découpage en onglets.
-    var panelsNeededHeight: CGFloat {
-        switch self {
-        case .appearance: 1270
-        case .explore: 1360
-        case .slots: 620
-        case .app: 900
-        }
-    }
-}
-
-
 /// Réglages, répartis en onglets.
 struct SettingsPanel: View {
     @Environment(\.dynamicTypeSize) private var typeSize

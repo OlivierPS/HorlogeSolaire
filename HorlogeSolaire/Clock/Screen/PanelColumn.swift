@@ -10,16 +10,11 @@ import SolarCore
 
 /// La colonne des panneaux latéraux : Details et/ou Settings.
 ///
-/// En exploration (lieu ou temps), Details accompagne Settings pour voir les écarts,
-/// s’il y a assez de place (`autoDetails`). Sinon, le bouton ⓘ le montre à la place de Settings.
+/// Details ne s’affiche que sur demande (bouton ⓘ), jamais automatiquement.
 /// La place de la colonne dans la mise en page (largeur, transition) est décidée par l’appelant.
 struct PanelColumn: View {
     let panel: SidePanel
     let details: TimeDetails
-    /// Vrai quand la hauteur disponible suffit pour montrer Details en plus de Settings.
-    let autoDetails: Bool
-    let isExploring: Bool
-    let isTimeFixed: Bool
     /// Le slot affiché dans la fenêtre : c’est lui que les onglets Look et Display modifient.
     let slot: ClockSlot
     @Binding var memory: PlaceMemory
@@ -32,7 +27,7 @@ struct PanelColumn: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if panel == .details || (autoDetails && (isExploring || isTimeFixed)) {
+            if panel == .details {
                 DetailsPanel(details: details,
                              onClose: nil)
             }

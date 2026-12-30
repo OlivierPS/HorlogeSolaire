@@ -101,13 +101,9 @@ struct ClockScreen: View {
     @AppStorage(PrefKey.blackBackground) private var blackBackground = false
     @AppStorage(DisplayKey.keepAwake) private var keepAwake = false
 
-    // MARK: - Tailles de mise en page (Dynamic Type)
+    // MARK: - Panneaux
 
-    /// Hauteur minimale réservée à la colonne de l’horloge (cadran d’environ 300 pt et textes dessous).
-    @ScaledMetric(relativeTo: .subheadline) private var minClockHeight = 420
-    /// Facteur de Dynamic Type appliqué aux hauteurs nécessaires aux panneaux (voir `SettingsTab.panelsNeededHeight`).
-    @ScaledMetric(relativeTo: .subheadline) private var panelsScale: CGFloat = 1
-    /// Onglet de Settings affiché : il détermine la hauteur dont Details a besoin pour l’accompagner.
+    /// Onglet de Settings affiché (mémorisé tant que la fenêtre existe).
     @State private var settingsTab: SettingsTab = .appearance
 
     // MARK: - Environnement
@@ -305,13 +301,7 @@ struct ClockScreen: View {
                                  onReveal: revealControls, onToggle: toggle)
                     }
                     if let openPanel {
-                        // Hauteur laissée aux panneaux quand l’horloge garde sa taille minimale :
-                        // à côté de l’horloge (écran large), ou en dessous (écran étroit, 12 pt d’écart).
                         PanelColumn(panel: openPanel, details: details,
-                                    autoDetails: (wide ? geo.size.height
-                                                       : geo.size.height - minClockHeight - 12)
-                                        >= settingsTab.panelsNeededHeight * panelsScale,
-                                    isExploring: isExploring, isTimeFixed: isTimeFixed,
                                     slot: slot, memory: $memory, exploration: $exploration,
                                     timeExploration: $timeExploration,
                                     timeZone: activePlace.timeZone ?? .current,
