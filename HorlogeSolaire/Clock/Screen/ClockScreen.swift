@@ -78,8 +78,8 @@ struct ClockScreen: View {
     @State private var titleVisible = false
     /// Minuterie qui efface le nom du slot après `titleHideDelay`.
     @State private var titleTask: Task<Void, Never>?
-    /// Panneau latéral ouvert, s’il y en a un.
-    @State private var openPanel: SidePanel?
+    /// Panneaux latéraux ouverts (Details, Settings), indépendants l’un de l’autre.
+    @State private var openPanels: Set<SidePanel> = []
     /// Barre d’état système visible (iOS et iPadOS). Elle suit les contrôles.
     @State private var statusBarShown = false
 
@@ -294,20 +294,19 @@ struct ClockScreen: View {
                                  dayOfMonth: dayOfMonth, weekday: weekday,
                                  look: look, slotID: slot.id, slotTitle: slot.displayTitle,
                                  dialOpacity: dialOpacity, slideEdge: slideEdge,
-                                 controlsShown: controlsShown, openPanel: openPanel,
+                                 controlsShown: controlsShown, openPanels: openPanels,
                                  showsChevrons: store.activeCount > 1,
                                  isExploring: isExploring || isTimeFixed,
                                  onTap: tapDial, onStep: go,
                                  onReveal: revealControls, onToggle: toggle)
                     }
-                    if let openPanel {
-                        PanelColumn(panel: openPanel, details: details,
+                    if !openPanels.isEmpty {
+                        PanelColumn(panels: openPanels, details: details,
                                     slot: slot, memory: $memory, exploration: $exploration,
                                     timeExploration: $timeExploration,
                                     timeZone: activePlace.timeZone ?? .current,
                                     settingsTab: $settingsTab,
-                                    onClose: { toggle(openPanel) })
-                            .id(openPanel)
+                                    onClose: { _ = closeOpenPanel() })
                             .frame(width: wide ? 300 : nil)
                             // Écran étroit : le panneau ne s’étire pas sur toute la largeur (libellés et
                             // interrupteurs resteraient trop éloignés sur un grand iPad).
@@ -369,7 +368,7 @@ struct ClockScreen: View {
                      previousSlot: { go(-1) },
                      toggleSettings: { toggle(.settings) },
                      toggleDetails: { toggle(.details) },
-                     isDetailsOpen: openPanel == .details)
+                     isDetailsOpen: openPanels.contains(.details))
     }
 
     /// Tap sur le cadran : masque l’interface si elle est affichée et montre le nom du slot.
@@ -378,34 +377,45 @@ struct ClockScreen: View {
         showTitle()
     }
 
-    /// Tap en dehors du cadran et des panneaux : ferme le panneau ouvert, sinon affiche l’interface.
+    /// Tap en dehors du cadran et des panneaux : ferme les panneaux ouverts, sinon affiche l’interface.
     private func tapOutside() {
-        if let openPanel {
-            toggle(openPanel)
-        } else {
+        if openPanels.isEmpty {
             revealControls()
+        } else {
+            closeAllPanels()
         }
     }
 
-    /// Touche Esc (Mac) : ferme le panneau ouvert. Renvoie faux s’il n’y en a pas.
+    /// Touche Esc (Mac) : ferme le panneau du dessus (Details, puis Settings). Renvoie faux s’il n’y en a pas.
     private func closeOpenPanel() -> Bool {
-        guard let openPanel else { return false }
-        toggle(openPanel)
+        guard let panel = [SidePanel.details, .settings].first(where: { openPanels.contains($0) }) else { return false }
+        toggle(panel)
         return true
     }
 
-    /// Ouvre le panneau demandé, ou le ferme s’il est déjà ouvert.
-    /// À l’ouverture, l’interface est affichée ; à la fermeture, elle disparaît aussitôt.
+    /// Ouvre le panneau demandé, ou le ferme s’il est déjà ouvert, sans toucher à l’autre.
+    /// À l’ouverture, l’interface est affichée ; quand le dernier panneau se ferme, elle disparaît aussitôt.
     private func toggle(_ panel: SidePanel) {
-        let isClosing = openPanel == panel
         withAnimation(.easeInOut(duration: 0.3)) {
-            openPanel = isClosing ? nil : panel
+            if openPanels.contains(panel) {
+                openPanels.remove(panel)
+            } else {
+                openPanels.insert(panel)
+            }
         }
-        if isClosing {
+        if openPanels.isEmpty {
             hideControls()
         } else {
             revealControls()
         }
+    }
+
+    /// Ferme tous les panneaux ouverts, et l’interface avec eux.
+    private func closeAllPanels() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            openPanels = []
+        }
+        hideControls()
     }
 
     /// step > 0 : slot actif suivant (la vue entre par la droite) ; step < 0 : précédent.
@@ -442,7 +452,7 @@ struct ClockScreen: View {
     private func hideControls() {
         hideTask?.cancel()
         controlsVisible = false
-        if openPanel == nil { statusBarShown = false }
+        if openPanels.isEmpty { statusBarShown = false }
     }
 
     /// Affiche le nom du slot puis l’efface après `titleHideDelay`.

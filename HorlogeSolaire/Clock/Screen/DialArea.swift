@@ -30,7 +30,7 @@ struct DialArea: View {
     /// Côté d’où arrive le prochain slot (animation de glissement).
     let slideEdge: Edge
     let controlsShown: Bool
-    let openPanel: SidePanel?
+    let openPanels: Set<SidePanel>
     let showsChevrons: Bool
     /// Une exploration (lieu ou temps) est active : le bouton ⓘ reste affiché.
     let isExploring: Bool
@@ -47,7 +47,7 @@ struct DialArea: View {
     init(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
          dayOfMonth: Int?, weekday: Int?, look: DialLook,
          slotID: String, slotTitle: String, dialOpacity: Double, slideEdge: Edge,
-         controlsShown: Bool, openPanel: SidePanel?, showsChevrons: Bool, isExploring: Bool,
+         controlsShown: Bool, openPanels: Set<SidePanel>, showsChevrons: Bool, isExploring: Bool,
          onTap: @escaping () -> Void, onStep: @escaping (Int) -> Void,
          onReveal: @escaping () -> Void, onToggle: @escaping (SidePanel) -> Void) {
         self.state = state
@@ -61,7 +61,7 @@ struct DialArea: View {
         self.dialOpacity = dialOpacity
         self.slideEdge = slideEdge
         self.controlsShown = controlsShown
-        self.openPanel = openPanel
+        self.openPanels = openPanels
         self.showsChevrons = showsChevrons
         self.isExploring = isExploring
         self.onTap = onTap
@@ -98,7 +98,7 @@ struct DialArea: View {
         }
         .overlay {
             SlotControls(isVisible: controlsShown,
-                         openPanel: openPanel,
+                         openPanels: openPanels,
                          showsChevrons: showsChevrons,
                          isExploring: isExploring,
                          onPrevious: { onReveal(); onStep(-1) },

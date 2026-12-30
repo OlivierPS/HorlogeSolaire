@@ -13,7 +13,8 @@ import SolarCore
 /// Details ne s’affiche que sur demande (bouton ⓘ), jamais automatiquement.
 /// La place de la colonne dans la mise en page (largeur, transition) est décidée par l’appelant.
 struct PanelColumn: View {
-    let panel: SidePanel
+    /// Les panneaux ouverts : Details (en haut) et/ou Settings.
+    let panels: Set<SidePanel>
     let details: TimeDetails
     /// Le slot affiché dans la fenêtre : c’est lui que les onglets Look et Display modifient.
     let slot: ClockSlot
@@ -27,11 +28,11 @@ struct PanelColumn: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if panel == .details {
+            if panels.contains(.details) {
                 DetailsPanel(details: details,
                              onClose: nil)
             }
-            if panel == .settings {
+            if panels.contains(.settings) {
                 SettingsPanel(slot: slot, memory: $memory, exploration: $exploration,
                               timeExploration: $timeExploration,
                               timeZone: timeZone,

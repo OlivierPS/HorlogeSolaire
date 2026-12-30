@@ -10,7 +10,7 @@ import SwiftUI
 
 struct SlotControls: View {
     let isVisible: Bool
-    let openPanel: SidePanel?
+    let openPanels: Set<SidePanel>
     /// Faux quand un seul cadran est actif : il n’y a plus de cadran voisin.
     var showsChevrons = true
     /// Vrai pendant une exploration (lieu ou temps) : le bouton ⓘ reste affiché et prend la couleur de l’exploration.
@@ -32,20 +32,20 @@ struct SlotControls: View {
             VStack {
                 HStack {
                     controlButton("info",
-                                  label: openPanel == .details ? "Hide Details" : "Show Details",
-                                  visible: isVisible || openPanel == .details || isExploring,
+                                  label: openPanels.contains(.details) ? "Hide Details" : "Show Details",
+                                  visible: isVisible || openPanels.contains(.details) || isExploring,
                                   tint: isExploring ? Palette.gold : Palette.ivory, action: onInfo)
                     Spacer()
                     controlButton("gearshape",
-                                  label: openPanel == .settings ? "Close settings" : "Settings",
-                                  visible: isVisible || openPanel == .settings, action: onSettings)
+                                  label: openPanels.contains(.settings) ? "Close settings" : "Settings",
+                                  visible: isVisible || openPanels.contains(.settings), action: onSettings)
                 }
                 Spacer()
             }
         }
         .padding(8)
         .animation(.easeInOut(duration: 0.25), value: isVisible)
-        .animation(.easeInOut(duration: 0.25), value: openPanel)
+        .animation(.easeInOut(duration: 0.25), value: openPanels)
         .animation(.easeInOut(duration: 0.25), value: isExploring)
     }
 
@@ -68,7 +68,7 @@ struct SlotControls: View {
 }
 
 #Preview {
-    SlotControls(isVisible: true, openPanel: nil,
+    SlotControls(isVisible: true, openPanels: [],
                  onPrevious: {}, onNext: {}, onSettings: {}, onInfo: {})
         .frame(width: 400, height: 300)
         .background(Palette.pageBackground)
