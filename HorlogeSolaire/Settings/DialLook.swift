@@ -30,10 +30,10 @@ struct DialLook: Equatable {
     var nightStart: NightStart = .sunriseSunset
 
     /// Options de mise en page transmises au calcul (voir `PlaceRecord.input`).
-    func layout(for dial: TimeType) -> DialLayout {
+    func layout(for timeType: TimeType) -> DialLayout {
         DialLayout(cycleHours: cycleHours,
-                   zeroPosition: dial.allowsZeroPositionChoice(cycleHours: cycleHours) ? zeroPosition : nil,
-                   minuteHand: dial.allowsTwoHandsChoice(cycleHours: cycleHours) && twoHands)
+                   zeroPosition: timeType.allowsZeroPositionChoice(cycleHours: cycleHours) ? zeroPosition : nil,
+                   minuteHand: timeType.allowsTwoHandsChoice(cycleHours: cycleHours) && twoHands)
     }
 
     /// Même chose pour un slot : la mise en page dépend de son type d’heure.

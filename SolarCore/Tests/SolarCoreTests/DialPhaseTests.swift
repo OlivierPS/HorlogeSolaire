@@ -20,15 +20,15 @@ import Testing
     }
 
     private func context(_ instant: Date, lat: Double? = DialPhaseTests.lat,
-                         dial: TimeType = .trueSolar) -> (ClockState, ClockInput) {
+                         timeType: TimeType = .trueSolar) -> (ClockState, ClockInput) {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: lat,
-                               timeZone: Self.london, timeType: dial)
+                               timeZone: Self.london, timeType: timeType)
         return (ClockCalculator.state(for: input), input)
     }
 
     private func phase(_ instant: Date, _ startsAt: NightStart, lat: Double? = DialPhaseTests.lat,
-                       dial: TimeType = .trueSolar) -> DialPhase? {
-        let (state, input) = context(instant, lat: lat, dial: dial)
+                       timeType: TimeType = .trueSolar) -> DialPhase? {
+        let (state, input) = context(instant, lat: lat, timeType: timeType)
         return DialPhase.resolve(state: state, input: input, startsAt: startsAt)
     }
 
@@ -42,12 +42,12 @@ import Testing
 
     @Test func sunriseAndSunsetEqualsTheGeometricDaytime() {
         let noon = trueNoon(month: 12, day: 14)
-        for dial in TimeType.allCases {
+        for timeType in TimeType.allCases {
             for k in -36...36 {
                 let instant = noon.addingTimeInterval(Double(k) * 1200)
-                let (state, _) = context(instant, dial: dial)
+                let (state, _) = context(instant, timeType: timeType)
                 let expected: DialPhase = state.isDaytime == true ? .day : .night
-                #expect(phase(instant, .sunriseSunset, dial: dial) == expected, "\(dial), k \(k)")
+                #expect(phase(instant, .sunriseSunset, timeType: timeType) == expected, "\(timeType), k \(k)")
             }
         }
     }
@@ -91,10 +91,10 @@ import Testing
         let h0 = SolarGeometry.hourAngleDeg(altDeg: SolarConstants.horizonDeg, latDeg: Self.lat, declRad: decl)
         let afterSunset = noon.addingTimeInterval(4 * h0 * 60 + 1800)
         for startsAt in NightStart.allCases {
-            #expect(phase(afterSunset, startsAt, dial: .latin) == .night, "\(startsAt)")
-            #expect(phase(noon, startsAt, dial: .latin) == .day, "\(startsAt)")
+            #expect(phase(afterSunset, startsAt, timeType: .latin) == .night, "\(startsAt)")
+            #expect(phase(noon, startsAt, timeType: .latin) == .day, "\(startsAt)")
         }
-        #expect(phase(afterSunset, .astronomical, dial: .trueSolar) == .day, "un solaire suit le réglage")
+        #expect(phase(afterSunset, .astronomical, timeType: .trueSolar) == .day, "un solaire suit le réglage")
     }
 
     @Test func noLatitudeGivesNoPhase() {

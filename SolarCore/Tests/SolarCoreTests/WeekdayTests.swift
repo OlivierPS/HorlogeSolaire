@@ -13,9 +13,9 @@ import Testing
     static let london = TimeZone(identifier: "Europe/London")!
     static let lat = 51.47722
 
-    private func weekday(_ instant: Date, _ dial: TimeType) -> Int {
+    private func weekday(_ instant: Date, _ timeType: TimeType) -> Int {
         let input = ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: Self.lat,
-                               timeZone: Self.london, timeType: dial)
+                               timeZone: Self.london, timeType: timeType)
         return ClockCalculator.weekday(for: ClockCalculator.state(for: input), input: input)
     }
 

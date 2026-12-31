@@ -40,16 +40,16 @@ private func angularDistance(_ a: Double, _ b: Double) -> Double {
 
     @Test func dialInitMatchesExplicitInput() {
         let t = trueNoon().addingTimeInterval(1_234)
-        for dial in TimeType.allCases {
+        for timeType in TimeType.allCases {
             let viaDial = ClockCalculator.state(for: ClockInput(
-                instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, timeType: dial))
+                instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london, timeType: timeType))
             let explicit = ClockCalculator.state(for: ClockInput(
                 instant: t, longitudeDeg: 0, latitudeDeg: Self.lat, timeZone: Self.london,
-                style: dial.style, solarMode: dial.solarMode,
-                usesLegalTime: dial.usesLegalTime, cycleHours: .twelve,
-                zeroPosition: dial == .latin ? .bottom : .top))
-            #expect(viaDial.hands == explicit.hands, "\(dial)")
-            #expect(viaDial.originDeg == explicit.originDeg, "\(dial)")
+                style: timeType.style, solarMode: timeType.solarMode,
+                usesLegalTime: timeType.usesLegalTime, cycleHours: .twelve,
+                zeroPosition: timeType == .latin ? .bottom : .top))
+            #expect(viaDial.hands == explicit.hands, "\(timeType)")
+            #expect(viaDial.originDeg == explicit.originDeg, "\(timeType)")
         }
     }
 

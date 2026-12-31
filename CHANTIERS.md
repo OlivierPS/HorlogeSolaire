@@ -91,7 +91,7 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
 - Catalogue de chaînes : retirer les clés devenues obsolètes du lieu par slot (« Back to home location », « Slot name », « Exploration: the clock shows this place in real time. Home location is unchanged. »).
 - `PlaceEntryZone.swift` est long (résultats, offre de ville, actions) : envisager de sortir la logique de l’offre et des résultats dans un type testable.
-- Vocabulaire restant : variables et paramètres `dial` qui contiennent un `TimeType` (aperçus de `Dial/`, tests), et commentaires qui parlent encore de « cadran » pour un type d’heure ou un slot. Un renommage d’identifiant ne change jamais une `rawValue`.
+- Vocabulaire restant : des commentaires parlent encore de « cadran » pour un type d’heure ou un slot. Un renommage d’identifiant ne change jamais une `rawValue`.
 
 ## 5. Tests et intégration continue
 

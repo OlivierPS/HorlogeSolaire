@@ -6,7 +6,7 @@ Le code et ses commentaires sont en français ; les textes de l’interface sont
 
 La version 1 n’a jamais été publiée : la branche `v2` est une évolution de l’app, non une migration. Le code ne garde donc aucune compatibilité avec d’anciens formats de réglages : les trois migrations et les lecteurs « par type d’heure » ont été retirés (voir « Nettoyage du code » dans [CHANTIERS.md](CHANTIERS.md) pour ce qui reste à examiner).
 
-Vocabulaire : le [Lexique](Architecture/glossary.md) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code, un `TimeType` s’appelle `timeType` (étiquette, variable) et un slot `slot` ; les noms en `Dial` (`DialView`, `DialPainter`, `DialLayout`, `DialPhase`, `DialArea`) désignent l’objet qu’on lit. Restent quelques exceptions : des variables d’aperçus et de tests, et des commentaires (voir « Nettoyage du code » dans [CHANTIERS.md](CHANTIERS.md)).
+Vocabulaire : le [Lexique](Architecture/glossary.md) fixe le sens des mots *Dial*, *Time type*, *Slot*, etc. Dans le code, un `TimeType` s’appelle `timeType` (étiquette, variable) et un slot `slot` ; les noms en `Dial` (`DialView`, `DialPainter`, `DialLayout`, `DialPhase`, `DialArea`) désignent l’objet qu’on lit. Reste une exception : des commentaires (voir « Nettoyage du code » dans [CHANTIERS.md](CHANTIERS.md)).
 
 Le document est réparti en plusieurs fichiers, dans `Architecture/` (table « Documents » plus bas), pour rester lisible et de taille raisonnable.
 

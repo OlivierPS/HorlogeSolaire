@@ -41,14 +41,14 @@ import SolarCore
 /// Réglage visuel de la largeur des repères d’heure d’un cadran de 24 h (`TickMetrics.hourWidth24`).
 private struct TickWidthTuner: View {
     @State private var width = TickMetrics.standard.hourWidth24
-    @State private var dial = TimeType.trueSolar
+    @State private var timeType = TimeType.trueSolar
 
     var body: some View {
         VStack(spacing: 12) {
-            makeDial(dial, layout: DialLayout(cycleHours: .twentyFour),
+            makeDial(timeType, layout: DialLayout(cycleHours: .twentyFour),
                      metrics: TickMetrics(hourWidth24: width))
                 .frame(width: 440, height: 440)
-            Picker("Dial", selection: $dial) {
+            Picker("Dial", selection: $timeType) {
                 Text("Solar").tag(TimeType.trueSolar)
                 Text("Latin").tag(TimeType.latin)
             }
@@ -70,23 +70,23 @@ private struct TickWidthTuner: View {
 }
 
 @MainActor
-private func preview24(_ dial: TimeType, layout: DialLayout) -> some View {
-    makeDial(dial, layout: layout)
+private func preview24(_ timeType: TimeType, layout: DialLayout) -> some View {
+    makeDial(timeType, layout: layout)
         .padding(24)
         .frame(width: 480, height: 480)
         .background(Palette.pageBackground)
 }
 
 @MainActor
-private func makeDial(_ dial: TimeType, layout: DialLayout,
+private func makeDial(_ timeType: TimeType, layout: DialLayout,
                       metrics: TickMetrics = .standard) -> DialView {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
-                           timeZone: place.timeZone ?? .gmt, timeType: dial, layout: layout)
+                           timeZone: place.timeZone ?? .gmt, timeType: timeType, layout: layout)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
-    let isLatin = dial == .latin
+    let isLatin = timeType == .latin
     return DialView(state: state, ring: ring, dayNight: .symbol,
                     dayOfMonth: isLatin ? nil : ClockCalculator.dayOfMonth(for: state, input: input),
                     weekday: isLatin ? nil : ClockCalculator.weekday(for: state, input: input),

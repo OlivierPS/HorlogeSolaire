@@ -8,7 +8,7 @@ struct DialSnapshotTests {
 
     /// Instantané de démonstration : cadran légal, 12 h, clair, 10:09:36 (heure légale de Zurich).
     @Test func legal12hLight() throws {
-        let image = try #require(DialSnapshot.render(dial: .legal))
+        let image = try #require(DialSnapshot.render(timeType: .legal))
         DialSnapshot.assertMatches(image, named: "legal-12h-light")
     }
 
@@ -32,7 +32,7 @@ struct DialSnapshotTests {
     /// Anneau à pleine opacité : 60 minutes après le début de l’heure dorée du soir.
     @Test func legalDusk12hLight() throws {
         let instant = try eveningInstant(minutesFromStart: 60)
-        let image = try #require(DialSnapshot.render(dial: .legal, instant: instant,
+        let image = try #require(DialSnapshot.render(timeType: .legal, instant: instant,
                                                      ringConfig: Self.duskRing))
         DialSnapshot.assertMatches(image, named: "legal-dusk-12h-light")
     }
@@ -40,7 +40,7 @@ struct DialSnapshotTests {
     /// Anneau en fondu : 15 minutes avant le début de l’heure dorée, soit à mi-fondu (fondu de 30 min).
     @Test func legalDuskFade12hLight() throws {
         let instant = try eveningInstant(minutesFromStart: -15)
-        let image = try #require(DialSnapshot.render(dial: .legal, instant: instant,
+        let image = try #require(DialSnapshot.render(timeType: .legal, instant: instant,
                                                      ringConfig: Self.duskRing))
         DialSnapshot.assertMatches(image, named: "legal-dusk-fade-12h-light")
     }

@@ -25,10 +25,10 @@ import Testing
         civilToInstant(year: 2026, month: 12, day: 13, hour: 12, minute: 0, timeZone: Self.london)
     }
 
-    private func make(_ dial: TimeType, instant: Date, config: SkyRingConfig,
+    private func make(_ timeType: TimeType, instant: Date, config: SkyRingConfig,
                       exploring: Bool = false) -> (ClockState, SkyRing) {
         let input = ClockInput(instant: instant, longitudeDeg: Self.lon, latitudeDeg: Self.lat,
-                               timeZone: Self.london, timeType: dial)
+                               timeZone: Self.london, timeType: timeType)
         let state = ClockCalculator.state(for: input)
         return (state, SkyRingCalculator.ring(for: state, input: input, config: config, isExploring: exploring))
     }

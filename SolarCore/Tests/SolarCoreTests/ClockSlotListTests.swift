@@ -303,14 +303,14 @@ import Testing
     /// La navigation des quatre slots d’origine doit donner exactement les mêmes résultats, pour toutes
     /// les combinaisons de slots désactivés.
     @Test func navigationMatchesTheOriginalDialsBehaviour() throws {
-        func legacyStep(from dial: TimeType, disabled: Set<TimeType>, by direction: Int) -> TimeType {
+        func legacyStep(from timeType: TimeType, disabled: Set<TimeType>, by direction: Int) -> TimeType {
             let all = TimeType.allCases
-            guard var index = all.firstIndex(of: dial) else { return dial }
+            guard var index = all.firstIndex(of: timeType) else { return timeType }
             for _ in all.indices {
                 index = (index + direction + all.count) % all.count
                 if !disabled.contains(all[index]) { return all[index] }
             }
-            return dial
+            return timeType
         }
         let all = TimeType.allCases
         let base = ClockSlotList.initial().slots

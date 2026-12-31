@@ -10,15 +10,15 @@ import Testing
 @testable import SolarCore
 
 @Suite struct DialLayoutTests {
-    private func resolved(_ dial: TimeType, _ layout: DialLayout) -> ZeroPosition {
+    private func resolved(_ timeType: TimeType, _ layout: DialLayout) -> ZeroPosition {
         ClockInput(instant: Date(timeIntervalSince1970: 0), longitudeDeg: 0, latitudeDeg: 51,
-                   timeZone: .gmt, timeType: dial, layout: layout).resolvedZeroPosition
+                   timeZone: .gmt, timeType: timeType, layout: layout).resolvedZeroPosition
     }
 
     @Test func zeroPositionIsAChoiceOnlyWhereItMakesSense() {
-        for dial in [TimeType.trueSolar, .meanSolar, .legal] {
-            #expect(dial.allowsZeroPositionChoice(cycleHours: .twelve) == false, "\(dial) 12 h")
-            #expect(dial.allowsZeroPositionChoice(cycleHours: .twentyFour), "\(dial) 24 h")
+        for timeType in [TimeType.trueSolar, .meanSolar, .legal] {
+            #expect(timeType.allowsZeroPositionChoice(cycleHours: .twelve) == false, "\(timeType) 12 h")
+            #expect(timeType.allowsZeroPositionChoice(cycleHours: .twentyFour), "\(timeType) 24 h")
         }
         #expect(TimeType.latin.allowsZeroPositionChoice(cycleHours: .twelve))
         #expect(TimeType.latin.allowsZeroPositionChoice(cycleHours: .twentyFour) == false)
@@ -37,9 +37,9 @@ import Testing
         #expect(resolved(.latin, DialLayout(cycleHours: .twentyFour, zeroPosition: .top)) == .left)
     }
     @Test func twoHandsIsAChoiceOnlyOnSolarTwentyFourHourDials() {
-        for dial in [TimeType.trueSolar, .meanSolar, .legal] {
-            #expect(dial.allowsTwoHandsChoice(cycleHours: .twentyFour), "\(dial) 24 h")
-            #expect(dial.allowsTwoHandsChoice(cycleHours: .twelve) == false, "\(dial) 12 h")
+        for timeType in [TimeType.trueSolar, .meanSolar, .legal] {
+            #expect(timeType.allowsTwoHandsChoice(cycleHours: .twentyFour), "\(timeType) 24 h")
+            #expect(timeType.allowsTwoHandsChoice(cycleHours: .twelve) == false, "\(timeType) 12 h")
         }
         #expect(TimeType.latin.allowsTwoHandsChoice(cycleHours: .twentyFour) == false)
         #expect(TimeType.latin.allowsTwoHandsChoice(cycleHours: .twelve) == false)

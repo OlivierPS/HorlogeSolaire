@@ -27,9 +27,9 @@ import Testing
         return 4 * h0 * 60
     }
 
-    private func input(_ instant: Date, dial: TimeType = .latin, layout: DialLayout) -> ClockInput {
+    private func input(_ instant: Date, timeType: TimeType = .latin, layout: DialLayout) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: Self.lat,
-                   timeZone: Self.london, timeType: dial, layout: layout)
+                   timeZone: Self.london, timeType: timeType, layout: layout)
     }
 
     private func state(_ instant: Date) -> ClockState {
@@ -72,7 +72,7 @@ import Testing
 
     @Test func switchingIsIgnoredWhereItIsNotALatinTwelveHourChoice() {
         let noon = trueNoon()
-        let solar = ClockCalculator.state(for: input(noon, dial: .trueSolar, layout: layout))
+        let solar = ClockCalculator.state(for: input(noon, timeType: .trueSolar, layout: layout))
         #expect(solar.originDeg == 0, "solaire de 12 h : 12 en haut")
         let latin24 = ClockCalculator.state(
             for: input(noon, layout: DialLayout(cycleHours: .twentyFour, zeroPosition: .switching)))

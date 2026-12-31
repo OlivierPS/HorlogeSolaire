@@ -16,15 +16,15 @@ import Testing
     /// 2026-12-14 12:00 UTC.
     private let instant = Date(timeIntervalSince1970: 1_797_249_600)
 
-    private func makeInput(dial: TimeType, latitude: Double? = SkyStripTests.lat) -> ClockInput {
+    private func makeInput(timeType: TimeType, latitude: Double? = SkyStripTests.lat) -> ClockInput {
         ClockInput(instant: instant, longitudeDeg: 0, latitudeDeg: latitude,
-                   timeZone: TimeZone(identifier: "Europe/London")!, timeType: dial)
+                   timeZone: TimeZone(identifier: "Europe/London")!, timeType: timeType)
     }
 
     /// La bande est toujours complète : heure dorée et trois crépuscules, la nuit sous −18°.
     /// Les seuils sont recalculés ici à partir de l’altitude du Soleil, sans passer par `SkyZones`.
     @Test func zonesFollowTheTrueAltitudeThresholds() throws {
-        let input = makeInput(dial: .trueSolar)
+        let input = makeInput(timeType: .trueSolar)
         let state = ClockCalculator.state(for: input)
         let strip = try #require(SkyStripCalculator.strip(for: state, input: input))
         #expect(strip.zones.count == 144)
@@ -52,7 +52,7 @@ import Testing
     }
 
     @Test func zonesMatchReferenceAtGreenwich() throws {
-        let input = makeInput(dial: .trueSolar)
+        let input = makeInput(timeType: .trueSolar)
         let state = ClockCalculator.state(for: input)
         let strip = try #require(SkyStripCalculator.strip(for: state, input: input))
         let expected: [(ClosedRange<Int>, SkyZone)] = [
@@ -76,7 +76,7 @@ import Testing
     }
 
     @Test func latinMarksSpanSunriseToSunset() throws {
-        let input = makeInput(dial: .trueSolar)
+        let input = makeInput(timeType: .trueSolar)
         let state = ClockCalculator.state(for: input)
         let strip = try #require(SkyStripCalculator.strip(for: state, input: input))
         #expect(strip.dayMarks.count == 13)
@@ -90,8 +90,8 @@ import Testing
     }
 
     @Test func cursorFollowsShownTime() throws {
-        for dial in [TimeType.trueSolar, .legal] {
-            let input = makeInput(dial: dial)
+        for timeType in [TimeType.trueSolar, .legal] {
+            let input = makeInput(timeType: timeType)
             let state = ClockCalculator.state(for: input)
             let strip = try #require(SkyStripCalculator.strip(for: state, input: input))
             #expect(abs(strip.cursor - state.shownSeconds / 240) < 1e-6)
@@ -99,7 +99,7 @@ import Testing
     }
 
     @Test func noLatitudeGivesNoStrip() {
-        let input = makeInput(dial: .trueSolar, latitude: nil)
+        let input = makeInput(timeType: .trueSolar, latitude: nil)
         let state = ClockCalculator.state(for: input)
         #expect(SkyStripCalculator.strip(for: state, input: input) == nil)
     }

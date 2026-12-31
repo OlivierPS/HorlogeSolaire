@@ -29,12 +29,12 @@ import Testing
         return 4 * h0 * 60
     }
 
-    private func make(_ instant: Date, dial: TimeType = .trueSolar, layout: DialLayout = DialLayout(),
+    private func make(_ instant: Date, timeType: TimeType = .trueSolar, layout: DialLayout = DialLayout(),
                       lat: Double = SkyRingConfigRingTests.lat, lon: Double = 0,
                       timeZone: TimeZone = SkyRingConfigRingTests.london,
                       config: SkyRingConfig, fixed: Bool = false) -> (ClockState, SkyRing) {
         let input = ClockInput(instant: instant, longitudeDeg: lon, latitudeDeg: lat,
-                               timeZone: timeZone, timeType: dial, layout: layout)
+                               timeZone: timeZone, timeType: timeType, layout: layout)
         let state = ClockCalculator.state(for: input)
         return (state, SkyRingCalculator.ring(for: state, input: input, config: config, isExploring: fixed))
     }
@@ -129,7 +129,7 @@ import Testing
         let cadiz = (lat: 36.5271, lon: -6.2886)
         let afternoon = civilToInstant(year: 2026, month: 6, day: 21, hour: 14, minute: 0,
                                        timeZone: Self.madrid)
-        let pm = make(afternoon, dial: .legal, lat: cadiz.lat, lon: cadiz.lon,
+        let pm = make(afternoon, timeType: .legal, lat: cadiz.lat, lon: cadiz.lon,
                       timeZone: Self.madrid, config: Self.everything)
         #expect(pm.0.originDeg == 0)
         #expect(pm.1.zones[300] != nil, "22:00 légales : après le coucher")
@@ -137,7 +137,7 @@ import Testing
 
         let morning = civilToInstant(year: 2026, month: 6, day: 21, hour: 10, minute: 0,
                                      timeZone: Self.madrid)
-        let am = make(morning, dial: .legal, lat: cadiz.lat, lon: cadiz.lon,
+        let am = make(morning, timeType: .legal, lat: cadiz.lat, lon: cadiz.lon,
                       timeZone: Self.madrid, config: Self.everything)
         #expect(am.1.zones[210] != nil, "07:00 légales : autour du lever")
         #expect(am.1.zones[300] == nil, "10:00 légales : plein jour")
@@ -151,13 +151,13 @@ import Testing
 
         let before = civilToInstant(year: 2026, month: 6, day: 21, hour: 23, minute: 50,
                                     timeZone: Self.zurich)
-        let beforeRing = make(before, dial: .legal, lat: lausanne.lat, lon: lausanne.lon,
+        let beforeRing = make(before, timeType: .legal, lat: lausanne.lat, lon: lausanne.lon,
                               timeZone: Self.zurich, config: near).1
         #expect(beforeRing.zones[355] != nil, "23:50 : le crépuscule est en cours")
 
         let after = civilToInstant(year: 2026, month: 6, day: 22, hour: 0, minute: 10,
                                    timeZone: Self.zurich)
-        let afterRing = make(after, dial: .legal, lat: lausanne.lat, lon: lausanne.lon,
+        let afterRing = make(after, timeType: .legal, lat: lausanne.lat, lon: lausanne.lon,
                              timeZone: Self.zurich, config: near).1
         #expect(afterRing.zones[1] != nil, "00:03 : la fin du crépuscule du soir")
         #expect(afterRing.zones[85] == nil, "02:50 : l’aube n’est pas la zone active")
@@ -211,19 +211,19 @@ import Testing
 
     @Test func switchingShowsOnlyGoldenHoursByDay() {
         let noon = trueNoon(month: 12, day: 14)
-        let day = make(noon.addingTimeInterval(1800), dial: .latin, layout: switching,
+        let day = make(noon.addingTimeInterval(1800), timeType: .latin, layout: switching,
                        config: Self.everything).1.zones.compactMap { $0 }
         #expect(!day.isEmpty)
         #expect(day.allSatisfy { $0 == .gold })
 
         let noGold = SkyRingConfig(visibility: .always, showsGoldenHour: false, upTo: .astronomical)
-        let none = make(noon.addingTimeInterval(1800), dial: .latin, layout: switching, config: noGold).1
+        let none = make(noon.addingTimeInterval(1800), timeType: .latin, layout: switching, config: noGold).1
         #expect(isEmpty(none), "le jour, sans heure dorée : rien")
     }
 
     @Test func switchingShowsOnlyTwilightsByNight() {
         let noon = trueNoon(month: 12, day: 14)
-        let night = make(noon.addingTimeInterval(12 * 3600 + 1800), dial: .latin, layout: switching,
+        let night = make(noon.addingTimeInterval(12 * 3600 + 1800), timeType: .latin, layout: switching,
                          config: Self.everything).1.zones.compactMap { $0 }
         #expect(!night.isEmpty)
         #expect(night.allSatisfy { [SkyZone.civil, .naut, .astro].contains($0) })
@@ -234,12 +234,12 @@ import Testing
         let half = halfDaySeconds(lat: Self.lat, noon: noon)
         let near = SkyRingConfig(visibility: .nearTwilight, upTo: .astronomical)
 
-        let beforeSunset = make(noon.addingTimeInterval(half - 600), dial: .latin, layout: switching,
+        let beforeSunset = make(noon.addingTimeInterval(half - 600), timeType: .latin, layout: switching,
                                 config: near).1.zones.compactMap { $0 }
         #expect(!beforeSunset.isEmpty)
         #expect(beforeSunset.allSatisfy { $0 == .gold }, "Soleil levé : heure dorée seule")
 
-        let afterSunset = make(noon.addingTimeInterval(half + 600), dial: .latin, layout: switching,
+        let afterSunset = make(noon.addingTimeInterval(half + 600), timeType: .latin, layout: switching,
                                config: near).1.zones.compactMap { $0 }
         #expect(!afterSunset.isEmpty)
         #expect(afterSunset.allSatisfy { [SkyZone.civil, .naut, .astro].contains($0) },

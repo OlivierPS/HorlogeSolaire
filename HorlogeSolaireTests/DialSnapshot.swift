@@ -48,7 +48,7 @@ enum DialSnapshot {
 
     // MARK: Rendu
 
-    static func render(dial: TimeType,
+    static func render(timeType: TimeType,
                        layout: DialLayout = DialLayout(),
                        instant: Date = Fixture.instant,
                        ringConfig: SkyRingConfig = SkyRingConfig(visibility: .always),
@@ -60,7 +60,7 @@ enum DialSnapshot {
                        scale: CGFloat = 2) -> CGImage? {
         let input = ClockInput(instant: instant, longitudeDeg: Fixture.longitudeDeg,
                                latitudeDeg: Fixture.latitudeDeg, timeZone: Fixture.timeZone,
-                               timeType: dial, layout: layout)
+                               timeType: timeType, layout: layout)
         let state = ClockCalculator.state(for: input)
         let ring = SkyRingCalculator.frame(for: state, input: input, config: ringConfig,
                                            isExploring: false).fadedRing

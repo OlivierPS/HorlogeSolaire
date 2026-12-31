@@ -50,9 +50,9 @@ struct DialDisplay: OptionSet, Hashable {
     /// Réglages d’un premier lancement (aucun réglage antérieur).
     /// Le lieu et l’heure légale expliquent d’emblée le point de départ (Greenwich) ;
     /// la lecture numérique aide à déchiffrer les heures latines.
-    static func firstLaunch(for dial: TimeType) -> DialDisplay {
+    static func firstLaunch(for timeType: TimeType) -> DialDisplay {
         var options: DialDisplay = [.place, .legalTime, .condition, .secondHand]
-        switch dial {
+        switch timeType {
         case .latin:
             options.insert(.readout)
             options.dateLine = .weekdayDayMonth

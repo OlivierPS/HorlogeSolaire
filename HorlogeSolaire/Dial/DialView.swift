@@ -414,10 +414,10 @@ private extension SRGBColor {
 }
 
 @MainActor
-private func previewDial(_ dial: TimeType, hands: HandStyle) -> some View {
+private func previewDial(_ timeType: TimeType, hands: HandStyle) -> some View {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
-                           timeZone: place.timeZone ?? .gmt, timeType: dial)
+                           timeZone: place.timeZone ?? .gmt, timeType: timeType)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
