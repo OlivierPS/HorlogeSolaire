@@ -363,7 +363,7 @@ nonisolated struct ClassicDesign: DialDesign {
     }
 
     /// SVG : M2 -9 A9 9 0 0 0 2 9 A12 12 0 0 1 2 -9 Z, reconstruit par points.
-    private static func moonPath() -> Path {
+    static func moonPath() -> Path {
         var path = Path()
         let steps = 32
         path.move(to: CGPoint(x: 2, y: -9))

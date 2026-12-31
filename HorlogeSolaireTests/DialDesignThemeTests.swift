@@ -55,7 +55,7 @@ struct DialDesignThemeTests {
     }
 
     @Test func classicDesignsKeepTheirSecondHandAndDateWindows() {
-        for design in DialDesignCatalog.designs {
+        for design in DialDesignCatalog.designs where design.id.hasPrefix("classic") {
             #expect(design.capabilities.hasSecondHand, "\(design.id)")
             #expect(design.capabilities.hasDateWindows, "\(design.id)")
         }

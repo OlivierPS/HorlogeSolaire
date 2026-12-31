@@ -239,7 +239,7 @@ private struct LookEditor: View {
                 $0 != .background || hasNightVariant
             }
             if dayNight == .background && !hasNightVariant {
-                Text("This design has no night variant.")
+                Text("This design has no night dial.")
                     .font(.footnote)
                     .foregroundStyle(Palette.textDim)
             }
@@ -329,7 +329,7 @@ private extension DayNightStyle {
     var title: LocalizedStringKey {
         switch self {
         case .symbol: "Symbol"
-        case .background: "Background"
+        case .background: "Night dial"
         case .off: "Off"
         }
     }

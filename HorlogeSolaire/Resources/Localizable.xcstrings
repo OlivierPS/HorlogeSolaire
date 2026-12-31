@@ -253,6 +253,7 @@
       }
     },
     "Background" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -1038,6 +1039,9 @@
         }
       }
     },
+    "Long" : {
+
+    },
     "Longitude" : {
       "localizations" : {
         "fr" : {
@@ -1268,6 +1272,9 @@
         }
       }
     },
+    "Night dial" : {
+
+    },
     "Night starts at" : {
       "localizations" : {
         "fr" : {
@@ -1297,6 +1304,9 @@
           }
         }
       }
+    },
+    "Noon" : {
+
     },
     "Number of hands" : {
       "localizations" : {
@@ -1433,6 +1443,9 @@
           }
         }
       }
+    },
+    "Regular" : {
+
     },
     "Remove" : {
       "localizations" : {
@@ -1902,7 +1915,11 @@
         }
       }
     },
+    "This design has no night dial." : {
+
+    },
     "This design has no night variant." : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

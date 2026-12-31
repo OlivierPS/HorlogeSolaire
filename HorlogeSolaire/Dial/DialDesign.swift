@@ -43,7 +43,7 @@ nonisolated extension DialDesign {
 /// Le catalogue des designs. Léger : un manifeste en mémoire ; un design qui aurait des ressources lourdes
 /// (images) les chargerait à la demande, pas ici.
 nonisolated enum DialDesignCatalog {
-    static let designs: [any DialDesign] = [ClassicDesign(style: .light), ClassicDesign(style: .dark)]
+    static let designs: [any DialDesign] = [ClassicDesign(style: .light), ClassicDesign(style: .dark), NoonDesign()]
 
     /// Le design de repli : celui d’un identifiant inconnu, et le défaut d’un nouveau slot.
     static let fallbackID = ClockSlot.defaultDesignID

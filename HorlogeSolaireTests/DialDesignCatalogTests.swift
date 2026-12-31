@@ -52,8 +52,8 @@ struct DialDesignCatalogTests {
         #expect(DialDesignCatalog.design(id: "classic01").capabilities.hasNightVariant == false)
     }
 
-    @Test func classic01IsInTheCatalog() {
-        #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01"])
+    @Test func theCatalogListsTheDesignsInMenuOrder() {
+        #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01", "noon00"])
     }
 
     @Test func everyDesignHasHandSetsWithAUniqueDefault() {
@@ -77,7 +77,7 @@ struct DialDesignCatalogTests {
     }
 
     @Test func classicDesignsOfferDauphineThenBreguet() {
-        for design in DialDesignCatalog.designs {
+        for design in DialDesignCatalog.designs where design.id.hasPrefix("classic") {
             #expect(design.handSets.map { $0.id } == ["dauphine", "breguet"], "\(design.id)")
             #expect(design.defaultHandsID == "dauphine", "\(design.id)")
             #expect(design.handSets.allSatisfy { HandStyle(rawValue: $0.id) != nil }, "\(design.id)")
@@ -88,7 +88,9 @@ struct DialDesignCatalogTests {
         for type in TimeType.allCases {
             for cycle in CycleHours.allCases {
                 let ids = DialDesignCatalog.designIDs(supporting: type, cycleHours: cycle)
-                #expect(ids == ["classic00", "classic01"], "\(type), \(cycle)")
+                let expected = type == .latin || cycle == .twentyFour
+                    ? ["classic00", "classic01"] : ["classic00", "classic01", "noon00"]
+                #expect(ids == expected, "\(type), \(cycle)")
             }
         }
     }
