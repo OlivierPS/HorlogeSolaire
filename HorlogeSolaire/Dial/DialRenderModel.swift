@@ -1,0 +1,27 @@
+//
+//  DialRenderModel.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 31.12.2026.
+//
+
+import SwiftUI
+import SolarCore
+
+/// Tout ce que le dessin d’un cadran lit, réuni et résolu une fois par image : le quoi et le quand (`state`,
+/// `ring`, quantième et jour de la semaine), et ce qui sert à le dessiner (thème, aiguilles, métriques).
+/// C’est ce que recevra un design (voir CHANTIERS.md, « Designs : moteur »).
+nonisolated struct DialRenderModel {
+    let state: ClockState
+    let ring: SkyRing
+    let dayNight: DayNightStyle
+    /// Phase jour/nuit à afficher ; nil sans latitude (le jour est alors supposé, sans teinte).
+    let isDaytime: Bool?
+    let theme: DialTheme
+    let dayOfMonth: Int?
+    let weekday: Int?
+    let handStyle: HandStyle
+    let tickMetrics: TickMetrics
+    /// « Differentiate Without Color » : traits aux frontières de l’anneau.
+    let separators: Bool
+}

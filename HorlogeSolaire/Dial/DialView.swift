@@ -26,18 +26,19 @@ struct DialView: View {
 
     var body: some View {
         let isDaytime = phase?.isDay ?? state.isDaytime
-        // Le thème est résolu ici aussi : la trotteuse en reprend la couleur (acier bleui).
-        let theme = DialTheme.resolve(background: background, dayNight: dayNight,
-                                      isDaytime: isDaytime)
+        // Le thème est résolu une seule fois : le dessin et la trotteuse (acier bleui) le partagent.
+        let model = DialRenderModel(
+            state: state, ring: ring, dayNight: dayNight, isDaytime: isDaytime,
+            theme: DialTheme.resolve(background: background, dayNight: dayNight, isDaytime: isDaytime),
+            dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
+            tickMetrics: tickMetrics, separators: differentiateWithoutColor)
+        let theme = model.theme
         ZStack {
             Canvas { context, size in
                 let scale = min(size.width, size.height) / 400
                 context.translateBy(x: size.width / 2, y: size.height / 2)
                 context.scaleBy(x: scale, y: scale)
-                DialPainter.draw(into: &context, state: state, ring: ring,
-                                 dayNight: dayNight, background: background, isDaytime: isDaytime,
-                                 dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
-                                 separators: differentiateWithoutColor, tickMetrics: tickMetrics)
+                DialPainter.draw(into: &context, model: model)
             }
             switch secondHand {
             case .hidden: EmptyView()
@@ -52,12 +53,11 @@ struct DialView: View {
 private enum DialPainter {
     static let roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
-    static func draw(into context: inout GraphicsContext, state: ClockState,
-                     ring: SkyRing, dayNight: DayNightStyle, background: DialBackground,
-                     isDaytime: Bool?, dayOfMonth: Int?, weekday: Int?, handStyle: HandStyle,
-                     separators: Bool, tickMetrics: TickMetrics) {
-        let theme = DialTheme.resolve(background: background, dayNight: dayNight,
-                                      isDaytime: isDaytime)
+    static func draw(into context: inout GraphicsContext, model: DialRenderModel) {
+        let state = model.state, ring = model.ring, dayNight = model.dayNight
+        let isDaytime = model.isDaytime, theme = model.theme
+        let dayOfMonth = model.dayOfMonth, weekday = model.weekday
+        let handStyle = model.handStyle, separators = model.separators, tickMetrics = model.tickMetrics
         drawBezelAndFace(&context, theme: theme)
         if let tint = theme.dayTint {
             context.fill(circle(184), with: .color(tint))

@@ -2,7 +2,7 @@
 
 [← Sommaire de l’architecture](../ARCHITECTURE.md)
 
-`DialView` est un `Canvas` sur un repère de 400 unités ; `DialPainter.draw` dessine, dans cet ordre : lunette et fond, teinte du jour, filets (12 h seulement, sauf `showsRulesOn24Hour`), anneau du ciel, séparateurs (mode « Differentiate Without Color »), graduations, chiffres, fenêtres du jour de la semaine et du quantième, symbole jour/nuit, aiguilles, pivot. La trotteuse est une vue séparée, au-dessus (`SecondHandView`).
+`DialView` est un `Canvas` sur un repère de 400 unités. Il réunit ce que le dessin lit dans un `DialRenderModel` (état, anneau, thème résolu une fois, phase jour/nuit, quantième, jour de la semaine, aiguilles, métriques) ; `DialPainter.draw(into:model:)` dessine, dans cet ordre : lunette et fond, teinte du jour, filets (12 h seulement, sauf `showsRulesOn24Hour`), anneau du ciel, séparateurs (mode « Differentiate Without Color »), graduations, chiffres, fenêtres du jour de la semaine et du quantième, symbole jour/nuit, aiguilles, pivot. La trotteuse est une vue séparée, au-dessus (`SecondHandView`).
 
 Graduations par heure (`tickScale`) : 12 h, 5 (solaire) ou 10 (latin) ; 24 h, 6 (solaire) ou 4 (latin) ; 24 h à deux aiguilles, une piste de 60 minutes avec un repère toutes les 5 minutes (la petite aiguille se lit sur les chiffres). Ces échelles dépendent aujourd’hui du type d’heure ; avec les designs de la version 2, elles relèveront du design.
 
