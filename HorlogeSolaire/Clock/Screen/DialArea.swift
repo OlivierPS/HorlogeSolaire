@@ -75,8 +75,10 @@ struct DialArea: View {
             let side = max(0, min(geo.size.width, geo.size.height))
             ZStack {
                 DialView(state: state, ring: ring, dayNight: look.dayNight,
-                         background: look.dialBackground, handStyle: look.handStyle,
-                         secondHand: secondHand, dayOfMonth: dayOfMonth, weekday: weekday)
+                         handStyle: look.handStyle, secondHand: secondHand,
+                         dayOfMonth: dayOfMonth, weekday: weekday,
+                         // Passerelle provisoire, jusqu’à ce que le slot choisisse son design.
+                         designID: look.dialBackground == .dark ? "classic01" : "classic00")
                     .opacity(dialOpacity)
                     .id(slotID)
                     // Changement de slot : glissement, ou simple fondu si Reduce Motion est actif.

@@ -8,12 +8,27 @@
 import SwiftUI
 import SolarCore
 
-/// Le design `classic00` : lunette dorée, fond « blanc horlogerie » ou sombre, graduations, chiffres, fenêtres de date,
+/// Les designs `classic00` (clair, avec variante nuit) et `classic01` (foncé) : lunette dorée, fond « blanc horlogerie » ou sombre, graduations, chiffres, fenêtres de date,
 /// symbole jour/nuit et aiguilles. Il dessine ce que contient un `DialRenderModel`, dans l’ordre décrit par
 /// `Architecture/drawing.md`.
 nonisolated struct ClassicDesign: DialDesign {
-    let id = "classic00"
-    let capabilities = DialCapabilities(hasNightVariant: true)
+    enum Style: Sendable { case light, dark }
+
+    let style: Style
+
+    var id: String { style == .light ? "classic00" : "classic01" }
+
+    /// Le clair a une variante nuit (le thème sombre) ; le foncé n’en a pas.
+    var capabilities: DialCapabilities { DialCapabilities(hasNightVariant: style == .light) }
+
+    /// Clair : le thème clair, et le sombre la nuit avec l’indicateur « Background ». Foncé : toujours le sombre.
+    /// Sans latitude (`isDaytime == nil`), le jour est supposé.
+    func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme {
+        switch style {
+        case .light: dayNight == .background && isDaytime == false ? .dark : .light
+        case .dark: .dark
+        }
+    }
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
         Self.paint(into: &context, model: model)
@@ -27,9 +42,6 @@ nonisolated struct ClassicDesign: DialDesign {
         let dayOfMonth = model.dayOfMonth, weekday = model.weekday
         let handStyle = model.handStyle, separators = model.separators, tickMetrics = model.tickMetrics
         drawBezelAndFace(&context, theme: theme)
-        if let tint = theme.dayTint {
-            context.fill(circle(184), with: .color(tint))
-        }
         // Filets qui encadrent l’anneau et les graduations : retirés sur les cadrans de 24 h
         // (voir `TickMetrics.showsRulesOn24Hour`).
         if state.cycleHours == .twelve || tickMetrics.showsRulesOn24Hour {

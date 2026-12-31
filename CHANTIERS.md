@@ -60,7 +60,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **Objectif.** Séparer ce qu’on affiche (le quoi et le quand) de la manière de le dessiner, pour offrir plusieurs designs, jeux d’aiguilles et variantes.
 
-**État.** Le slot stocke `designID` (défaut `classic00`), `handsID` (`nil` = jeu par défaut du design) et `variantID` (défaut `default`), mais le dessin les ignore. `HandStyle` (`clock.handStyle`, Dauphine ou Breguet) est encore en usage et sera remplacé par le jeu d’aiguilles. Le dessin actuel est `DialView` (un `Canvas` de 400 unités) et `ClassicDesign` (design `classic00`, par `DialDesignCatalog`) ; l’écran ne passe pas encore le `designID` du slot à `DialView`.
+**État.** Le slot stocke `designID` (défaut `classic00`), `handsID` (`nil` = jeu par défaut du design) et `variantID` (défaut `default`), mais le dessin les ignore. `HandStyle` (`clock.handStyle`, Dauphine ou Breguet) est encore en usage et sera remplacé par le jeu d’aiguilles. Le dessin actuel est `DialView` (un `Canvas` de 400 unités) et `ClassicDesign` (designs `classic00` et `classic01`, par `DialDesignCatalog`) ; l’écran choisit encore le design d’après `look.dialBackground`, pas d’après le `designID` du slot (passerelle provisoire).
 
 **Notions du lexique.**
 

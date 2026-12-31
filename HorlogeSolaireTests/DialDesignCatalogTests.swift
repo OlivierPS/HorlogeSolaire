@@ -47,7 +47,12 @@ struct DialDesignCatalogTests {
         }
     }
 
-    @Test func classic00HasANightVariant() {
+    @Test func classic00HasANightVariantAndClassic01DoesNot() {
         #expect(DialDesignCatalog.design(id: "classic00").capabilities.hasNightVariant)
+        #expect(DialDesignCatalog.design(id: "classic01").capabilities.hasNightVariant == false)
+    }
+
+    @Test func classic01IsInTheCatalog() {
+        #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01"])
     }
 }

@@ -22,7 +22,7 @@ struct DateWindowStyle {
     let lipAlpha: Double
 }
 
-/// Jeu de couleurs du cadran : clair (« blanc horlogerie »), sombre, ou sombre teinté (jour en mode Background).
+/// Jeu de couleurs du cadran : clair (« blanc horlogerie ») ou sombre. C’est le design qui choisit (`DialDesign.theme`).
 struct DialTheme {
     let faceHigh: SRGBColor
     let faceLow: SRGBColor
@@ -39,8 +39,6 @@ struct DialTheme {
     /// Aiguille des secondes (cadran heure légale).
     let secondHand: Color
     let dateWindow: DateWindowStyle
-    /// Teinte posée sur la face (cadran sombre, jour, indicateur Background) ; nil sinon.
-    var dayTint: Color?
 
     static let dark = DialTheme(
         faceHigh: Palette.dialHighRGB, faceLow: Palette.dialLowRGB,
@@ -51,14 +49,7 @@ struct DialTheme {
         secondHand: Palette.secondHandBluedBright,
         dateWindow: DateWindowStyle(disc: Palette.dateDiscDark,
                                     shadow: Palette.dateShadowDark, shadowAlpha: 0.75,
-                                    lip: Palette.dateLipDark, lipAlpha: 0.6),
-        dayTint: nil)
-
-    static let darkDay: DialTheme = {
-        var theme = dark
-        theme.dayTint = Palette.dayTint
-        return theme
-    }()
+                                    lip: Palette.dateLipDark, lipAlpha: 0.6))
 
     static let light = DialTheme(
         faceHigh: Palette.paperHighRGB, faceLow: Palette.paperLowRGB,
@@ -69,17 +60,5 @@ struct DialTheme {
         secondHand: Palette.secondHandBlued,
         dateWindow: DateWindowStyle(disc: Palette.dateDiscPaper,
                                     shadow: Palette.dateShadowPaper, shadowAlpha: 0.38,
-                                    lip: Palette.dateLipPaper, lipAlpha: 0.9),
-        dayTint: nil)
-
-    /// Table de vérité : fond choisi × indicateur jour/nuit × soleil au-dessus de l’horizon.
-    /// Sans latitude (`isDaytime == nil`), le jour est supposé, sans teinte.
-    static func resolve(background: DialBackground, dayNight: DayNightStyle,
-                        isDaytime: Bool?) -> DialTheme {
-        let byBackground = dayNight == .background
-        switch background {
-        case .light: return byBackground && isDaytime == false ? .dark : .light
-        case .dark: return byBackground && isDaytime == true ? .darkDay : .dark
-        }
-    }
+                                    lip: Palette.dateLipPaper, lipAlpha: 0.9))
 }

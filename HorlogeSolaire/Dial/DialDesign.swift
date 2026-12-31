@@ -14,13 +14,15 @@ nonisolated protocol DialDesign: Sendable {
     /// Identifiant stable à vie (`ClockSlot.designID`, champ `reference` des préréglages).
     var id: String { get }
     var capabilities: DialCapabilities { get }
+    /// Le thème de couleurs pour l’indicateur jour/nuit choisi et la phase du jour (nil : sans latitude, jour supposé).
+    func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme
     func draw(into context: inout GraphicsContext, model: DialRenderModel)
 }
 
 /// Le catalogue des designs. Léger : un manifeste en mémoire ; un design qui aurait des ressources lourdes
 /// (images) les chargerait à la demande, pas ici.
 nonisolated enum DialDesignCatalog {
-    static let designs: [any DialDesign] = [ClassicDesign()]
+    static let designs: [any DialDesign] = [ClassicDesign(style: .light), ClassicDesign(style: .dark)]
 
     /// Le design de repli : celui d’un identifiant inconnu, et le défaut d’un nouveau slot.
     static let fallbackID = ClockSlot.defaultDesignID
