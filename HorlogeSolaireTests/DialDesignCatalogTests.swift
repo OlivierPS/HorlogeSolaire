@@ -56,6 +56,34 @@ struct DialDesignCatalogTests {
         #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01"])
     }
 
+    @Test func everyDesignHasHandSetsWithAUniqueDefault() {
+        for design in DialDesignCatalog.designs {
+            let ids = design.handSets.map { $0.id }
+            #expect(!ids.isEmpty, "\(design.id)")
+            #expect(Set(ids).count == ids.count, "\(design.id)")
+            #expect(ids.contains(design.defaultHandsID), "\(design.id)")
+        }
+    }
+
+    @Test func aHandsIdentifierIsKeptWhenKnownAndResolvedToTheDefaultOtherwise() {
+        for design in DialDesignCatalog.designs {
+            for set in design.handSets {
+                #expect(design.resolvedHandsID(set.id) == set.id, "\(design.id)")
+            }
+            #expect(design.resolvedHandsID(nil) == design.defaultHandsID, "\(design.id)")
+            #expect(design.resolvedHandsID("nope") == design.defaultHandsID, "\(design.id)")
+            #expect(design.resolvedHandsID("") == design.defaultHandsID, "\(design.id)")
+        }
+    }
+
+    @Test func classicDesignsOfferDauphineThenBreguet() {
+        for design in DialDesignCatalog.designs {
+            #expect(design.handSets.map { $0.id } == ["dauphine", "breguet"], "\(design.id)")
+            #expect(design.defaultHandsID == "dauphine", "\(design.id)")
+            #expect(design.handSets.allSatisfy { HandStyle(rawValue: $0.id) != nil }, "\(design.id)")
+        }
+    }
+
     @Test func designChoicesFollowTheCatalogOrder() {
         for type in TimeType.allCases {
             for cycle in CycleHours.allCases {

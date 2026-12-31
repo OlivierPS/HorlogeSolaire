@@ -77,6 +77,18 @@ private struct LookEditor: View {
                 set: { zeroPosition = $0 })
     }
 
+    /// Le design du slot.
+    private var design: any DialDesign { DialDesignCatalog.design(id: slot.designID) }
+
+    /// Les jeux d’aiguilles du design du slot.
+    private var handChoices: [String] { design.handSets.map { $0.id } }
+
+    /// Le jeu que montre le sélecteur : celui du slot, ou le jeu par défaut du design s’il n’en a pas ou s’il est inconnu.
+    private var handsSelection: Binding<String> {
+        Binding(get: { design.resolvedHandsID(slot.handsID) },
+                set: { store.setHands($0, id: slot.id) })
+    }
+
     /// Le design du slot a une variante nuit : sans elle, l’indicateur « Background » n’a aucun effet.
     private var hasNightVariant: Bool {
         DialDesignCatalog.design(id: slot.designID).capabilities.hasNightVariant
@@ -201,6 +213,11 @@ private struct LookEditor: View {
             }
             pickerRow("Design", selection: designSelection, options: designChoices) {
                 DialDesignCatalog.design(id: $0).title
+            }
+            if handChoices.count > 1 {
+                pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
+                    design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)
+                }
             }
             if !timeType.isLatin {
                 DialDateSettings(slot: slot)

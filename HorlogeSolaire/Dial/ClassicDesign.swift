@@ -16,6 +16,10 @@ nonisolated struct ClassicDesign: DialDesign {
 
     let style: Style
 
+    /// Dauphine (par défaut) et Breguet : leur identifiant est la `rawValue` de `HandStyle`.
+    let handSets = [DialHandSet(id: HandStyle.dauphine.rawValue, title: "Dauphine"),
+                    DialHandSet(id: HandStyle.breguet.rawValue, title: "Breguet")]
+
     var id: String { style == .light ? "classic00" : "classic01" }
 
     var title: LocalizedStringKey {
@@ -38,17 +42,17 @@ nonisolated struct ClassicDesign: DialDesign {
     }
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
-        Self.paint(into: &context, model: model)
+        Self.paint(into: &context, model: model, handsID: resolvedHandsID(model.handsID))
     }
 
     static let roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
-    static func paint(into context: inout GraphicsContext, model: DialRenderModel) {
+    static func paint(into context: inout GraphicsContext, model: DialRenderModel, handsID: String) {
         let state = model.state, ring = model.ring, dayNight = model.dayNight
         let isDaytime = model.isDaytime, theme = model.theme
         let dayOfMonth = model.dayOfMonth, weekday = model.weekday
-        // Les jeux d’aiguilles du design Classic : leur `rawValue` est le `handsID`. Par défaut : Dauphine.
-        let handStyle = HandStyle(rawValue: model.handsID ?? "") ?? .dauphine
+        // Les jeux d’aiguilles du design Classic : leur `rawValue` est le `handsID` (déjà résolu par `draw`).
+        let handStyle = HandStyle(rawValue: handsID) ?? .dauphine
         let separators = model.separators, tickMetrics = model.tickMetrics
         drawBezelAndFace(&context, theme: theme)
         // Filets qui encadrent l’anneau et les graduations : retirés sur les cadrans de 24 h

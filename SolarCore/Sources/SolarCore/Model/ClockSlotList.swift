@@ -174,6 +174,16 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         return true
     }
 
+    /// Change le jeu d’aiguilles d’un slot ; nil rend celui par défaut du design. Le reste du slot et ses réglages
+    /// enregistrés ne changent pas. La liste ne connaît pas les jeux d’aiguilles des designs : un identifiant inconnu
+    /// est accepté (le dessin le résout au jeu par défaut). Refusé pour un identifiant vide et pour un slot inconnu.
+    @discardableResult
+    public mutating func setHands(_ handsID: String?, id: String) -> Bool {
+        guard handsID?.isEmpty != true, let position = index(of: id) else { return false }
+        slots[position].handsID = handsID
+        return true
+    }
+
     /// Fixe le lieu d’un slot, ou le fait suivre Home (nil). Le lieu est copié : le changer ou le retirer des lieux
     /// mémorisés ensuite ne touche pas le slot. Refusé pour un lieu invalide et pour un identifiant inconnu.
     @discardableResult

@@ -8,6 +8,12 @@
 import SwiftUI
 import SolarCore
 
+/// Un jeu d’aiguilles d’un design. L’identifiant est celui de `ClockSlot.handsID` : stable à vie.
+nonisolated struct DialHandSet: Identifiable, Sendable {
+    let id: String
+    let title: LocalizedStringResource
+}
+
 /// Un design de cadran : la manière de dessiner ce que montre un `DialRenderModel`. Le quoi et le quand
 /// (l’état, l’anneau du ciel, les indications) restent des données ; le design ne fait que les dessiner.
 nonisolated protocol DialDesign: Sendable {
@@ -16,9 +22,22 @@ nonisolated protocol DialDesign: Sendable {
     /// Le nom du design dans le sélecteur du panneau Look (clé de localisation).
     var title: LocalizedStringKey { get }
     var capabilities: DialCapabilities { get }
+    /// Les jeux d’aiguilles du design, dans l’ordre du menu ; le premier est celui par défaut.
+    var handSets: [DialHandSet] { get }
     /// Le thème de couleurs pour l’indicateur jour/nuit choisi et la phase du jour (nil : sans latitude, jour supposé).
     func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme
     func draw(into context: inout GraphicsContext, model: DialRenderModel)
+}
+
+nonisolated extension DialDesign {
+    /// Le jeu d’aiguilles par défaut : le premier.
+    var defaultHandsID: String { handSets.first?.id ?? "" }
+
+    /// L’identifiant du slot s’il désigne un jeu du design, sinon le jeu par défaut (nil, vide ou inconnu).
+    func resolvedHandsID(_ handsID: String?) -> String {
+        if let handsID, handSets.contains(where: { $0.id == handsID }) { return handsID }
+        return defaultHandsID
+    }
 }
 
 /// Le catalogue des designs. Léger : un manifeste en mémoire ; un design qui aurait des ressources lourdes

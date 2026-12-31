@@ -158,6 +158,12 @@ final class ClockSlotStore {
         mutate { $0.setDesign(designID, id: id) }
     }
 
+    /// Change le jeu d’aiguilles d’un slot (nil : celui par défaut du design) ; ses réglages enregistrés restent sous ses clés.
+    @discardableResult
+    func setHands(_ handsID: String?, id: String) -> Bool {
+        mutate { $0.setHands(handsID, id: id) }
+    }
+
     /// Fixe le lieu d’un slot, ou le fait suivre Home (nil) ; ses réglages enregistrés ne changent pas.
     @discardableResult
     func setPlace(_ place: PlaceRecord?, id: String) -> Bool {

@@ -10,4 +10,6 @@ Graduations par heure (`tickScale`) : 12 h, 5 (solaire) ou 10 (latin) ; 24 h, 6 
 
 Les couleurs viennent du thème que résout le design (`DialDesign.theme(dayNight:isDaytime:)` : `DialTheme.light` ou `.dark`) ; `Palette` donne les teintes de base ; `Color+OKLCH` les conversions.
 
-**Capacités d’un design.** `DialCapabilities` (SolarCore, `Model`) déclare ce qu’un design sait faire : les types d’heure (`timeTypes`), les tours de cadran (`cycles`) et la présence d’une variante nuit (`hasNightVariant`). `supports(_:cycleHours:)` dit si un design affiche un type d’heure sur un tour donné. Donnée pure, testée seule ; l’app ne s’en sert pas encore (voir « Designs : moteur » dans [CHANTIERS.md](../CHANTIERS.md)).
+**Capacités d’un design.** `DialCapabilities` (SolarCore, `Model`) déclare ce qu’un design sait faire : les types d’heure (`timeTypes`), les tours de cadran (`cycles`) et la présence d’une variante nuit (`hasNightVariant`). `supports(_:cycleHours:)` dit si un design affiche un type d’heure sur un tour donné. Donnée pure, testée seule ; l’app s’en sert pour proposer les designs compatibles et pour estomper « Background » (voir « Designs : moteur » dans [CHANTIERS.md](../CHANTIERS.md)).
+
+**Aiguilles.** Le slot porte un `handsID` (nil : le défaut du design). Chaque design déclare ses jeux (`DialDesign.handSets`, le premier est le défaut) et résout l’identifiant (`resolvedHandsID`) : un identifiant inconnu donne le défaut. Dans Look, « Hands style » est un sous-choix du design (`ClockSlotStore.setHands`).

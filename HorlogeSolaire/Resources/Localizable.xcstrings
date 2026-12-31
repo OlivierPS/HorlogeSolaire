@@ -292,6 +292,9 @@
         }
       }
     },
+    "Breguet" : {
+      "shouldTranslate" : false
+    },
     "Cancel" : {
       "localizations" : {
         "fr" : {
@@ -461,6 +464,9 @@
           }
         }
       }
+    },
+    "Dauphine" : {
+      "shouldTranslate" : false
     },
     "Day" : {
       "localizations" : {
@@ -778,6 +784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Greenwich"
+          }
+        }
+      }
+    },
+    "Hands style" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style des aiguilles"
           }
         }
       }
