@@ -12,7 +12,7 @@ import Foundation
 /// `NoonLook`.
 ///
 /// Réglage à l’œil : afficher l’aperçu « Noon, tuner » de `NoonTuner.swift`, bouger les curseurs, puis « Copy Swift code »
-/// et coller le résultat à la place de `standard`, plus bas.
+/// et coller le résultat à la place de `standard` (Noon) ou de `glass` (Noon Glass), plus bas.
 nonisolated struct NoonMetrics: Equatable, Sendable {
 
     // MARK: - Formes
@@ -52,8 +52,8 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         var returnOpacity: Double
         var nightDimming: Double
 
-        static let standard = GlassEdge(radius: 197.4, width: 1.2, angle: -135, peakOpacity: 0.9,
-                                        returnOpacity: 0.18, nightDimming: 0.45)
+        static let standard = GlassEdge(radius: 198, width: 1.3, angle: -135, peakOpacity: 0.9,
+                                        returnOpacity: 0.42, nightDimming: 0.45)
     }
 
     // MARK: - Réglages
@@ -105,10 +105,10 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
     static let standard = NoonMetrics(
         regularHands: HandPair(hour: Hand(length: 80, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
                                minute: Hand(length: 124, shoulderHalfWidth: 6, shoulderDistance: 1.8, tail: 18)),
-        longHands: HandPair(hour: Hand(length: 98.5, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
-                               minute: Hand(length: 174.5, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
+        longHands: HandPair(hour: Hand(length: 98, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
+                            minute: Hand(length: 146, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
         pivotRadius: 4.2, pinRadius: 1.6,
-        faceRadius: 198,
+        faceRadius: 164,
         bezelSteps: [BezelStep(radius: 188, width: 12, angle: -50),
                      BezelStep(radius: 177, width: 10, angle: -30),
                      BezelStep(radius: 168.5, width: 7, angle: -70)],
@@ -118,12 +118,30 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         ringRadius: 155, ringWidth: 2.4, nightRingDimming: 0.5,
         symbolY: 118,
         nightGlowRadius: 5, nightGlowOpacity: 0.5,
+        nightHandBrightness: 0.8)
+
+    /// Noon Glass : le même cadran sans lunette, le verre bord à bord ; le disque va jusqu’au bord et un liseré argent le contourne.
+    /// Valeurs de départ (celles de `standard` agrandies d’environ un cinquième) : à régler avec « Noon, tuner », bord de verre allumé,
+    /// puis « Copy Swift code » et coller le résultat à la place de `glass`.
+    static let glass = NoonMetrics(
+        regularHands: HandPair(hour: Hand(length: 96, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 24),
+                               minute: Hand(length: 149, shoulderHalfWidth: 7.2, shoulderDistance: 2.2, tail: 22)),
+        longHands: HandPair(hour: Hand(length: 103.5, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 24),
+                            minute: Hand(length: 176, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 22)),
+        pivotRadius: 5, pinRadius: 1.9,
+        faceRadius: 198,
+        bezelSteps: [], bezelSeparators: [],
+        bezelOuterEdge: 0, bezelInnerEdge: 0,
+        dotRadius: 14, dotCenterY: -162,
+        ringRadius: 187, ringWidth: 2.8, nightRingDimming: 0.5,
+        symbolY: 142,
+        nightGlowRadius: 6, nightGlowOpacity: 0.5,
         nightHandBrightness: 0.8,
-        glassEdge: GlassEdge(radius: 198, width: 1.3, angle: -135, peakOpacity: 0.9, returnOpacity: 0.42, nightDimming: 0.45))
+        glassEdge: GlassEdge.standard)
 
     // MARK: - Export
 
-    /// Le texte Swift de `standard` pour ces valeurs.
+    /// Le texte Swift de `standard` (ou de `glass`, pour un cadran à verre) pour ces valeurs.
     var swiftSource: String {
         func n(_ value: Double) -> String { String(format: "%g", value) }
         func hand(_ h: Hand) -> String {
@@ -142,7 +160,7 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
                 + "peakOpacity: \(n($0.peakOpacity)), returnOpacity: \(n($0.returnOpacity)), nightDimming: \(n($0.nightDimming)))"
         } ?? ""
         let lines = [
-            "    static let standard = NoonMetrics(",
+            "    static let \(glassEdge == nil ? "standard" : "glass") = NoonMetrics(",
             "        regularHands: \(pair(regularHands)),",
             "        longHands: \(pair(longHands)),",
             "        pivotRadius: \(n(pivotRadius)), pinRadius: \(n(pinRadius)),",

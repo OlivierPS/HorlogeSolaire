@@ -17,13 +17,24 @@ import SolarCore
 /// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `NoonMetrics`, les couleurs dans
 /// `NoonLook`, l’outil de réglage dans `NoonTuner`.
 nonisolated struct NoonDesign: DialDesign {
-    let id = "noon00"
+    /// `bezel` : Noon (lunette étagée). `glass` : Noon Glass, le même cadran sans lunette, le verre bord à bord, avec un liseré argent.
+    enum Kind: Sendable { case bezel, glass }
 
-    let familyID = DialFamily.noon
+    let kind: Kind
 
-    let toneID = DialTone.dark
+    var id: String { kind == .glass ? "noonglass00" : "noon00" }
 
-    var title: LocalizedStringResource { "Noon" }
+    /// Noon Glass est un design à part entière, donc une famille à lui.
+    var familyID: String { kind == .glass ? DialFamily.noonGlass : DialFamily.noon }
+
+    var toneID: String { DialTone.dark }
+
+    var title: LocalizedStringResource {
+        switch kind {
+        case .bezel: "Noon"
+        case .glass: "Noon Glass"
+        }
+    }
 
     let capabilities = DialCapabilities(
         timeTypes: Set(TimeType.allCases).subtracting([.latin]),
@@ -36,8 +47,13 @@ nonisolated struct NoonDesign: DialDesign {
     let handSets = [DialHandSet(id: "regular", title: "Regular"),
                     DialHandSet(id: "long", title: "Long")]
 
-    /// La géométrie. `standard`, sauf dans l’outil de réglage.
-    var metrics = NoonMetrics.standard
+    /// La géométrie : `standard` pour Noon, `glass` pour Noon Glass, sauf dans l’outil de réglage.
+    var metrics: NoonMetrics
+
+    init(kind: Kind = .bezel, metrics: NoonMetrics? = nil) {
+        self.kind = kind
+        self.metrics = metrics ?? (kind == .glass ? .glass : .standard)
+    }
 
     /// Pas de trotteuse : cette couleur n’est jamais lue.
     func secondHandColor(variant: DialVariant) -> Color { .clear }

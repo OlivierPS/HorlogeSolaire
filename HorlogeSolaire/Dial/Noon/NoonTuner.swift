@@ -43,12 +43,12 @@ private struct NoonTuner: View {
         Binding(get: { metrics.glassEdge ?? .standard }, set: { metrics.glassEdge = $0 })
     }
 
-    /// L’interrupteur « Glass edge » : allumé, le disque va jusqu’au bord (sans lunette) ; éteint, retour à la lunette de `standard`.
+    /// L’interrupteur « Glass edge » : allumé, charge `NoonMetrics.glass` (sans lunette, le verre bord à bord) ; éteint, `standard`.
+    /// Les réglages qu’on n’a pas copiés sont perdus.
     private var glass: Binding<Bool> {
         Binding(get: { metrics.glassEdge != nil },
                 set: { on in
-                    metrics.glassEdge = on ? .standard : nil
-                    metrics.faceRadius = on ? 198 : NoonMetrics.standard.faceRadius
+                    metrics = on ? .glass : .standard
                 })
     }
 
@@ -162,8 +162,16 @@ private struct NoonTuner: View {
     previewNoon(night: true, handsID: "long")
 }
 
+#Preview("Noon Glass, day") {
+    previewNoon(night: false, handsID: nil, designID: "noonglass00")
+}
+
+#Preview("Noon Glass, night") {
+    previewNoon(night: true, handsID: nil, designID: "noonglass00")
+}
+
 @MainActor
-private func previewNoon(night: Bool, handsID: String?) -> some View {
+private func previewNoon(night: Bool, handsID: String?, designID: String = "noon00") -> some View {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, timeType: .trueSolar)
@@ -171,7 +179,7 @@ private func previewNoon(night: Bool, handsID: String?) -> some View {
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
     return DialView(state: state, ring: ring, dayNight: night ? .background : .symbol,
-                    handsID: handsID, designID: "noon00")
+                    handsID: handsID, designID: designID)
         .environment(\.dialPhase, night ? .night : .day)
         .padding(24)
         .frame(width: 480, height: 480)

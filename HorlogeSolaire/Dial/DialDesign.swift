@@ -19,6 +19,7 @@ nonisolated struct DialHandSet: Identifiable, Sendable {
 nonisolated enum DialFamily {
     static let classic = "classic"
     static let noon = "noon"
+    static let noonGlass = "noonglass"
 }
 
 /// La teinte d’un design au sein de sa famille. Quand un design ne sait pas afficher un type d’heure, son « frère » de
@@ -71,7 +72,7 @@ nonisolated enum DialDesignCatalog {
     static let designs: [any DialDesign] = [
         ClassicDesign(style: .light), ClassicDesign(style: .dark),
         ClassicDesign(style: .light, hourSystem: .latin), ClassicDesign(style: .dark, hourSystem: .latin),
-        NoonDesign()
+        NoonDesign(), NoonDesign(kind: .glass)
     ]
 
     /// Le design de repli : celui d’un identifiant inconnu, et le défaut d’un nouveau slot.

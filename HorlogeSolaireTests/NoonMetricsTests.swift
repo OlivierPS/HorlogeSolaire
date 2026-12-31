@@ -71,6 +71,11 @@ struct NoonMetricsTests {
         #expect(edge.returnOpacity < edge.peakOpacity, "le retour de lumière dépasse la lumière rasante")
     }
 
+    @Test func noonKeepsItsBezelAndItsOriginalFace() {
+        #expect(!m.bezelSteps.isEmpty)
+        #expect(m.faceRadius == 164, "Noon n’a plus son disque d’origine : un collage de l’outil a-t-il écrasé `standard` ?")
+    }
+
     @Test func aBezelDesignHasNoGlassEdge() {
         #expect(m.glassEdge == nil)
         #expect(!m.swiftSource.contains("glassEdge"))
@@ -80,8 +85,29 @@ struct NoonMetricsTests {
         var glass = m
         glass.glassEdge = .standard
         let source = glass.swiftSource
-        #expect(source.contains("glassEdge: GlassEdge(radius: 197.4, width: 1.2"))
+        #expect(source.hasPrefix("    static let glass = NoonMetrics("))
+        #expect(source.contains("glassEdge: GlassEdge(radius: 198, width: 1.3"))
         #expect(source.hasSuffix(")"))
+    }
+
+    @Test func theGlassMetricsRespectTheSameGuards() {
+        let g = NoonMetrics.glass
+        let innerEdge = g.ringRadius - g.ringWidth / 2
+        #expect(g.glassEdge != nil && g.bezelSteps.isEmpty)
+        #expect(g.faceRadius <= 200, "le disque sort du repère de 400")
+        for (name, pair) in [("regular", g.regularHands), ("long", g.longHands)] {
+            #expect(pair.minute.length < innerEdge - 4, "\(name): la grande aiguille touche l’anneau ou le bord")
+            #expect(pair.hour.length < pair.minute.length, "\(name): la petite aiguille dépasse la grande")
+            #expect(g.pivotRadius < pair.hour.shoulderHalfWidth, "\(name): le pivot cache l’épaule")
+        }
+        #expect(g.longHands.hour.length > g.regularHands.hour.length)
+        #expect(g.longHands.minute.length > g.regularHands.minute.length)
+        #expect(g.pinRadius < g.pivotRadius)
+        #expect(innerEdge > -g.dotCenterY + g.dotRadius + 4, "l’anneau touche le point de midi")
+        #expect(g.symbolY + 12 < innerEdge, "le symbole touche l’anneau")
+        if let edge = g.glassEdge {
+            #expect(edge.radius - edge.width / 2 <= g.faceRadius, "le liseré est détaché du disque")
+        }
     }
 
     @Test func theExportedSourceCarriesTheValues() {

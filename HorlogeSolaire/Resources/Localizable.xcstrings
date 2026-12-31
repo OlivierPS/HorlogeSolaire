@@ -1309,6 +1309,9 @@
     "Noon" : {
       "shouldTranslate" : false
     },
+    "Noon Glass" : {
+
+    },
     "Number of hands" : {
       "localizations" : {
         "fr" : {
