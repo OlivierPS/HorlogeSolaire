@@ -10,8 +10,8 @@ import Foundation
 /// Les lieux enregistrés : la Home location (`main`, obligatoire, jamais vide) et la liste des lieux
 /// mémorisés (`places`, de 0 à `PlaceList.maxCount`). Seule la Home location se change par `setHome`.
 ///
-/// Le JSON garde la clé `main` pour la Home location. Un ancien enregistrement à cinq mémoires
-/// (`main`, `second`… `fifth`) se lit donc : la Home location est reprise, les autres mémoires sont ignorées.
+/// Le JSON garde la clé `main` pour la Home location. Les clés inconnues sont ignorées : un ancien
+/// enregistrement à cinq mémoires (`main`, `second`… `fifth`) se lit, seule la Home location est reprise.
 public struct PlaceMemory: Equatable, Codable, Sendable {
     /// Version du format enregistré (voir `encode(to:)`).
     public static let schemaVersion = 2

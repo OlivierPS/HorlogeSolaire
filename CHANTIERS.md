@@ -65,7 +65,8 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 **Notions du lexique.**
 
 - *Design* : le dessin choisi dans un catalogue ; bitmap ou dessiné ; il déclare les mises en page qu’il supporte (12 h ou 24 h, nombre d’aiguilles, positions du zéro).
-- *Variante* : le jeu de couleurs de jour d’un design. *Variante nuit* : sa contrepartie facultative, affichée quand `DialPhase` vaut `night` ; certains designs l’ont d’emblée, d’autres la recevront plus tard ; **règle de repli quand elle manque : à décider**.
+- *Variante* : le jeu de couleurs de jour d’un design. *Variante nuit* : sa contrepartie facultative, affichée quand `DialPhase` vaut `night` (indicateur « Background ») ; certains designs l’ont d’emblée, d’autres la recevront plus tard ; **règle de repli quand elle manque (décision du 31 décembre 2026) : on reste sur la variante de jour, sans aucune modification**, comme sur une vraie horloge.
+- Un cadran clair et un cadran foncé sont deux designs, non deux variantes d’un même design : `classic00` (clair) et `classic01` (foncé). Chacun a sa variante nuit. `classic00` : jour = le clair actuel (`DialTheme.light`), nuit = le foncé actuel (`DialTheme.dark`, copié). `classic01` : jour = le foncé éclairci actuel (`DialTheme.darkDay`, soit `dark` avec `dayTint`), nuit = le foncé actuel (`DialTheme.dark`). Le réglage `look.dialBackground` (`DialBackground`) disparaît au profit du choix du design.
 - Le nombre d’aiguilles dépend du design ; seul le latin impose toujours un index unique. Les échelles de graduations (`tickScale`) relèveront du design (`Architecture/drawing.md`).
 
 **Design par défaut pour chaque type d’heure.** Tous les designs ne conviennent pas à tous les types d’heure. Aujourd’hui, changer le type d’heure d’un slot change aussi le cadran, puisqu’il n’y a qu’un design. Avec plusieurs designs, `ClockSlotList.setTimeType` devra garder le design du slot s’il supporte le nouveau type (mises en page déclarées), sinon prendre le design par défaut de ce type ; l’interface devra le dire.
@@ -74,7 +75,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 **Règles de capacité à déplacer vers le design.** Aujourd’hui, ce qu’un cadran sait faire est décidé par le type d’heure et la mise en page, par des prédicats isolés : `TimeType.allowsZeroPositionChoice(cycleHours:)`, `allowsTwoHandsChoice(cycleHours:)` et `allowsNightStartChoice` ; la fenêtre de date (`!timeType.isLatin`, écrite en ligne dans `AppearanceSettings` et dans `ClockScreen` : à nommer à ce moment) ; les gabarits de graduations (`tickScale`) ; les éléments de la colonne de l’horloge qui dépendent du type d’heure (nom de l’heure latine, trotteuse du cadran légal). Ils passeront au design quand il y en aura plusieurs, pas avant. Pour les retrouver : `grep -rn "isLatin\|allows" --include="*.swift" HorlogeSolaire SolarCore`.
 
-**À décider d’abord.** Format du catalogue de designs ; chargement paresseux (mémoire) ; comment un design déclare ses capacités ; où choisir le design dans l’interface des slots ; compatibilité avec les instantanés de tests.
+**À décider d’abord.** Format du catalogue de designs ; chargement paresseux (mémoire) ; comment un design déclare ses capacités ; où choisir le design dans l’interface des slots ; compatibilité avec les instantanés de tests ; quelle variante un design affiche quand l’indicateur jour/nuit n’est pas « Background » (aujourd’hui : le clair pour `classic00`, le foncé sans éclaircissement pour `classic01`).
 
 **Préréglages.** Les préréglages (`SlotPresets.json`) portent déjà `reference` (= `designID`), `hands` et `variant`, que `ClockSlotStore.add(preset:)` copie dans le slot. Quand le catalogue de designs existera : valider `reference` contre lui (dans `SlotPresetsFileTests`) et remplacer `clock.handStyle` du fichier par `handsID` (numéro de schéma 2).
 
@@ -84,12 +85,11 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
-- `DialView.swift` : surcharges sans thème apparemment inutilisées (`drawFace(_:)`, `drawSymbol(_:isDay:)`).
 - En-têtes de fichier erronés ou dupliqués : `SkyTransition.swift` (dit `SkyTransitions.swift`), `RingVisibility.swift` (dit `SkyRingConfig.swift`, et contient `RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`), `PlaceMemory.swift` (en-tête répété deux fois) ; à vérifier : `SwitchingZeroTests.swift`.
 - Organisation de SolarCore : ranger `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` (à la racine de `Sources/SolarCore`) dans `Model` ou `Calculation`.
-- Commentaires périmés : le `switch` de `TimeType.settingsGroup` (deux branches identiques) ; `PrefDefault` (« futurs réglages »).
+- Commentaire périmé : `PrefDefault` (« futurs réglages »).
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
-- Restes de reprise de la version 1 à examiner : `PlaceStore` (lecture de l’ancien format à un seul lieu, `clock.settings`) et `PlaceMemory` (ancien enregistrement à cinq mémoires) ; constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`), à confirmer par `grep`.
+- Constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`) : à confirmer par `grep`, puis à retirer.
 - `DialDateText.line(weekday:day:)` n’est plus utilisée (la ligne de date passe par `DateLine`) : à retirer, avec `weekdayName` si rien d’autre ne s’en sert.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
