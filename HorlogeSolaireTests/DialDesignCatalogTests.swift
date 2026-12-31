@@ -1,0 +1,53 @@
+//
+//  DialDesignCatalogTests.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 31.12.2026.
+//
+
+import Foundation
+import Testing
+import SolarCore
+@testable import HorlogeSolaire
+
+@MainActor
+struct DialDesignCatalogTests {
+
+    @Test func identifiersAreUniqueAndIncludeTheDefaultDesign() {
+        let ids = DialDesignCatalog.designs.map { $0.id }
+        #expect(Set(ids).count == ids.count)
+        #expect(ids.contains(ClockSlot.defaultDesignID))
+    }
+
+    @Test func lookupFindsEveryDesignOfTheCatalog() {
+        for design in DialDesignCatalog.designs {
+            #expect(DialDesignCatalog.design(id: design.id).id == design.id)
+        }
+    }
+
+    @Test func anUnknownIdentifierGivesTheDefaultDesign() {
+        #expect(DialDesignCatalog.design(id: "nope").id == ClockSlot.defaultDesignID)
+        #expect(DialDesignCatalog.design(id: "").id == ClockSlot.defaultDesignID)
+    }
+
+    @Test func theDefaultDesignSupportsEveryTimeTypeOnBothCycles() {
+        let design = DialDesignCatalog.design(id: ClockSlot.defaultDesignID)
+        for type in TimeType.allCases {
+            for cycle in CycleHours.allCases {
+                #expect(design.capabilities.supports(type, cycleHours: cycle), "\(type), \(cycle)")
+            }
+        }
+    }
+
+    @Test func theDefaultDesignOfATimeTypeSupportsIt() {
+        for type in TimeType.allCases {
+            let id = DialDesignCatalog.defaultDesignID(for: type)
+            #expect(DialDesignCatalog.design(id: id).capabilities.supports(type, cycleHours: .twelve), "\(type)")
+            #expect(id == ClockSlot.defaultDesignID, "un seul design pour le moment : \(type)")
+        }
+    }
+
+    @Test func classic00HasANightVariant() {
+        #expect(DialDesignCatalog.design(id: "classic00").capabilities.hasNightVariant)
+    }
+}

@@ -1,0 +1,39 @@
+//
+//  DialDesign.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 31.12.2026.
+//
+
+import SwiftUI
+import SolarCore
+
+/// Un design de cadran : la manière de dessiner ce que montre un `DialRenderModel`. Le quoi et le quand
+/// (l’état, l’anneau du ciel, les indications) restent des données ; le design ne fait que les dessiner.
+nonisolated protocol DialDesign: Sendable {
+    /// Identifiant stable à vie (`ClockSlot.designID`, champ `reference` des préréglages).
+    var id: String { get }
+    var capabilities: DialCapabilities { get }
+    func draw(into context: inout GraphicsContext, model: DialRenderModel)
+}
+
+/// Le catalogue des designs. Léger : un manifeste en mémoire ; un design qui aurait des ressources lourdes
+/// (images) les chargerait à la demande, pas ici.
+nonisolated enum DialDesignCatalog {
+    static let designs: [any DialDesign] = [ClassicDesign()]
+
+    /// Le design de repli : celui d’un identifiant inconnu, et le défaut d’un nouveau slot.
+    static let fallbackID = ClockSlot.defaultDesignID
+
+    /// Le design d’un identifiant ; un identifiant inconnu donne le design par défaut.
+    static func design(id: String) -> any DialDesign {
+        designs.first { $0.id == id } ?? designs.first { $0.id == fallbackID } ?? designs[0]
+    }
+
+    /// Le design par défaut d’un type d’heure : le design par défaut s’il le supporte, sinon le premier
+    /// du catalogue qui le supporte, sinon le design par défaut quand même.
+    static func defaultDesignID(for timeType: TimeType, cycleHours: CycleHours = .twelve) -> String {
+        if design(id: fallbackID).capabilities.supports(timeType, cycleHours: cycleHours) { return fallbackID }
+        return designs.first { $0.capabilities.supports(timeType, cycleHours: cycleHours) }?.id ?? fallbackID
+    }
+}
