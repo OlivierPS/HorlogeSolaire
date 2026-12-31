@@ -30,20 +30,50 @@ struct DialDesignCatalogTests {
         #expect(DialDesignCatalog.design(id: "").id == ClockSlot.defaultDesignID)
     }
 
-    @Test func theDefaultDesignSupportsEveryTimeTypeOnBothCycles() {
+    @Test func theDefaultDesignSupportsEveryTimeTypeOfNormalHoursOnBothCycles() {
         let design = DialDesignCatalog.design(id: ClockSlot.defaultDesignID)
-        for type in TimeType.allCases {
+        for type in TimeType.allCases where type != .latin {
             for cycle in CycleHours.allCases {
                 #expect(design.capabilities.supports(type, cycleHours: cycle), "\(type), \(cycle)")
             }
         }
     }
 
+    @Test func theClassicLatinDesignsShowOnlyLatinWithoutSecondHandOrDateWindows() {
+        for id in ["classiclatin00", "classiclatin01"] {
+            let capabilities = DialDesignCatalog.design(id: id).capabilities
+            #expect(capabilities.timeTypes == [.latin], "\(id)")
+            #expect(capabilities.cycles == Set(CycleHours.allCases), "\(id)")
+            #expect(!capabilities.hasSecondHand && !capabilities.hasDateWindows, "\(id)")
+        }
+    }
+
+    @Test func theClassicDesignsOfNormalHoursNeverShowLatin() {
+        for id in ["classic00", "classic01"] {
+            let capabilities = DialDesignCatalog.design(id: id).capabilities
+            #expect(!capabilities.timeTypes.contains(.latin), "\(id)")
+            #expect(capabilities.cycles == Set(CycleHours.allCases), "\(id)")
+        }
+    }
+
+    @Test func theNightVariantFollowsTheToneInBothHourSystems() {
+        #expect(DialDesignCatalog.design(id: "classiclatin00").capabilities.hasNightVariant)
+        #expect(DialDesignCatalog.design(id: "classiclatin01").capabilities.hasNightVariant == false)
+    }
+
+    @Test func eachToneOfClassicHasItsSiblingInTheOtherHourSystem() {
+        #expect(DialDesignCatalog.effectiveID(for: "classic00", timeType: .latin) == "classiclatin00")
+        #expect(DialDesignCatalog.effectiveID(for: "classic01", timeType: .latin) == "classiclatin01")
+        #expect(DialDesignCatalog.effectiveID(for: "classiclatin00", timeType: .legal) == "classic00")
+        #expect(DialDesignCatalog.effectiveID(for: "classiclatin01", timeType: .legal) == "classic01")
+        #expect(DialDesignCatalog.effectiveID(for: "noon00", timeType: .latin) == "classiclatin00")
+    }
+
     @Test func theDefaultDesignOfATimeTypeSupportsIt() {
         for type in TimeType.allCases {
             let id = DialDesignCatalog.defaultDesignID(for: type)
             #expect(DialDesignCatalog.design(id: id).capabilities.supports(type, cycleHours: .twelve), "\(type)")
-            #expect(id == ClockSlot.defaultDesignID, "un seul design pour le moment : \(type)")
+            #expect(id == (type == .latin ? "classiclatin00" : ClockSlot.defaultDesignID), "\(type)")
         }
     }
 
@@ -53,7 +83,8 @@ struct DialDesignCatalogTests {
     }
 
     @Test func theCatalogListsTheDesignsInMenuOrder() {
-        #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01", "noon00"])
+        #expect(DialDesignCatalog.designs.map { $0.id }
+                == ["classic00", "classic01", "classiclatin00", "classiclatin01", "noon00"])
     }
 
     @Test func everyDesignHasHandSetsWithAUniqueDefault() {
@@ -96,21 +127,25 @@ struct DialDesignCatalogTests {
     }
 
     @Test func aDesignThatCannotShowTheNewTypeGivesWayToTheDefaultDesign() {
-        #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .latin, cycleHours: .twelve) == "classic00")
+        #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
+        #expect(DialDesignCatalog.replacementID(for: "classic00", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
+        #expect(DialDesignCatalog.replacementID(for: "classic01", timeType: .latin, cycleHours: .twentyFour) == "classiclatin01")
+        #expect(DialDesignCatalog.replacementID(for: "classiclatin01", timeType: .legal, cycleHours: .twelve) == "classic01")
         #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .legal, cycleHours: .twentyFour) == "classic00")
         #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .trueSolar, cycleHours: .twelve) == nil)
     }
 
     @Test func anUnknownDesignIsKeptWhenTheDefaultDesignSuitsTheNewType() {
-        #expect(DialDesignCatalog.replacementID(for: "futur99", timeType: .latin, cycleHours: .twelve) == nil)
+        #expect(DialDesignCatalog.replacementID(for: "futur99", timeType: .legal, cycleHours: .twelve) == nil)
+        #expect(DialDesignCatalog.replacementID(for: "futur99", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
     }
 
     @Test func designChoicesFollowTheCatalogOrder() {
         for type in TimeType.allCases {
             for cycle in CycleHours.allCases {
                 let ids = DialDesignCatalog.designIDs(supporting: type, cycleHours: cycle)
-                let expected = type == .latin || cycle == .twentyFour
-                    ? ["classic00", "classic01"] : ["classic00", "classic01", "noon00"]
+                let classics = type == .latin ? ["classiclatin00", "classiclatin01"] : ["classic00", "classic01"]
+                let expected = type == .latin || cycle == .twentyFour ? classics : classics + ["noon00"]
                 #expect(ids == expected, "\(type), \(cycle)")
             }
         }

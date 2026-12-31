@@ -159,7 +159,7 @@
         "fr": "Latin, 24 h"
       },
       "timeType": "latin",
-      "reference": "classic00",
+      "reference": "classiclatin00",
       "hands": "breguet",
       "dial": {
         "hours": 24,
@@ -197,7 +197,7 @@
         "fr": "Latin, switching"
       },
       "timeType": "latin",
-      "reference": "classic00",
+      "reference": "classiclatin00",
       "hands": "breguet",
       "dial": {
         "hours": 12,

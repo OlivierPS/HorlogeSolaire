@@ -8,33 +8,57 @@
 import SwiftUI
 import SolarCore
 
-/// Les designs `classic00` (clair, avec variante nuit) et `classic01` (foncé) : lunette dorée, fond « blanc horlogerie » ou sombre, graduations, chiffres, fenêtres de date,
+/// Les designs de la famille Classic : `classic00` (clair, avec variante nuit) et `classic01` (foncé) pour les heures normales,
+/// `classiclatin00` et `classiclatin01` pour les heures latines (même dessin, autres capacités) : lunette dorée, fond « blanc horlogerie » ou sombre, graduations, chiffres, fenêtres de date,
 /// symbole jour/nuit et aiguilles. Il dessine ce que contient un `DialRenderModel`, dans l’ordre décrit par
 /// `Architecture/drawing.md`.
 nonisolated struct ClassicDesign: DialDesign {
     enum Style: Sendable { case light, dark }
 
+    /// Le système d’heures du design : normales (solaire vrai, solaire moyen, légal) ou latines.
+    enum HourSystem: Sendable { case normal, latin }
+
     let style: Style
+    var hourSystem: HourSystem = .normal
 
     /// Dauphine (par défaut) et Breguet : leur identifiant est la `rawValue` de `HandStyle`.
     let handSets = [DialHandSet(id: HandStyle.dauphine.rawValue, title: "Dauphine"),
                     DialHandSet(id: HandStyle.breguet.rawValue, title: "Breguet")]
 
-    var id: String { style == .light ? "classic00" : "classic01" }
+    var id: String {
+        switch (hourSystem, style) {
+        case (.normal, .light): "classic00"
+        case (.normal, .dark): "classic01"
+        case (.latin, .light): "classiclatin00"
+        case (.latin, .dark): "classiclatin01"
+        }
+    }
 
     var familyID: String { DialFamily.classic }
 
     var toneID: String { style == .light ? DialTone.light : DialTone.dark }
 
     var title: LocalizedStringResource {
-        switch style {
-        case .light: "Classic"
-        case .dark: "Classic Dark"
+        switch (hourSystem, style) {
+        case (.normal, .light): "Classic"
+        case (.normal, .dark): "Classic Dark"
+        case (.latin, .light): "Classic Latin"
+        case (.latin, .dark): "Classic Latin Dark"
         }
     }
 
     /// Le clair a une variante nuit (le thème sombre) ; le foncé n’en a pas.
-    var capabilities: DialCapabilities { DialCapabilities(hasNightVariant: style == .light) }
+    /// Les heures normales : tous les types sauf le latin, trotteuse et fenêtres de date. Les heures latines : le latin,
+    /// sans trotteuse ni fenêtres de date (pas encore dessinées). Les deux tours de cadran dans les deux cas.
+    var capabilities: DialCapabilities {
+        switch hourSystem {
+        case .normal:
+            DialCapabilities(timeTypes: Set(TimeType.allCases).subtracting([.latin]), hasNightVariant: style == .light)
+        case .latin:
+            DialCapabilities(timeTypes: [.latin], hasNightVariant: style == .light,
+                             hasSecondHand: false, hasDateWindows: false)
+        }
+    }
 
     /// Clair : le thème clair le jour, et le sombre la nuit (sa variante nuit). Foncé : toujours le sombre.
     func theme(variant: DialVariant) -> DialTheme {

@@ -42,15 +42,15 @@ struct ClockSlotStoreTimeTypeDesignTests {
 
         let change = store.changeTimeType(.latin, id: "slot01")
 
-        let expected = ClockSlotStore.DesignReplacement(from: "noon00", to: "classic00")
+        let expected = ClockSlotStore.DesignReplacement(from: "noon00", to: "classiclatin00")
         #expect(change == ClockSlotStore.TimeTypeChange(applied: true, replacement: expected))
         let slot = try #require(store.list.slot(id: "slot01"))
         #expect(slot.timeType == .latin)
-        #expect(slot.designID == "classic00")
+        #expect(slot.designID == "classiclatin00")
 
         let reloaded = try #require(ClockSlotStore(defaults: defaults).list.slot(id: "slot01"))
         #expect(reloaded.timeType == .latin, "relu au lancement suivant")
-        #expect(reloaded.designID == "classic00", "le type et le design sont écrits ensemble")
+        #expect(reloaded.designID == "classiclatin00", "le type et le design sont écrits ensemble")
     }
 
     @Test func theCycleOfTheSlotCountsToo() throws {
@@ -115,6 +115,6 @@ struct ClockSlotStoreTimeTypeDesignTests {
         let unknown = store.setTimeType(.latin, id: "nope")
         #expect(applied)
         #expect(!unknown)
-        #expect(store.list.slot(id: "slot01")?.designID == "classic00", "le remplacement a aussi lieu par cette voie")
+        #expect(store.list.slot(id: "slot01")?.designID == "classiclatin00", "le remplacement a aussi lieu par cette voie")
     }
 }

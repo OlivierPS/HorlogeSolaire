@@ -381,6 +381,12 @@
     "Classic Dark" : {
       "shouldTranslate" : false
     },
+    "Classic Latin" : {
+
+    },
+    "Classic Latin Dark" : {
+
+    },
     "Close" : {
       "localizations" : {
         "fr" : {

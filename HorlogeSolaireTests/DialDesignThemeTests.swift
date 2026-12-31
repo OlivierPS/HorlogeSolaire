@@ -54,8 +54,12 @@ struct DialDesignThemeTests {
         #expect(dark.secondHandColor(variant: .night) == DialTheme.dark.secondHand)
     }
 
-    @Test func classicDesignsKeepTheirSecondHandAndDateWindows() {
-        for design in DialDesignCatalog.designs where design.id.hasPrefix("classic") {
+    @Test func classicDesignsOfNormalHoursKeepTheirSecondHandAndDateWindows() {
+        let designs = DialDesignCatalog.designs.filter {
+            $0.familyID == DialFamily.classic && $0.capabilities.timeTypes.contains(.legal)
+        }
+        #expect(designs.map { $0.id } == ["classic00", "classic01"])
+        for design in designs {
             #expect(design.capabilities.hasSecondHand, "\(design.id)")
             #expect(design.capabilities.hasDateWindows, "\(design.id)")
         }
