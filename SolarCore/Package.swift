@@ -25,7 +25,7 @@ let package = Package(
             name: "SolarCoreTests",
             dependencies: ["SolarCore"],
             resources: [
-                .copy("Resources"),
+                .process("Resources"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
