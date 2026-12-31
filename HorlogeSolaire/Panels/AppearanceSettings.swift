@@ -77,6 +77,11 @@ private struct LookEditor: View {
                 set: { zeroPosition = $0 })
     }
 
+    /// Le design du slot a une variante nuit : sans elle, l’indicateur « Background » n’a aucun effet.
+    private var hasNightVariant: Bool {
+        DialDesignCatalog.design(id: slot.designID).capabilities.hasNightVariant
+    }
+
     /// Les designs qui savent afficher le type d’heure et le tour de cadran du slot.
     private var designChoices: [String] {
         DialDesignCatalog.designIDs(supporting: timeType, cycleHours: cycleHours)
@@ -206,7 +211,14 @@ private struct LookEditor: View {
     private var dayNightSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             pickerRow("Day/night indicator", selection: $dayNight,
-                      options: [.off, .symbol, .background]) { $0.title }
+                      options: [.off, .symbol, .background]) { $0.title } isEnabled: {
+                $0 != .background || hasNightVariant
+            }
+            if dayNight == .background && !hasNightVariant {
+                Text("This design has no night variant.")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.textDim)
+            }
             if showsNightStart {
                 pickerRow("Night starts at", selection: $nightStart,
                           options: NightStart.allCases) { $0.title }
@@ -232,19 +244,23 @@ private struct LookEditor: View {
     /// Une ligne « libellé et menu » dont les choix sont des clés de localisation.
     private func pickerRow<Value: Hashable>(
         _ label: LocalizedStringKey, selection: Binding<Value>, options: [Value],
-        title: @escaping (Value) -> LocalizedStringKey
+        title: @escaping (Value) -> LocalizedStringKey,
+        isEnabled: @escaping (Value) -> Bool = { _ in true }
     ) -> some View {
-        pickerRowCore(label, selection: selection, options: options) { Text(title($0)) }
+        pickerRowCore(label, selection: selection, options: options,
+                      text: { Text(title($0)) }, isEnabled: isEnabled)
     }
 
     /// Une ligne « libellé et menu » dont les choix sont des textes déjà prêts (par exemple un nom localisé
     /// obtenu d’un `LocalizedStringResource`). Le libellé passe à la ligne si la largeur manque.
+    /// Un choix que `isEnabled` refuse reste visible, estompé, et ne peut pas être choisi.
     private func pickerRowCore<Value: Hashable>(
         _ label: LocalizedStringKey, selection: Binding<Value>, options: [Value],
-        text: @escaping (Value) -> Text
+        text: @escaping (Value) -> Text,
+        isEnabled: @escaping (Value) -> Bool = { _ in true }
     ) -> some View {
         let picker = Picker(label, selection: selection) {
-            ForEach(options, id: \.self) { text($0).tag($0) }
+            ForEach(options, id: \.self) { text($0).tag($0).selectionDisabled(!isEnabled($0)) }
         }
         .labelsHidden()
         .pickerStyle(.menu)

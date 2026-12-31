@@ -1886,6 +1886,16 @@
         }
       }
     },
+    "This design has no night variant." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce design n’a pas de variante nuit."
+          }
+        }
+      }
+    },
     "This place is already in your list." : {
       "localizations" : {
         "fr" : {
