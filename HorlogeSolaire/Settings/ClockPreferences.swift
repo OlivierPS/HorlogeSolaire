@@ -12,10 +12,7 @@ import Foundation
 /// Clés des préférences enregistrées dans UserDefaults.
 enum PrefKey {
     static let handStyle = "clock.handStyle"
-    static let ringMode = "sky.ringMode"
-    static let night = "sky.night"
     static let dayNight = "sky.dayNight"
-    static let showGoldenHour = "sky.showGoldenHour"
     static let dialBackground = "look.dialBackground"
     static let zeroPosition = "look.zeroPosition"
     static let cycleHours = "look.cycleHours"

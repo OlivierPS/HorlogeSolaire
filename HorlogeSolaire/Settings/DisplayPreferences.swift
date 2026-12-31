@@ -8,13 +8,7 @@
 
 import Foundation
 
-/// Clés des affichages complémentaires optionnels, enregistrées dans UserDefaults.
-/// Toutes les valeurs par défaut sont `false` (affichage principal le plus sobre).
+/// Clés des préférences d’affichage globales (hors slots), enregistrées dans UserDefaults.
 enum DisplayKey {
-    static let showDescription = "display.showDescription"
-    static let showReadout = "display.showReadout"
-    static let showCondition = "display.showCondition"
-    static let showPlace = "display.showPlace"
-    static let showSkyStrip = "display.showSkyStrip"
     static let keepAwake = "display.keepAwake"
 }
