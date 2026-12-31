@@ -11,6 +11,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 ### Projet
 
 - App SwiftUI pour macOS, iOS et iPadOS : une horloge analogique qui affiche l’heure solaire, avec différents cadrans.
+- **Pas de migration.** La version 1 n’a jamais été publiée : les seules versions existantes sont des versions de test. La branche `v2` est une évolution de l’app, pas une migration ; on ne prévoit ni reprise des anciens réglages ni compatibilité avec d’anciens formats (clés de préférences, `SlotPresets.json`, slots enregistrés). On change un format quand c’est utile, sans numéro de schéma de transition ni code de reprise. Les `rawValue` restent stables pour une autre raison : elles forment les noms des instantanés de tests.
 - Dépôt GitHub `OlivierPS/HorlogeSolaire`, branche `v2` ; dépôt local `/Volumes/SSD 103/GitHub/HorlogeSolaire`.
 - Deux couches : `SolarCore` (paquet Swift sans interface : calculs, modèles, formats, tests) et `HorlogeSolaire` (app). Dossiers de l’app : `Clock` (écran), `Panels` (panneaux latéraux), `Place` (lieux), `Settings` (préférences, slots, migrations), `Dial` (dessin), `Theme`. Autres : `Tools/make_cities.py`, `Scripts/`, `docs/` (guide de l’utilisateur, MkDocs, publié) et `Architecture/` (documentation du code, non publiée).
 - L’état du code est celui du dernier commit de `v2` : le consulter par le connecteur GitHub (historique et fichiers), pas de mémoire.
