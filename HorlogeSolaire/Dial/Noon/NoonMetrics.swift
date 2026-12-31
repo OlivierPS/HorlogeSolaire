@@ -41,6 +41,21 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         var angle: Double
     }
 
+    /// Le liseré d’un verre plat, bord à bord (à la place de la lunette) : un trait fin de `width` au rayon `radius`, d’un
+    /// dégradé conique tourné de `angle` degrés : vif d’un côté (lumière rasante, `peakOpacity`), presque éteint de l’autre,
+    /// avec un faible retour de lumière à l’opposé (`returnOpacity`). La nuit, l’opacité est multipliée par `nightDimming`.
+    struct GlassEdge: Equatable, Sendable {
+        var radius: Double
+        var width: Double
+        var angle: Double
+        var peakOpacity: Double
+        var returnOpacity: Double
+        var nightDimming: Double
+
+        static let standard = GlassEdge(radius: 197.4, width: 1.2, angle: -135, peakOpacity: 0.9,
+                                        returnOpacity: 0.18, nightDimming: 0.45)
+    }
+
     // MARK: - Réglages
 
     // Aiguilles
@@ -81,15 +96,19 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
     /// plus = plus clair.
     var nightHandBrightness: Double
 
+    // Bord de verre : nil pour un design à lunette (le disque, de `faceRadius`, est alors entouré de la lunette) ; sinon un liseré
+    // au bord d’un disque qui va jusqu’au bord du cadran, sans lunette (les champs de la lunette sont alors ignorés).
+    var glassEdge: GlassEdge? = nil
+
     // MARK: - Valeurs retenues (collez ici le résultat de « Copy Swift code »)
 
     static let standard = NoonMetrics(
         regularHands: HandPair(hour: Hand(length: 80, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
                                minute: Hand(length: 124, shoulderHalfWidth: 6, shoulderDistance: 1.8, tail: 18)),
-        longHands: HandPair(hour: Hand(length: 98, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
-                            minute: Hand(length: 146, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
+        longHands: HandPair(hour: Hand(length: 98.5, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
+                               minute: Hand(length: 174.5, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
         pivotRadius: 4.2, pinRadius: 1.6,
-        faceRadius: 164,
+        faceRadius: 198,
         bezelSteps: [BezelStep(radius: 188, width: 12, angle: -50),
                      BezelStep(radius: 177, width: 10, angle: -30),
                      BezelStep(radius: 168.5, width: 7, angle: -70)],
@@ -99,7 +118,9 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         ringRadius: 155, ringWidth: 2.4, nightRingDimming: 0.5,
         symbolY: 118,
         nightGlowRadius: 5, nightGlowOpacity: 0.5,
-        nightHandBrightness: 0.8)
+        nightHandBrightness: 0.8,
+        glassEdge: GlassEdge(radius: 198, width: 1.3, angle: -135, peakOpacity: 0.9, returnOpacity: 0.42, nightDimming: 0.45))
+
     // MARK: - Export
 
     /// Le texte Swift de `standard` pour ces valeurs.
@@ -116,6 +137,10 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
             .map { "BezelStep(radius: \(n($0.radius)), width: \(n($0.width)), angle: \(n($0.angle)))" }
             .joined(separator: ",\n                     ")
         let separators = bezelSeparators.map { n($0) }.joined(separator: ", ")
+        let glassSource = glassEdge.map {
+            ",\n        glassEdge: GlassEdge(radius: \(n($0.radius)), width: \(n($0.width)), angle: \(n($0.angle)), "
+                + "peakOpacity: \(n($0.peakOpacity)), returnOpacity: \(n($0.returnOpacity)), nightDimming: \(n($0.nightDimming)))"
+        } ?? ""
         let lines = [
             "    static let standard = NoonMetrics(",
             "        regularHands: \(pair(regularHands)),",
@@ -129,7 +154,7 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
             "        ringRadius: \(n(ringRadius)), ringWidth: \(n(ringWidth)), nightRingDimming: \(n(nightRingDimming)),",
             "        symbolY: \(n(symbolY)),",
             "        nightGlowRadius: \(n(nightGlowRadius)), nightGlowOpacity: \(n(nightGlowOpacity)),",
-            "        nightHandBrightness: \(n(nightHandBrightness)))"
+            "        nightHandBrightness: \(n(nightHandBrightness))" + glassSource + ")"
         ]
         return lines.joined(separator: "\n")
     }

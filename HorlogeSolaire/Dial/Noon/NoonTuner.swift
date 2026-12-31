@@ -38,6 +38,20 @@ private struct NoonTuner: View {
 
     private var hands: Binding<NoonMetrics.HandPair> { long ? $metrics.longHands : $metrics.regularHands }
 
+    /// Le bord de verre, ou celui par défaut tant qu’il n’y en a pas.
+    private var edge: Binding<NoonMetrics.GlassEdge> {
+        Binding(get: { metrics.glassEdge ?? .standard }, set: { metrics.glassEdge = $0 })
+    }
+
+    /// L’interrupteur « Glass edge » : allumé, le disque va jusqu’au bord (sans lunette) ; éteint, retour à la lunette de `standard`.
+    private var glass: Binding<Bool> {
+        Binding(get: { metrics.glassEdge != nil },
+                set: { on in
+                    metrics.glassEdge = on ? .standard : nil
+                    metrics.faceRadius = on ? 198 : NoonMetrics.standard.faceRadius
+                })
+    }
+
     var body: some View {
         TunerScaffold { dial } controls: { controls }
     }
@@ -60,21 +74,32 @@ private struct NoonTuner: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Night", isOn: $night)
             Toggle("Long hands (the set shown and edited)", isOn: $long)
+            Toggle(isOn: glass) { Text(verbatim: "Glass edge (no bezel)") }
+            if metrics.glassEdge != nil {
+                header("Glass edge")
+                slider("Face radius", $metrics.faceRadius, 190...200, step: 0.5)
+                slider("Edge radius", edge.radius, 185...200, step: 0.1)
+                slider("Edge width", edge.width, 0.2...4, step: 0.1)
+                slider("Light angle", edge.angle, -180...180, step: 1)
+                slider("Peak opacity", edge.peakOpacity, 0...1, step: 0.05)
+                slider("Return light", edge.returnOpacity, 0...0.6, step: 0.02)
+                slider("Night dimming", edge.nightDimming, 0...1, step: 0.05)
+            }
 
             header("Hour hand")
-            handControls(hands.hour, lengthRange: 40...150)
+            handControls(hands.hour, lengthRange: 40...190)
             header("Minute hand")
-            handControls(hands.minute, lengthRange: 60...175)
+            handControls(hands.minute, lengthRange: 60...195)
             header("Pivot")
             slider("Pivot radius", $metrics.pivotRadius, 1...10)
             slider("Pin radius", $metrics.pinRadius, 0...5)
             header("Dot, ring, symbol")
             slider("Dot radius", $metrics.dotRadius, 4...25)
-            slider("Dot center Y", $metrics.dotCenterY, -160 ... -90, step: 0.5)
-            slider("Ring radius", $metrics.ringRadius, 140...162, step: 0.5)
+            slider("Dot center Y", $metrics.dotCenterY, -196 ... -90, step: 0.5)
+            slider("Ring radius", $metrics.ringRadius, 140...196, step: 0.5)
             slider("Ring width", $metrics.ringWidth, 0.5...6)
             slider("Night ring dimming", $metrics.nightRingDimming, 0...1, step: 0.05)
-            slider("Symbol Y", $metrics.symbolY, 60...140, step: 0.5)
+            slider("Symbol Y", $metrics.symbolY, 60...180, step: 0.5)
             header("Night hands")
             slider("Brightness", $metrics.nightHandBrightness, 0.3...1.3, step: 0.02)
             slider("Glow radius", $metrics.nightGlowRadius, 0...12)

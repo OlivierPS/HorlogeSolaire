@@ -31,6 +31,8 @@ nonisolated struct NoonLook: Sendable {
     static let moon = Color.oklch(0.88, 0.03, 255)
     static let separatorLine = Color.oklch(0.948, 0.019, 83)
     static let shadow = Color.oklch(0, 0, 0)
+    /// L’argent du liseré d’un bord de verre (`NoonMetrics.glassEdge`).
+    static let edgeSilver = Color.oklch(0.93, 0.01, 250)
 
     /// Jour : or de la lunette, aiguilles dorées.
     static let day = NoonLook(

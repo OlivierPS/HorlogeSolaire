@@ -46,8 +46,13 @@ nonisolated struct NoonDesign: DialDesign {
         let look = NoonLook.resolve(model.variant, nightHandBrightness: metrics.nightHandBrightness)
         let hands = resolvedHandsID(model.handsID) == "long" ? metrics.longHands : metrics.regularHands
         let ringDimming = model.variant == .night ? metrics.nightRingDimming : 1
-        drawBezel(&context, look: look)
-        drawFace(&context)
+        if let edge = metrics.glassEdge {
+            drawFace(&context)
+            drawGlassEdge(&context, edge: edge, dimming: model.variant == .night ? edge.nightDimming : 1)
+        } else {
+            drawBezel(&context, look: look)
+            drawFace(&context)
+        }
         drawRing(&context, ring: model.ring, separators: model.separators, dimming: ringDimming)
         drawDot(&context, look: look)
         if model.dayNight == .symbol, let isDay = model.isDaytime {
@@ -83,6 +88,28 @@ nonisolated struct NoonDesign: DialDesign {
         }
         context.stroke(Self.circle(metrics.bezelOuterEdge), with: .color(look.bezelDark.opacity(0.8)), lineWidth: 0.8)
         context.stroke(Self.circle(metrics.bezelInnerEdge), with: .color(look.bezelDark), lineWidth: 1.4)
+    }
+
+    /// Le liseré du verre : un trait fin au bord du disque, vif d’un côté (lumière rasante) et presque éteint de l’autre, avec un
+    /// faible retour de lumière à l’opposé. Le verre est plat : rien d’autre n’est dessiné.
+    private func drawGlassEdge(_ context: inout GraphicsContext, edge: NoonMetrics.GlassEdge, dimming: Double) {
+        let peak = edge.peakOpacity * dimming
+        let back = edge.returnOpacity * dimming
+        let silver = NoonLook.edgeSilver
+        let gradient = Gradient(stops: [
+            .init(color: silver.opacity(peak), location: 0),
+            .init(color: silver.opacity(peak * 0.45), location: 0.10),
+            .init(color: silver.opacity(peak * 0.08), location: 0.25),
+            .init(color: silver.opacity(back * 0.4), location: 0.42),
+            .init(color: silver.opacity(back), location: 0.5),
+            .init(color: silver.opacity(back * 0.4), location: 0.58),
+            .init(color: silver.opacity(peak * 0.08), location: 0.75),
+            .init(color: silver.opacity(peak * 0.45), location: 0.90),
+            .init(color: silver.opacity(peak), location: 1)
+        ])
+        context.stroke(Self.circle(edge.radius),
+                       with: .conicGradient(gradient, center: .zero, angle: .degrees(edge.angle)),
+                       lineWidth: edge.width)
     }
 
     private func drawFace(_ context: inout GraphicsContext) {

@@ -61,6 +61,29 @@ struct NoonMetricsTests {
         #expect(m.nightHandBrightness > 0.2 && m.nightHandBrightness <= 1.5, "luminosité de nuit hors limites")
     }
 
+    @Test func theGlassEdgeStaysInsideTheDialAndTheFace() {
+        let edge = NoonMetrics.GlassEdge.standard
+        #expect(edge.radius + edge.width / 2 <= 200, "le liseré sort du repère de 400")
+        #expect(edge.width > 0 && edge.radius > 0)
+        for opacity in [edge.peakOpacity, edge.returnOpacity, edge.nightDimming] {
+            #expect(opacity >= 0 && opacity <= 1, "\(opacity)")
+        }
+        #expect(edge.returnOpacity < edge.peakOpacity, "le retour de lumière dépasse la lumière rasante")
+    }
+
+    @Test func aBezelDesignHasNoGlassEdge() {
+        #expect(m.glassEdge == nil)
+        #expect(!m.swiftSource.contains("glassEdge"))
+    }
+
+    @Test func theExportedSourceCarriesTheGlassEdge() {
+        var glass = m
+        glass.glassEdge = .standard
+        let source = glass.swiftSource
+        #expect(source.contains("glassEdge: GlassEdge(radius: 197.4, width: 1.2"))
+        #expect(source.hasSuffix(")"))
+    }
+
     @Test func theExportedSourceCarriesTheValues() {
         let source = m.swiftSource
         #expect(source.hasPrefix("    static let standard = NoonMetrics("))
