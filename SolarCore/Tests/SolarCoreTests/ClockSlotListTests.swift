@@ -10,7 +10,7 @@ import Testing
 @testable import SolarCore
 
 /// Dans la liste initiale : `slot01` = solaire vrai, `slot02` = solaire moyen, `slot03` = latin,
-/// `slot04` = légal (l’ordre de défilement de la version 1).
+/// `slot04` = légal (l’ordre de défilement d’origine).
 @Suite struct ClockSlotListTests {
 
     private func ids(_ list: ClockSlotList) -> [String] { list.slots.map { $0.id } }
@@ -299,8 +299,9 @@ import Testing
         #expect(list.previous(before: "nope").id == "slot02")
     }
 
-    /// Même algorithme que `EnabledDials.step` (app, version 1) : la navigation des quatre slots
-    /// d’origine doit donner exactement les mêmes résultats, pour toutes les combinaisons de cadrans désactivés.
+    /// Référence indépendante : un pas de navigation sur les quatre types d’heure, avec retour au début.
+    /// La navigation des quatre slots d’origine doit donner exactement les mêmes résultats, pour toutes
+    /// les combinaisons de slots désactivés.
     @Test func navigationMatchesTheOriginalDialsBehaviour() throws {
         func legacyStep(from dial: TimeType, disabled: Set<TimeType>, by direction: Int) -> TimeType {
             let all = TimeType.allCases
