@@ -54,26 +54,26 @@ struct DialView: View {
 }
 
 #Preview("Dauphine, gold") {
-    previewDial(.trueSolar, hands: .dauphine)
+    previewDial(.trueSolar, hands: "dauphine")
 }
 
 #Preview("Breguet, gold") {
-    previewDial(.trueSolar, hands: .breguet)
+    previewDial(.trueSolar, hands: "breguet")
 }
 
 #Preview("Breguet, silver (legal)") {
-    previewDial(.legal, hands: .breguet)
+    previewDial(.legal, hands: "breguet")
 }
 
 @MainActor
-private func previewDial(_ timeType: TimeType, hands: HandStyle) -> some View {
+private func previewDial(_ timeType: TimeType, hands: String) -> some View {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, timeType: timeType)
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
-    return DialView(state: state, ring: ring, dayNight: .symbol, handsID: hands.rawValue,
+    return DialView(state: state, ring: ring, dayNight: .symbol, handsID: hands,
                     dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input),
                     weekday: ClockCalculator.weekday(for: state, input: input))
         .padding(24)

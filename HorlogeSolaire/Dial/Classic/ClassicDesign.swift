@@ -25,9 +25,10 @@ nonisolated struct ClassicDesign: DialDesign {
     /// Les nombres du dessin. `standard`, sauf pour une variante ou dans un outil de réglage.
     var metrics = ClassicMetrics.standard
 
-    /// Dauphine (par défaut) et Breguet : leur identifiant est la `rawValue` de `HandStyle`.
-    let handSets = [DialHandSet(id: HandStyle.dauphine.rawValue, title: "Dauphine"),
-                    DialHandSet(id: HandStyle.breguet.rawValue, title: "Breguet")]
+    /// Les jeux d’aiguilles, dans l’ordre du menu ; le premier est celui par défaut. `ClassicHandSet.standard`, sauf pour une variante.
+    var hands = ClassicHandSet.standard
+
+    var handSets: [DialHandSet] { hands.map { DialHandSet(id: $0.id, title: $0.title) } }
 
     var id: String {
         switch (hourSystem, style) {
@@ -76,18 +77,19 @@ nonisolated struct ClassicDesign: DialDesign {
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
         Self.paint(into: &context, model: model, handsID: resolvedHandsID(model.handsID),
-                   theme: theme(variant: model.variant), metrics: metrics)
+                   theme: theme(variant: model.variant), metrics: metrics, hands: hands)
     }
 
     static let roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
     static func paint(into context: inout GraphicsContext, model: DialRenderModel, handsID: String,
-                      theme: DialTheme, metrics m: ClassicMetrics = .standard) {
+                      theme: DialTheme, metrics m: ClassicMetrics = .standard,
+                      hands: [ClassicHandSet] = ClassicHandSet.standard) {
         let state = model.state, ring = model.ring, dayNight = model.dayNight
         let isDaytime = model.isDaytime
         let dayOfMonth = model.dayOfMonth, weekday = model.weekday
-        // Les jeux d’aiguilles du design Classic : leur `rawValue` est le `handsID` (déjà résolu par `draw`).
-        let handStyle = HandStyle(rawValue: handsID) ?? .dauphine
+        // Le jeu d’aiguilles : `handsID` est déjà résolu par `draw` ; un identifiant inconnu donne le premier jeu.
+        let handShape = (hands.first { $0.id == handsID } ?? hands.first ?? ClassicHandSet.standard[0]).shape
         drawBezelAndFace(&context, theme: theme, m: m)
         // Filets qui encadrent l’anneau et les graduations : retirés sur les cadrans de 24 h
         // (voir `ClassicMetrics.showsRulesOn24Hour`).
@@ -114,7 +116,7 @@ nonisolated struct ClassicDesign: DialDesign {
             drawSymbol(&context, isDay: isDay, theme: theme, m: m)
         }
         let colors = state.isLegalTime ? theme.legalHands : theme.hands
-        HandPainter.draw(into: &context, hands: state.hands, colors: colors, style: handStyle)
+        HandPainter.draw(into: &context, hands: state.hands, colors: colors, shape: handShape)
         drawPivot(&context, color: colors.pivot, m: m)
     }
 

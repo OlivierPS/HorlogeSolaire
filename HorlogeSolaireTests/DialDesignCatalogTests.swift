@@ -111,7 +111,6 @@ struct DialDesignCatalogTests {
         for design in DialDesignCatalog.designs where design.id.hasPrefix("classic") {
             #expect(design.handSets.map { $0.id } == ["dauphine", "breguet"], "\(design.id)")
             #expect(design.defaultHandsID == "dauphine", "\(design.id)")
-            #expect(design.handSets.allSatisfy { HandStyle(rawValue: $0.id) != nil }, "\(design.id)")
         }
     }
 

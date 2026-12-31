@@ -35,7 +35,7 @@ struct SlotPresetsFileTests {
         for preset in catalog.presets {
             let expected: String? = preset.timeType == .trueSolar ? nil : "breguet"
             #expect(preset.hands == expected, "\(preset.id)")
-            #expect(preset.hands.map { HandStyle(rawValue: $0) != nil } ?? true, "\(preset.id)")
+            #expect(preset.hands.map { id in ClassicHandSet.standard.contains { $0.id == id } } ?? true, "\(preset.id)")
         }
     }
 

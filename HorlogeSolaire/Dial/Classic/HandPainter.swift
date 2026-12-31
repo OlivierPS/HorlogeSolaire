@@ -9,60 +9,41 @@
 import SwiftUI
 import SolarCore
 
-nonisolated enum HandStyle: String, CaseIterable {
-    case dauphine
-    case breguet
-}
-
-/// Géométrie d'une aiguille Breguet (unités du cadran, 0 au pivot, pointe vers le haut).
-private nonisolated struct BreguetHand {
-    let tail: Double
-    let base: Double
-    let neck: Double
-    let ringY: Double
-    let ringR: Double
-    let ringW: Double
-    let tipW: Double
-    let tipY: Double
-
-    static let hour = BreguetHand(tail: 14, base: 3.2, neck: 2.2, ringY: -78, ringR: 8.5,
-                                  ringW: 3, tipW: 2, tipY: -114)
-    static let minute = BreguetHand(tail: 20, base: 2.6, neck: 1.6, ringY: -128, ringR: 6,
-                                    ringW: 2.4, tipW: 1.5, tipY: -162)
-}
-
+/// Dessine les aiguilles d’un jeu de Classic (`ClassicHandSet`) d’après sa forme.
 nonisolated enum HandPainter {
     static func draw(into context: inout GraphicsContext, hands: HandAngles,
-                     colors: HandColors, style: HandStyle) {
+                     colors: HandColors, shape: ClassicHandShape) {
         context.drawLayer { layer in
             layer.addFilter(.shadow(color: Palette.shadow.opacity(0.55), radius: 5, x: 2, y: 4))
-            switch style {
-            case .dauphine: drawDauphine(layer, hands: hands, colors: colors)
-            case .breguet: drawBreguet(layer, hands: hands, colors: colors)
+            switch shape {
+            case let .dauphine(hour, minute):
+                drawDauphine(layer, hands: hands, colors: colors, hour: hour, minute: minute)
+            case let .breguet(hour, minute):
+                drawBreguet(layer, hands: hands, colors: colors, hour: hour, minute: minute)
             }
         }
     }
 
     // MARK: Dauphine
 
-    private static func drawDauphine(_ layer: GraphicsContext, hands: HandAngles, colors: HandColors) {
-        if let hour = hands.hourDeg {
-            dauphineHand(layer, degrees: hour, tip: 108, shoulderX: 8, shoulderY: 34, tail: 16,
+    private static func drawDauphine(_ layer: GraphicsContext, hands: HandAngles, colors: HandColors,
+                                     hour: DauphineHand, minute: DauphineHand) {
+        if let hourDeg = hands.hourDeg {
+            dauphineHand(layer, degrees: hourDeg, hand: hour,
                          light: colors.hourLight, dark: colors.hourDark, edgeColor: colors.edge)
         }
-        dauphineHand(layer, degrees: hands.minuteDeg, tip: 158, shoulderX: 5.5, shoulderY: 44, tail: 22,
+        dauphineHand(layer, degrees: hands.minuteDeg, hand: minute,
                      light: colors.minuteLight, dark: colors.minuteDark, edgeColor: colors.edge)
     }
 
-    private static func dauphineHand(_ layer: GraphicsContext, degrees: Double, tip: Double,
-                                     shoulderX: Double, shoulderY: Double, tail: Double,
+    private static func dauphineHand(_ layer: GraphicsContext, degrees: Double, hand: DauphineHand,
                                      light: Color, dark: Color, edgeColor: Color) {
         var c = layer
         c.rotate(by: .degrees(degrees))
-        let top = CGPoint(x: 0, y: -tip)
-        let bottom = CGPoint(x: 0, y: tail)
-        let left = CGPoint(x: -shoulderX, y: -shoulderY)
-        let right = CGPoint(x: shoulderX, y: -shoulderY)
+        let top = CGPoint(x: 0, y: -hand.tip)
+        let bottom = CGPoint(x: 0, y: hand.tail)
+        let left = CGPoint(x: -hand.shoulderHalfWidth, y: -hand.shoulderDistance)
+        let right = CGPoint(x: hand.shoulderHalfWidth, y: -hand.shoulderDistance)
 
         var leftFacet = Path()
         leftFacet.move(to: top); leftFacet.addLine(to: left); leftFacet.addLine(to: bottom)
@@ -82,11 +63,12 @@ nonisolated enum HandPainter {
 
     // MARK: Breguet
 
-    private static func drawBreguet(_ layer: GraphicsContext, hands: HandAngles, colors: HandColors) {
-        if let hour = hands.hourDeg {
-            breguetHand(layer, degrees: hour, hand: .hour, color: colors.pivot)
+    private static func drawBreguet(_ layer: GraphicsContext, hands: HandAngles, colors: HandColors,
+                                    hour: BreguetHand, minute: BreguetHand) {
+        if let hourDeg = hands.hourDeg {
+            breguetHand(layer, degrees: hourDeg, hand: hour, color: colors.pivot)
         }
-        breguetHand(layer, degrees: hands.minuteDeg, hand: .minute, color: colors.pivot)
+        breguetHand(layer, degrees: hands.minuteDeg, hand: minute, color: colors.pivot)
     }
 
     private static func breguetHand(_ layer: GraphicsContext, degrees: Double,
