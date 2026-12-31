@@ -841,6 +841,7 @@
       }
     },
     "Hour tick width" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

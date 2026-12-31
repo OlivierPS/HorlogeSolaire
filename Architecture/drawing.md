@@ -6,7 +6,7 @@
 
 Graduations par heure (`tickScale`) : 12 h, 5 (solaire) ou 10 (latin) ; 24 h, 6 (solaire) ou 4 (latin) ; 24 h à deux aiguilles, une piste de 60 minutes avec un repère toutes les 5 minutes (la petite aiguille se lit sur les chiffres). Ces échelles dépendent aujourd’hui du type d’heure ; avec les designs de la version 2, elles relèveront du design.
 
-`TickMetrics` rassemble les épaisseurs et les chiffres agrandis. `NumeralEmphasis` décide quels chiffres d’un solaire de 24 h sont agrandis (`none`, `everyThreeHours`, `evenHours`). Par défaut : toutes les trois heures à une aiguille, aucune emphase à deux aiguilles. Les valeurs se règlent avec les aperçus de `DialView+Previews24.swift`. Pour l’instant, `TickMetrics.standard` est la seule valeur transmise.
+`ClassicMetrics` (`Dial/Classic/`) rassemble tous les nombres de dessin de Classic : lunette, filets, anneau du ciel, quatre familles d’index (heure, 5 minutes, demi-heure, minute : rayon intérieur et largeur de chacune), chiffres, fenêtres de date, symbole et pivot. Une variante de Classic est une autre valeur de cette structure. `NumeralEmphasis` décide quels chiffres d’un solaire de 24 h sont agrandis (`none`, `everyThreeHours`, `evenHours`) : par défaut, toutes les trois heures à une aiguille, aucune emphase à deux aiguilles. Les aperçus de `DialView+Previews24.swift` montrent les mises en page de 24 h.
 
 Les couleurs viennent du design, d’après la variante (`DialVariant.resolve` : la nuit seulement avec « Background » après le coucher ; `ClassicDesign.theme(variant:)` : `DialTheme.light` ou `.dark`) ; `Palette` donne les teintes de base ; `Color+OKLCH` les conversions.
 

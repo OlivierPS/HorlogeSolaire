@@ -58,7 +58,7 @@ private struct NoonTuner: View {
         let model = DialRenderModel(
             state: Self.scene.state, ring: Self.scene.ring, dayNight: .symbol, isDaytime: !night,
             variant: night ? .night : .day, dayOfMonth: nil, weekday: nil,
-            handsID: long ? "long" : "regular", tickMetrics: .standard, separators: false)
+            handsID: long ? "long" : "regular", separators: false)
         let design = NoonDesign(metrics: metrics)
         return Canvas { context, size in
             let scale = min(size.width, size.height) / 400
