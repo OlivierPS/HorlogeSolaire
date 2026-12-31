@@ -1,0 +1,33 @@
+//
+//  DialCapabilities.swift
+//  SolarCore
+//
+//  Created by Olivier Spinnler on 31.12.2026.
+//
+
+/// Ce qu’un design sait faire. Données pures : le catalogue de designs (côté app) en donne une par design,
+/// et les règles de l’interface (design gardé ou remplacé quand le type d’heure change, choix « Background »
+/// de l’indicateur jour/nuit) s’y appuient sans rien savoir du dessin.
+public struct DialCapabilities: Sendable, Equatable {
+    /// Les types d’heure que le design sait afficher.
+    public let timeTypes: Set<TimeType>
+    /// Les tours de cadran (12 h, 24 h) que le design sait dessiner.
+    public let cycles: Set<CycleHours>
+    /// Le design a une variante nuit, affichée avec l’indicateur « Background » quand c’est la nuit.
+    /// Sans elle, le design reste sur sa variante de jour, sans aucune modification.
+    public let hasNightVariant: Bool
+
+    /// Par défaut : tous les types d’heure et les deux tours, sans variante nuit.
+    public init(timeTypes: Set<TimeType> = Set(TimeType.allCases),
+                cycles: Set<CycleHours> = Set(CycleHours.allCases),
+                hasNightVariant: Bool = false) {
+        self.timeTypes = timeTypes
+        self.cycles = cycles
+        self.hasNightVariant = hasNightVariant
+    }
+
+    /// Vrai si le design sait afficher ce type d’heure sur ce tour de cadran.
+    public func supports(_ timeType: TimeType, cycleHours: CycleHours) -> Bool {
+        timeTypes.contains(timeType) && cycles.contains(cycleHours)
+    }
+}

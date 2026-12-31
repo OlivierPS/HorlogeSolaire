@@ -9,3 +9,5 @@ Graduations par heure (`tickScale`) : 12 h, 5 (solaire) ou 10 (latin) ; 24 h, 6 
 `TickMetrics` rassemble les épaisseurs et les chiffres agrandis. `NumeralEmphasis` décide quels chiffres d’un solaire de 24 h sont agrandis (`none`, `everyThreeHours`, `evenHours`). Par défaut : toutes les trois heures à une aiguille, aucune emphase à deux aiguilles. Les valeurs se règlent avec les aperçus de `DialView+Previews24.swift`. Pour l’instant, `TickMetrics.standard` est la seule valeur transmise.
 
 Les couleurs viennent de `DialTheme.resolve(background:dayNight:isDaytime:)` ; `Palette` donne les teintes de base ; `Color+OKLCH` les conversions.
+
+**Capacités d’un design.** `DialCapabilities` (SolarCore, `Model`) déclare ce qu’un design sait faire : les types d’heure (`timeTypes`), les tours de cadran (`cycles`) et la présence d’une variante nuit (`hasNightVariant`). `supports(_:cycleHours:)` dit si un design affiche un type d’heure sur un tour donné. Donnée pure, testée seule ; l’app ne s’en sert pas encore (voir « Designs : moteur » dans [CHANTIERS.md](../CHANTIERS.md)).
