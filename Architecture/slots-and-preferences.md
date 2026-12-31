@@ -16,7 +16,7 @@ Un **slot** (`ClockSlot`, dans SolarCore) est ce qu’on voit à l’écran au r
 
 `ClockSlotList` est la liste ordonnée, une valeur pure : au moins un slot actif, `add`, `duplicate`, `remove`, `move` (à une position, ou `move(id:onto:)` : sur un autre slot, pour le glisser-déposer), `setActive`, `rename`, `setTimeType`, `setPlace`, `next(after:)` et `previous(before:)` (qui sautent les slots inactifs et acceptent un identifiant inconnu). `ClockSlotList.initial()` crée quatre slots : `slot01` (solaire vrai), `slot02` (solaire moyen), `slot03` (latin), `slot04` (légal). La liste s’encode en JSON, avec un numéro de schéma.
 
-`ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture : la migration s’en sert aussi. `add(preset:)` crée un slot d’après un préréglage (type d’heure, référence de cadran, aiguilles et variante du préréglage, puis copie de ses réglages par `SlotSettingsKeys.apply`) : voir [Les préréglages](presets.md). `setPlace(_:id:)` fixe le lieu d’un slot, ou le fait suivre Home (nil), sans toucher à ses réglages.
+`ClockSlotStore` (app, `@MainActor`, `@Observable`) garde la liste en mémoire. Elle est lue une seule fois dans `slots.list` au lancement, puis écrite d’un coup à chaque modification, avec l’identifiant du dernier slot affiché (`slots.current`). Une opération que la liste refuse ne change rien. Supprimer un slot efface ses réglages ; le dupliquer les copie. Si le slot affiché est supprimé ou désactivé, le suivant actif prend sa place. `ClockSlotStorage`, sans acteur, porte la lecture et l’écriture. `add(preset:)` crée un slot d’après un préréglage (type d’heure, référence de cadran, aiguilles et variante du préréglage, puis copie de ses réglages par `SlotSettingsKeys.apply`) : voir [Les préréglages](presets.md). `setPlace(_:id:)` fixe le lieu d’un slot, ou le fait suivre Home (nil), sans toucher à ses réglages.
 
 À l’écran, chaque fenêtre garde son slot dans un `@State` (voir [L’écran principal](clock-screen.md)) ; le magasin ne retient que le dernier slot affiché, pour le prochain lancement et les nouvelles fenêtres.
 
@@ -39,7 +39,7 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 | `night.startsAt` | `DialLook.nightStart` | `.sunriseSunset` |
 | `display.options` | `DialDisplay` (voir ci-dessous) | selon le type d’heure du slot |
 
-`DialLook.stored(for: ClockSlot, defaults:)` lit uniquement les clés du slot : **aucun repli** sur les anciennes clés (la migration les a copiées). Une valeur absente ou invalide donne la valeur par défaut. Le paramètre `defaults` (par défaut `UserDefaults.standard`) permet de tester avec des préférences isolées. `DialLook.layout(for:)` produit le `DialLayout` envoyé au calcul, en ne transmettant le zéro et les deux aiguilles que là où ils sont un choix (selon le type d’heure du slot).
+`DialLook.stored(for: ClockSlot, defaults:)` lit uniquement les clés du slot : **aucun repli** sur d’autres clés. Une valeur absente ou invalide donne la valeur par défaut. Le paramètre `defaults` (par défaut `UserDefaults.standard`) permet de tester avec des préférences isolées. `DialLook.layout(for:)` produit le `DialLayout` envoyé au calcul, en ne transmettant le zéro et les deux aiguilles que là où ils sont un choix (selon le type d’heure du slot).
 
 `DialDisplay` (affichages autour du cadran) est un `OptionSet`, enregistré sous `display.options.<identifiant du slot>`. `DialDisplay.stored(for: ClockSlot, defaults:)` donne, à défaut de valeur, les réglages du premier lancement du type d’heure du slot (`firstLaunch(for:)`).
 
@@ -62,7 +62,7 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 
 Les bits 10 à 12 forment un champ numérique (`DialDisplay.dateLine`), non des options : 0, la valeur par défaut, veut dire pas de ligne, et les valeurs brutes de `DateLineFormat` ne changent jamais.
 
-Règle : une option qui doit être activée par défaut pour les réglages déjà enregistrés prend un bit inversé. Les jeux anciens la montrent alors sans migration. Une option désactivée par défaut prend un bit normal.
+Règle : une option qui doit être activée par défaut pour les réglages déjà enregistrés prend un bit inversé. Les jeux déjà enregistrés la montrent alors sans qu’on les réécrive. Une option désactivée par défaut prend un bit normal.
 
 Quand un slot reçoit un lieu propre (« Use for this slot »), l’option `place` est activée (`DialDisplay.enablePlace(for:)`, testée) : un slot qui n’affiche pas son lieu serait trompeur. Rien n’est écrit si elle l’est déjà, et elle reste libre ensuite. Le retour à Home n’éteint rien.
 
@@ -70,20 +70,6 @@ Quand un slot reçoit un lieu propre (« Use for this slot »), l’option `plac
 
 `look.blackBackground`, `display.keepAwake`, `slots.list`, `slots.current`.
 
-## Clés de la version 1 et de l’ancien schéma
+## Pas de reprise des anciens réglages
 
-Elles sont conservées, jamais effacées, et ne sont plus écrites :
-
-- le schéma « par type d’heure » : `<base>.<groupe>`, où le groupe est `TimeType.settingsGroup`, et les clés globales sans suffixe (`look.cycleHours`, etc.). `DialLook.stored(for: TimeType)`, `DialDisplay.stored(for: TimeType)` et `DialLook.key(_:for: TimeType)` les lisent encore, pour les migrations seulement ;
-- `clock.dial` (dernier type d’heure affiché) et `dials.disabled` (types d’heure désactivés, séparés par des virgules), exposées par `LegacyDialMigration.displayedKey` et `disabledKey` ;
-- `sky.ringMode`, `sky.showGoldenHour`, `sky.night` (l’ancien « Night begins at », devenu « Up to »).
-
-## Migrations
-
-Trois migrations s’exécutent une fois, au lancement, dans `HorlogeSolaireApp.init`, chacune avec son drapeau, **dans cet ordre**. Le magasin de slots n’est créé qu’après. Aucune migration ne supprime d’ancienne clé : on peut revenir en arrière.
-
-1. `LegacyDialMigration.run()` (drapeau `migration.latinDialsMerged`) fusionne les quatre anciens cadrans latins en `TimeType.latin`, en reprenant le cadran affiché, la position du zéro et l’état désactivé. `LegacyDial` (dans SolarCore) porte la logique pure.
-2. `SkyZonesMigration.run(_:)` (drapeau `migration.skyZonesPerDial`) convertit les anciens réglages du ciel : `sky.ringMode` et `sky.showGoldenHour` donnent `ring.mode` et `ring.golden` ; `sky.night` donne `ring.upTo`. La transition vaut 30 min et le début de la nuit prend `sunriseSunset`. La correspondance est pure, dans SolarCore (`LegacySkySettings.migrate`).
-3. `SlotsMigration.run(_:)` (drapeau `migration.clockSlots`, posé à la fin) forme la liste des slots et le slot affiché à partir de `dials.disabled` et `clock.dial` (`LegacySlotMigration.migrate`, pure, dans SolarCore), puis copie, pour chacun des quatre types d’heure, ses anciens réglages sous les clés de son slot (`SlotSettingsKeys.legacySnapshot(for:)`). Seuls les réglages réellement enregistrés sont copiés, sous leur valeur lisible ; les anciens affichages globaux deviennent des options explicites. Si une liste de slots existe déjà, elle l’emporte et rien n’est copié.
-
-Le test `SlotLookTests.afterTheMigrationASlotReadsLikeItsOldTimeType` garantit que, après la migration, lire un slot donne exactement ce que donnait la lecture par type d’heure.
+La version 1 n’a jamais été publiée : le code ne lit que les clés des slots et les réglages globaux ci-dessus. Les clés des versions de test précédentes (schéma « par type d’heure » `<base>.<groupe>`, clés globales sans suffixe, `clock.dial`, `dials.disabled`, `sky.ringMode`, `sky.showGoldenHour`, `sky.night`, drapeaux `migration.*`) peuvent subsister dans `UserDefaults` : elles n’ont aucun effet.

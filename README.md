@@ -41,12 +41,12 @@ The `SolarCore` package declares `swift-tools-version: 6.4`, so Xcode 27 or late
 | `HorlogeSolaire/` | The app: `Clock` (main screen), `Panels` (side panels), `Place` (places), `Dial` (drawing), `Settings` (preferences, slots and presets), `Resources` (string catalogs, cities, slot presets), `Theme` |
 | `SolarCore/` | Swift package with all calculations, free of any UI code |
 | `SolarCore/Tests/` | Unit tests, including reference values for the solar formulas and the sky ring |
-| `HorlogeSolaireTests/` | App tests (Swift Testing): preference migrations, slots, slot presets, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
+| `HorlogeSolaireTests/` | App tests (Swift Testing): preference keys, slots, slot presets, dial layout and dial snapshots (macOS and iOS); reference images in `Snapshots/` |
 | `Tools/make_cities.py` | Converts the GeoNames `cities15000.txt` file into the compact JSON used by the app |
 | `Tools/SlotPresets.schema.json` | JSON Schema of the slot presets file (`HorlogeSolaire/Resources/SlotPresets.json`) |
 | `ARCHITECTURE.md`, `Architecture/` | How the code is built and why (in French) |
 | `CHANTIERS.md` | The work still to do (in French) |
-| `docs/` | The user guide (MkDocs, published from `main`; it describes the released version 1 until version 2 is merged) |
+| `docs/` | The user guide (MkDocs, published from `main`; it describes the previous interface until version 2 is merged) |
 
 `SolarCore` is organized into `Calculation`, `Color`, `Formatting`, `Model` and `Time`.
 
