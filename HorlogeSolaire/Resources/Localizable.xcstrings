@@ -29,6 +29,12 @@
             "state" : "new",
             "value" : "%1$@ can’t show %2$@. Your choice is kept."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ne peut pas afficher %2$@. Votre choix est conservé."
+          }
         }
       }
     },
@@ -392,10 +398,10 @@
       "shouldTranslate" : false
     },
     "Classic Latin" : {
-
+      "shouldTranslate" : false
     },
     "Classic Latin Dark" : {
-
+      "shouldTranslate" : false
     },
     "Close" : {
       "localizations" : {
@@ -836,17 +842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le domicile est Greenwich tant que vous n’avez pas défini le vôtre. Renseignez les champs ci-dessous, ou utilisez Ma position, puis enregistrez-la dans Domicile."
-          }
-        }
-      }
-    },
-    "Hour tick width" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largeur des repères des heures"
           }
         }
       }
@@ -1665,6 +1660,12 @@
             "state" : "new",
             "value" : "Showing %1$@ because %2$@ can’t show this time type."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche %1$@, car %2$@ ne peut pas afficher ce type d’heure."
+          }
         }
       }
     },
@@ -1904,23 +1905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’horloge continue de tourner à la date choisie."
-          }
-        }
-      }
-    },
-    "The design changed to %@ because %@ can’t show this time type." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "The design changed to %1$@ because %2$@ can’t show this time type."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le design est passé à %1$@, car %2$@ ne peut pas afficher ce type d’heure."
           }
         }
       }

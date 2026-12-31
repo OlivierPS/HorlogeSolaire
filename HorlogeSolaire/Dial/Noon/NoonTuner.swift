@@ -21,7 +21,6 @@ private struct NoonTuner: View {
     @State private var metrics = NoonMetrics.standard
     @State private var night = false
     @State private var long = false
-    @State private var zoom = 1.8
 
     /// Une scène fixe : cadran légal, 10 h 10, anneau toujours visible.
     private static let scene: (state: ClockState, ring: SkyRing) = {
@@ -40,18 +39,7 @@ private struct NoonTuner: View {
     private var hands: Binding<NoonMetrics.HandPair> { long ? $metrics.longHands : $metrics.regularHands }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            // La zone du cadran a une taille fixe : le zoom agrandit le cadran, qui défile s’il dépasse.
-            ScrollView([.horizontal, .vertical]) {
-                dial.frame(width: 440 * zoom, height: 440 * zoom)
-            }
-            .frame(width: 860, height: 820)
-            ScrollView { controls }.frame(width: 400, height: 820)
-        }
-        .padding(16)
-        .frame(width: 1320, height: 860)
-        .foregroundStyle(Palette.ivory)
-        .background(Palette.pageBackground)
+        TunerScaffold { dial } controls: { controls }
     }
 
     private var dial: some View {
@@ -70,7 +58,6 @@ private struct NoonTuner: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            slider("Zoom", $zoom, 0.8...3)
             Toggle("Night", isOn: $night)
             Toggle("Long hands (the set shown and edited)", isOn: $long)
 
@@ -106,7 +93,7 @@ private struct NoonTuner: View {
     }
 
     private func header(_ title: String) -> some View {
-        Text(title).font(.headline).padding(.top, 8)
+        TunerHeader(title)
     }
 
     private func handControls(_ hand: Binding<NoonMetrics.Hand>, lengthRange: ClosedRange<Double>) -> some View {
@@ -120,24 +107,11 @@ private struct NoonTuner: View {
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>,
                         step: Double = 0.1) -> some View {
-        HStack {
-            Text(title).frame(width: 140, alignment: .leading)
-            Slider(value: value, in: range, step: step)
-            TextField("", value: value, format: .number.precision(.fractionLength(0...2)))
-                .textFieldStyle(.roundedBorder)
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .frame(width: 64)
-        }
+        TunerSlider(title, value, range, step: step)
     }
 
     private func copy() {
-        #if canImport(AppKit)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(metrics.swiftSource, forType: .string)
-        #else
-        UIPasteboard.general.string = metrics.swiftSource
-        #endif
+        TunerPasteboard.copy(metrics.swiftSource)
     }
 }
 

@@ -45,7 +45,7 @@ nonisolated enum ClassicHandShape: Equatable, Sendable {
 nonisolated struct ClassicHandSet: Identifiable, Sendable {
     let id: String
     let title: LocalizedStringResource
-    let shape: ClassicHandShape
+    var shape: ClassicHandShape
 
     /// Les jeux de Classic, dans l’ordre du menu ; le premier est celui par défaut.
     static let standard: [ClassicHandSet] = [
