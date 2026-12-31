@@ -129,33 +129,6 @@ struct SlotLookTests {
         #expect(!latin.minuteHand)
     }
 
-    // MARK: - Même résultat qu’avant la migration
-
-    /// Après la migration, lire un slot donne exactement ce que donnait la lecture par type d’heure
-    /// (clé du type, repli sur la clé globale, anciens affichages globaux) : l’horloge ne change pas.
-    @Test func afterTheMigrationASlotReadsLikeItsOldTimeType() {
-        withDefaults { d in
-            d.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: .latin))
-            d.set("top", forKey: DialLook.key(PrefKey.zeroPosition, for: .latin))
-            d.set("breguet", forKey: PrefKey.handStyle)
-            d.set("always", forKey: DialLook.key(PrefKey.ringVisibility, for: .legal))
-            d.set(true, forKey: DialLook.key(PrefKey.twoHands, for: .meanSolar))
-            d.set("dark", forKey: PrefKey.dialBackground)
-            d.set("civil", forKey: DialLook.key(PrefKey.nightStartsAt, for: .trueSolar))
-            d.set(5, forKey: DialDisplay.key(for: .latin))
-            d.set(true, forKey: DisplayKey.showReadout)
-            SlotsMigration.run(d)
-            let list = ClockSlotStorage.loadList(d)
-            #expect(list != nil)
-            for slot in list?.slots ?? [] {
-                #expect(DialLook.stored(for: slot, defaults: d) == DialLook.stored(for: slot.timeType, defaults: d),
-                        "\(slot.id)")
-                #expect(DialDisplay.stored(for: slot, defaults: d) == DialDisplay.stored(for: slot.timeType, defaults: d),
-                        "\(slot.id)")
-            }
-        }
-    }
-
     // MARK: - Début de la nuit et latin
 
     private let zurich = TimeZone(identifier: "Europe/Zurich")!

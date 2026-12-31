@@ -61,9 +61,7 @@ struct DialLook: Equatable {
         SlotSettingsKeys.key(base, suffix: slot.id)
     }
 
-    /// Réglages enregistrés pour un slot. À défaut, la valeur par défaut. Il n’y a aucun repli sur les
-    /// anciennes clés (par type d’heure ou globales) : la migration vers les slots (`SlotsMigration`)
-    /// les a copiées sous les clés du slot.
+    /// Réglages enregistrés pour un slot. À défaut, la valeur par défaut.
     /// `defaults` permet de tester avec des préférences isolées ; par défaut, les vraies.
     static func stored(for slot: ClockSlot, defaults: UserDefaults = .standard) -> DialLook {
         let standard = SkyRingConfig.standard

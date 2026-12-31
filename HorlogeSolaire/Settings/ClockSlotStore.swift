@@ -9,8 +9,8 @@ import Foundation
 import Observation
 import SolarCore
 
-/// Lecture et écriture de la liste des slots dans `UserDefaults`. Sans acteur : la migration
-/// (au lancement) et le magasin s’en servent. La liste tient dans une seule clé, en JSON
+/// Lecture et écriture de la liste des slots dans `UserDefaults`. Sans acteur : le magasin
+/// et les tests s’en servent. La liste tient dans une seule clé, en JSON
 /// (avec son numéro de schéma, voir `ClockSlotList`) ; le slot affiché est dans une autre.
 enum ClockSlotStorage {
     static let listKey = "slots.list"
@@ -41,7 +41,7 @@ enum ClockSlotStorage {
 /// jamais relue ensuite), et le slot affiché. Chaque modification est écrite d’un seul coup.
 /// Le calcul de chaque seconde ne lit que `currentSlot` : ni liste à décoder, ni clé à relire.
 ///
-/// À créer après `SlotsMigration.run()`. Un seul acteur : le principal, comme l’interface.
+/// Un seul acteur : le principal, comme l’interface.
 @MainActor
 @Observable
 final class ClockSlotStore {
