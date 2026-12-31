@@ -125,30 +125,6 @@ private enum DialPainter {
         }
     }
 
-    /// Dégradé radial SVG à point focal : cercle de fin en (0, -0.15) de la boîte, rayon 1 ;
-    /// foyer en (0.5, 0.4). Boîte englobante = disque de rayon 184 (368 de côté).
-    private static func drawFace(_ context: inout GraphicsContext) {
-        let hi = Palette.dialHighRGB
-        let lo = Palette.dialLowRGB
-        let focus = CGPoint(x: 0, y: -184 + 0.4 * 368)
-        let edge = CGPoint(x: -184, y: -184 - 0.15 * 368)
-        let steps = 96
-        context.drawLayer { layer in
-            layer.clip(to: circle(184))
-            layer.fill(circle(184), with: .color(Color(srgb: lo)))
-            for i in 0..<steps {
-                let t = 1 - Double(i) / Double(steps)
-                let center = CGPoint(x: focus.x + t * (edge.x - focus.x),
-                                     y: focus.y + t * (edge.y - focus.y))
-                let radius = t * 368
-                let color = SRGBColor.mix(hi, lo, t)
-                let path = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
-                                                  width: 2 * radius, height: 2 * radius))
-                layer.fill(path, with: .color(Color(srgb: color)))
-            }
-        }
-    }
-
     private static func drawRing(_ context: inout GraphicsContext, ring: SkyRing, theme: DialTheme) {
         let radius = 173.0
         let style = StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round)
@@ -387,24 +363,6 @@ private enum DialPainter {
                      style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         } else {
             c.fill(moonPath(), with: .color(theme.moon))
-        }
-    }
-
-    private static func drawSymbol(_ context: inout GraphicsContext, isDay: Bool) {
-        var c = context
-        c.translateBy(x: 0, y: 92)
-        if isDay {
-            c.fill(circle(5.5), with: .color(Palette.gold))
-            var rays = Path()
-            for k in 0..<8 {
-                let a = Double(k) * .pi / 4
-                rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
-                rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
-            }
-            c.stroke(rays, with: .color(Palette.gold),
-                     style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-        } else {
-            c.fill(moonPath(), with: .color(Palette.symbolMoon))
         }
     }
 
