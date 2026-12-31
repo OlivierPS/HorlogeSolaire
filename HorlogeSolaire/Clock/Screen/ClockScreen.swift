@@ -12,8 +12,10 @@ import SolarCore
 /// 6. Minuteries de l’interface (contrôles, nom du slot).
 ///
 /// Principe d’interaction : le cadran et le reste de l’écran sont deux zones distinctes.
-/// - Tap sur le cadran : masque l’interface si elle est affichée, montre le nom du slot.
-/// - Balayage sur le cadran : change de slot, et n’affiche que son nom.
+/// - Tap sur le cadran : masque l’interface si elle est affichée, montre la ligne d’identité complète du slot
+///   (nom, lieu, type d’heure).
+/// - Balayage sur le cadran : change de slot, et montre la forme compacte de la ligne (le nom, sinon le lieu hors
+///   Home et le type d’heure), comme l’option « Slot title ».
 /// - Tap en dehors du cadran : affiche toute l’interface (contrôles, barre d’état).
 struct ClockScreen: View {
 
@@ -35,6 +37,8 @@ struct ClockScreen: View {
     private var slotPlace: PlaceRecord { slot.resolvedPlace(home: memory.main) }
     /// Vrai si l’horloge affiche, en exploration, un autre lieu que celui du slot : « Use for this slot » est proposé.
     private var canUseForSlot: Bool { exploration.map { !$0.isSamePlace(as: slotPlace) } ?? false }
+    /// Vrai si le lieu affiché est Home : la forme compacte de la ligne d’identité l’omet.
+    private var placeIsHome: Bool { activePlace.isSamePlace(as: memory.main) }
 
     // MARK: - Slot affiché
 
@@ -78,6 +82,8 @@ struct ClockScreen: View {
     @State private var titleVisible = false
     /// Minuterie qui efface le nom du slot après `titleHideDelay`.
     @State private var titleTask: Task<Void, Never>?
+    /// Vrai pendant que la ligne d’identité est complète (après un tap sur le cadran) ; faux : forme compacte.
+    @State private var titleDetailed = false
     /// Panneaux latéraux ouverts (Details, Settings), indépendants l’un de l’autre.
     @State private var openPanels: Set<SidePanel> = []
     /// Barre d’état système visible (iOS et iPadOS). Elle suit les contrôles.
@@ -200,6 +206,10 @@ struct ClockScreen: View {
             withAnimation(.easeInOut(duration: 0.3)) { _ = openPanels.remove(.details) }
             if openPanels.isEmpty { hideControls() }
         }
+        // Option « Slot title » activée alors que la ligne est cachée : elle apparaît en forme compacte.
+        .onChange(of: showDescription) { _, on in
+            if on && !titleVisible { titleDetailed = false }
+        }
         .onChange(of: keepAwake) { _, on in KeepAwake.set(on) }
         .onChange(of: scenePhase) { _, phase in
             KeepAwake.set(keepAwake && phase == .active)
@@ -298,7 +308,8 @@ struct ClockScreen: View {
                                 legalTime: legalTime, legalTimeSpoken: legalTimeSpoken,
                                 solarTime: solarTime, dateLine: dateLine, compact: short,
                                 options: options, isExploring: isExploring, isTimeFixed: isTimeFixed,
-                                titleSummary: slot.summary(placeName: activePlace.label), titleShown: showDescription || titleVisible,
+                                titleSummary: slot.summary(placeName: activePlace.label, isHome: placeIsHome),
+                                titleShown: showDescription || titleVisible, titleDetailed: titleDetailed,
                                 placeName: activePlace.label, placeIsFixed: slot.place != nil,
                                 onEndExploration: endExploration,
                                 canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,
@@ -401,10 +412,10 @@ struct ClockScreen: View {
                      isDetailsOpen: openPanels.contains(.details))
     }
 
-    /// Tap sur le cadran : masque l’interface si elle est affichée et montre le nom du slot.
+    /// Tap sur le cadran : masque l’interface si elle est affichée et montre la ligne d’identité complète du slot.
     private func tapDial() {
         if controlsVisible { hideControls() }
-        showTitle()
+        showTitle(detailed: true)
     }
 
     /// Tap en dehors du cadran et des panneaux : ferme les panneaux ouverts, sinon affiche l’interface.
@@ -485,14 +496,18 @@ struct ClockScreen: View {
         if openPanels.isEmpty { statusBarShown = false }
     }
 
-    /// Affiche le nom du slot puis l’efface après `titleHideDelay`.
-    private func showTitle() {
+    /// Affiche la ligne d’identité du slot (complète si `detailed`, sinon compacte) puis l’efface après
+    /// `titleHideDelay`. Avec l’option « Slot title », la ligne reste affichée et revient à la forme compacte.
+    private func showTitle(detailed: Bool = false) {
+        titleDetailed = detailed
         titleVisible = true
         titleTask?.cancel()
         titleTask = Task { @MainActor in
             try? await Task.sleep(for: Self.titleHideDelay)
             guard !Task.isCancelled else { return }
             titleVisible = false
+            // Sans l’option, la ligne s’efface telle qu’elle est (pas de changement de texte pendant le fondu).
+            if showDescription { titleDetailed = false }
         }
     }
 }
