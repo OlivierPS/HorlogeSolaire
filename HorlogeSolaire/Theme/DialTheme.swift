@@ -23,7 +23,7 @@ struct DateWindowStyle {
 }
 
 /// Jeu de couleurs du cadran : clair (« blanc horlogerie ») ou sombre. C’est le design qui choisit (`DialDesign.theme`).
-struct DialTheme {
+nonisolated struct DialTheme {
     let faceHigh: SRGBColor
     let faceLow: SRGBColor
     let rule: Color
