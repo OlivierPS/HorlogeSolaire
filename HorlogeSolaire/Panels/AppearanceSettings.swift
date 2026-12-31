@@ -82,6 +82,17 @@ private struct LookEditor: View {
                 set: { zeroPosition = $0 })
     }
 
+    /// Les designs qui savent afficher le type d’heure et le tour de cadran du slot.
+    private var designChoices: [String] {
+        DialDesignCatalog.designIDs(supporting: timeType, cycleHours: cycleHours)
+    }
+
+    /// Le design que montre le sélecteur : celui du slot, ou le design par défaut si son identifiant est inconnu.
+    private var designSelection: Binding<String> {
+        Binding(get: { DialDesignCatalog.design(id: slot.designID).id },
+                set: { store.setDesign($0, id: slot.id) })
+    }
+
     /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
     /// (pas sur le cadran latin, dont la nuit est celle du Soleil couché).
     private var showsNightStart: Bool {
@@ -189,8 +200,9 @@ private struct LookEditor: View {
             if timeType == .legal {
                 SecondHandSettings(slot: slot)
             }
-            pickerRow("Dial background", selection: $dialBackground,
-                      options: DialBackground.allCases) { $0.title }
+            pickerRow("Design", selection: designSelection, options: designChoices) {
+                DialDesignCatalog.design(id: $0).title
+            }
             if !timeType.isLatin {
                 DialDateSettings(slot: slot)
             }

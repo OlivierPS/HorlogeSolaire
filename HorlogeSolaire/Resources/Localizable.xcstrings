@@ -385,6 +385,12 @@
         }
       }
     },
+    "Classic" : {
+
+    },
+    "Classic Dark" : {
+
+    },
     "Close" : {
       "localizations" : {
         "fr" : {
@@ -538,6 +544,9 @@
         }
       }
     },
+    "Design" : {
+
+    },
     "Details" : {
       "localizations" : {
         "fr" : {
@@ -569,6 +578,7 @@
       }
     },
     "Dial background" : {
+      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {

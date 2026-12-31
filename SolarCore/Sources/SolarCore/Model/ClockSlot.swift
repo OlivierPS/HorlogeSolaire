@@ -14,8 +14,8 @@ import Foundation
 /// - `id` : opaque et stable. Il ne dit rien du type d’heure, qui peut changer sans toucher aux clés.
 /// - `name` : nil = nom localisé par défaut du type d’heure ; un nom saisi le remplace.
 /// - `place` : nil = suit « Home location ». Prévu dans le modèle, pas encore utilisé par l’écran.
-/// - `designID`, `handsID`, `variantID` : stockés et copiés avec le slot, mais ignorés par le dessin
-///   (jusqu’au fil « Designs : moteur »). Ce sont des chaînes stables à vie, jamais réutilisées.
+/// - `designID`, `handsID`, `variantID` : stockés et copiés avec le slot. Le dessin lit `designID` ; `handsID` et
+///   `variantID` sont encore ignorés (fil « Designs : moteur »). Ce sont des chaînes stables à vie, jamais réutilisées.
 ///   Un identifiant inconnu se résout au design ou à la variante par défaut (côté dessin).
 public struct ClockSlot: Sendable, Equatable, Codable, Identifiable {
     public static let defaultDesignID = "classic00"

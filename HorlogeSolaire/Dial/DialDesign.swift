@@ -13,6 +13,8 @@ import SolarCore
 nonisolated protocol DialDesign: Sendable {
     /// Identifiant stable à vie (`ClockSlot.designID`, champ `reference` des préréglages).
     var id: String { get }
+    /// Le nom du design dans le sélecteur du panneau Look (clé de localisation).
+    var title: LocalizedStringKey { get }
     var capabilities: DialCapabilities { get }
     /// Le thème de couleurs pour l’indicateur jour/nuit choisi et la phase du jour (nil : sans latitude, jour supposé).
     func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme
@@ -37,5 +39,10 @@ nonisolated enum DialDesignCatalog {
     static func defaultDesignID(for timeType: TimeType, cycleHours: CycleHours = .twelve) -> String {
         if design(id: fallbackID).capabilities.supports(timeType, cycleHours: cycleHours) { return fallbackID }
         return designs.first { $0.capabilities.supports(timeType, cycleHours: cycleHours) }?.id ?? fallbackID
+    }
+
+    /// Les identifiants des designs qui savent afficher ce type d’heure sur ce tour de cadran, dans l’ordre du catalogue.
+    static func designIDs(supporting timeType: TimeType, cycleHours: CycleHours) -> [String] {
+        designs.filter { $0.capabilities.supports(timeType, cycleHours: cycleHours) }.map { $0.id }
     }
 }

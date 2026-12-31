@@ -20,7 +20,7 @@ struct SlotPreset: Identifiable, Equatable, Sendable {
     /// Les noms affichés dans le menu, par code de langue (« en » toujours présent).
     let names: [String: String]
     let timeType: TimeType
-    /// La référence du cadran (`designID` du slot). Sans effet tant que le dessin ignore `designID`.
+    /// La référence du cadran (`designID` du slot) ; un identifiant inconnu donne le design par défaut.
     let reference: String
     /// Le jeu d’aiguilles (`handsID`) ; nil : celui du design.
     let hands: String?

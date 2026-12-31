@@ -18,6 +18,13 @@ nonisolated struct ClassicDesign: DialDesign {
 
     var id: String { style == .light ? "classic00" : "classic01" }
 
+    var title: LocalizedStringKey {
+        switch style {
+        case .light: "Classic"
+        case .dark: "Classic Dark"
+        }
+    }
+
     /// Le clair a une variante nuit (le thème sombre) ; le foncé n’en a pas.
     var capabilities: DialCapabilities { DialCapabilities(hasNightVariant: style == .light) }
 

@@ -55,4 +55,13 @@ struct DialDesignCatalogTests {
     @Test func classic01IsInTheCatalog() {
         #expect(DialDesignCatalog.designs.map { $0.id } == ["classic00", "classic01"])
     }
+
+    @Test func designChoicesFollowTheCatalogOrder() {
+        for type in TimeType.allCases {
+            for cycle in CycleHours.allCases {
+                let ids = DialDesignCatalog.designIDs(supporting: type, cycleHours: cycle)
+                #expect(ids == ["classic00", "classic01"], "\(type), \(cycle)")
+            }
+        }
+    }
 }
