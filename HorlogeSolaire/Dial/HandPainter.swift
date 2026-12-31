@@ -9,13 +9,13 @@
 import SwiftUI
 import SolarCore
 
-enum HandStyle: String, CaseIterable {
+nonisolated enum HandStyle: String, CaseIterable {
     case dauphine
     case breguet
 }
 
 /// Géométrie d'une aiguille Breguet (unités du cadran, 0 au pivot, pointe vers le haut).
-private struct BreguetHand {
+private nonisolated struct BreguetHand {
     let tail: Double
     let base: Double
     let neck: Double
@@ -31,7 +31,7 @@ private struct BreguetHand {
                                     ringW: 2.4, tipW: 1.5, tipY: -162)
 }
 
-enum HandPainter {
+nonisolated enum HandPainter {
     static func draw(into context: inout GraphicsContext, hands: HandAngles,
                      colors: HandColors, style: HandStyle) {
         context.drawLayer { layer in
