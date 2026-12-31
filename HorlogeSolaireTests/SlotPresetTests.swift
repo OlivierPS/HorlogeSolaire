@@ -19,8 +19,7 @@ struct SlotPresetTests {
         let dial: [String: Any] = [
             "hours": 12,
             "zeroPosition": ZeroPosition.bottom.rawValue,
-            "numberOfHands": 2,
-            "handsStyle": HandStyle.dauphine.rawValue
+            "numberOfHands": 2
         ]
         let dayAndNight: [String: Any] = [
             "indicator": DayNightStyle.background.rawValue,
@@ -83,7 +82,6 @@ struct SlotPresetTests {
         #expect(preset.settings.values[PrefKey.cycleHours] == .int(12))
         #expect(preset.settings.values[PrefKey.zeroPosition] == .string(ZeroPosition.bottom.rawValue))
         #expect(preset.settings.values[PrefKey.twoHands] == .bool(true))
-        #expect(preset.settings.values[PrefKey.handStyle] == .string(HandStyle.dauphine.rawValue))
         #expect(preset.settings.values[PrefKey.ringTransitionDuration] == .int(30))
         #expect(preset.settings.values[PrefKey.ringUpTo] == .string(TwilightLimit.nautical.rawValue))
         #expect(preset.settings.values[PrefKey.nightStartsAt] == .string(NightStart.civil.rawValue))
@@ -148,7 +146,7 @@ struct SlotPresetTests {
             ("hours unknown", { replace(&$0, "dial", "hours", 6) }),
             ("zero unknown", { replace(&$0, "dial", "zeroPosition", "diagonal") }),
             ("three hands", { replace(&$0, "dial", "numberOfHands", 3) }),
-            ("hands style unknown", { replace(&$0, "dial", "handsStyle", "nope") }),
+            ("empty hands", { $0["hands"] = "" }),
             ("duration unknown", { replace(&$0, "skyRing", "transitionMinutes", 15) }),
             ("ring unknown", { replace(&$0, "skyRing", "show", "sometimes") }),
             ("flag as text", { replace(&$0, "information", "secondHand", "yes") }),

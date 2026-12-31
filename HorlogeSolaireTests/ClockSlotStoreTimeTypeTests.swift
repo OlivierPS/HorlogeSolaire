@@ -23,7 +23,7 @@ struct ClockSlotStoreTimeTypeTests {
 
     private let sample = SlotSettingsSnapshot(values: [
         PrefKey.cycleHours: .int(24),
-        PrefKey.handStyle: .string("breguet")
+        PrefKey.zeroPosition: .string("top")
     ])
 
     @Test func changingTheTimeTypeIsPersistedAndKeepsTheSlotSettings() {

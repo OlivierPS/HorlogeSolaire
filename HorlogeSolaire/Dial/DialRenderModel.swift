@@ -20,7 +20,8 @@ nonisolated struct DialRenderModel {
     let theme: DialTheme
     let dayOfMonth: Int?
     let weekday: Int?
-    let handStyle: HandStyle
+    /// Le jeu d’aiguilles demandé (`ClockSlot.handsID`) ; nil ou inconnu : celui du design.
+    let handsID: String?
     let tickMetrics: TickMetrics
     /// « Differentiate Without Color » : traits aux frontières de l’anneau.
     let separators: Bool

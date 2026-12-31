@@ -81,7 +81,7 @@
         "hands": {
           "type": "string",
           "minLength": 1,
-          "description": "Optional: hands set. Absent = the design’s default."
+          "description": "Optional: hands set (classic00 and classic01: dauphine or breguet). Absent = the design’s default (dauphine)."
         },
         "variant": {
           "type": "string",
@@ -94,8 +94,7 @@
           "required": [
             "hours",
             "zeroPosition",
-            "numberOfHands",
-            "handsStyle"
+            "numberOfHands"
           ],
           "properties": {
             "hours": {
@@ -122,14 +121,6 @@
                 2
               ],
               "description": "Number of hands: 1 or 2. Matters for 24-hour solar dials only."
-            },
-            "handsStyle": {
-              "type": "string",
-              "enum": [
-                "dauphine",
-                "breguet"
-              ],
-              "description": "Hands style."
             }
           },
           "description": "Look > Dial"

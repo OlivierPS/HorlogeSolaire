@@ -47,7 +47,9 @@ nonisolated struct ClassicDesign: DialDesign {
         let state = model.state, ring = model.ring, dayNight = model.dayNight
         let isDaytime = model.isDaytime, theme = model.theme
         let dayOfMonth = model.dayOfMonth, weekday = model.weekday
-        let handStyle = model.handStyle, separators = model.separators, tickMetrics = model.tickMetrics
+        // Les jeux d’aiguilles du design Classic : leur `rawValue` est le `handsID`. Par défaut : Dauphine.
+        let handStyle = HandStyle(rawValue: model.handsID ?? "") ?? .dauphine
+        let separators = model.separators, tickMetrics = model.tickMetrics
         drawBezelAndFace(&context, theme: theme)
         // Filets qui encadrent l’anneau et les graduations : retirés sur les cadrans de 24 h
         // (voir `TickMetrics.showsRulesOn24Hour`).

@@ -13,7 +13,8 @@ struct DialView: View {
     let state: ClockState
     let ring: SkyRing
     let dayNight: DayNightStyle
-    var handStyle: HandStyle = .dauphine
+    /// Le jeu d’aiguilles (`ClockSlot.handsID`) ; nil : celui du design.
+    var handsID: String? = nil
     var secondHand: SecondHandMode = .hidden
     var dayOfMonth: Int? = nil
     var weekday: Int? = nil
@@ -32,7 +33,7 @@ struct DialView: View {
         let model = DialRenderModel(
             state: state, ring: ring, dayNight: dayNight, isDaytime: isDaytime,
             theme: design.theme(dayNight: dayNight, isDaytime: isDaytime),
-            dayOfMonth: dayOfMonth, weekday: weekday, handStyle: handStyle,
+            dayOfMonth: dayOfMonth, weekday: weekday, handsID: handsID,
             tickMetrics: tickMetrics, separators: differentiateWithoutColor)
         let theme = model.theme
         ZStack {
@@ -72,7 +73,7 @@ private func previewDial(_ timeType: TimeType, hands: HandStyle) -> some View {
     let state = ClockCalculator.state(for: input)
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
-    return DialView(state: state, ring: ring, dayNight: .symbol, handStyle: hands,
+    return DialView(state: state, ring: ring, dayNight: .symbol, handsID: hands.rawValue,
                     dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input),
                     weekday: ClockCalculator.weekday(for: state, input: input))
         .padding(24)

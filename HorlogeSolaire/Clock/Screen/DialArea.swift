@@ -25,6 +25,8 @@ struct DialArea: View {
     let look: DialLook
     /// Le design du slot (`ClockSlot.designID`) ; un identifiant inconnu donne le design par défaut.
     let designID: String
+    /// Le jeu d’aiguilles du slot (`ClockSlot.handsID`) ; nil : celui du design.
+    let handsID: String?
     let slotID: String
     let slotTitle: String
     /// Opacité du cadran : baisse au retournement du latin « Switching », puis remonte.
@@ -47,7 +49,7 @@ struct DialArea: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
-         dayOfMonth: Int?, weekday: Int?, look: DialLook, designID: String,
+         dayOfMonth: Int?, weekday: Int?, look: DialLook, designID: String, handsID: String?,
          slotID: String, slotTitle: String, dialOpacity: Double, slideEdge: Edge,
          controlsShown: Bool, openPanels: Set<SidePanel>, showsChevrons: Bool, isExploring: Bool,
          onTap: @escaping () -> Void, onStep: @escaping (Int) -> Void,
@@ -59,6 +61,7 @@ struct DialArea: View {
         self.weekday = weekday
         self.look = look
         self.designID = designID
+        self.handsID = handsID
         self.slotID = slotID
         self.slotTitle = slotTitle
         self.dialOpacity = dialOpacity
@@ -78,7 +81,7 @@ struct DialArea: View {
             let side = max(0, min(geo.size.width, geo.size.height))
             ZStack {
                 DialView(state: state, ring: ring, dayNight: look.dayNight,
-                         handStyle: look.handStyle, secondHand: secondHand,
+                         handsID: handsID, secondHand: secondHand,
                          dayOfMonth: dayOfMonth, weekday: weekday,
                          designID: designID)
                     .opacity(dialOpacity)

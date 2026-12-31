@@ -15,8 +15,7 @@ import SolarCore
 struct DialLookLayoutTests {
 
     private func look(cycle: CycleHours, zero: ZeroPosition = .bottom, twoHands: Bool = false) -> DialLook {
-        DialLook(handStyle: .dauphine,
-                 dayNight: PrefDefault.dayNight,
+        DialLook(dayNight: PrefDefault.dayNight,
                  cycleHours: cycle,
                  zeroPosition: zero,
                  twoHands: twoHands)

@@ -316,7 +316,7 @@ struct ClockScreen: View {
                                 onEndTimeExploration: endTimeExploration) {
                         DialArea(state: state, ring: ring, secondHand: secondHand,
                                  dayOfMonth: dayOfMonth, weekday: weekday,
-                                 look: look, designID: slot.designID,
+                                 look: look, designID: slot.designID, handsID: slot.handsID,
                                  slotID: slot.id, slotTitle: slot.displayTitle,
                                  dialOpacity: dialOpacity, slideEdge: slideEdge,
                                  controlsShown: controlsShown, openPanels: openPanels,

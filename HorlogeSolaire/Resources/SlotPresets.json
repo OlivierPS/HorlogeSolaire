@@ -13,8 +13,7 @@
       "dial": {
         "hours": 12,
         "zeroPosition": "bottom",
-        "numberOfHands": 2,
-        "handsStyle": "dauphine"
+        "numberOfHands": 2
       },
       "dayAndNight": {
         "indicator": "background",
@@ -51,8 +50,7 @@
       "dial": {
         "hours": 12,
         "zeroPosition": "bottom",
-        "numberOfHands": 2,
-        "handsStyle": "dauphine"
+        "numberOfHands": 2
       },
       "dayAndNight": {
         "indicator": "background",
@@ -86,11 +84,11 @@
       },
       "timeType": "legal",
       "reference": "classic00",
+      "hands": "breguet",
       "dial": {
         "hours": 12,
         "zeroPosition": "bottom",
-        "numberOfHands": 2,
-        "handsStyle": "breguet"
+        "numberOfHands": 2
       },
       "dayAndNight": {
         "indicator": "background",
@@ -124,11 +122,11 @@
       },
       "timeType": "legal",
       "reference": "classic00",
+      "hands": "breguet",
       "dial": {
         "hours": 12,
         "zeroPosition": "bottom",
-        "numberOfHands": 2,
-        "handsStyle": "breguet"
+        "numberOfHands": 2
       },
       "dayAndNight": {
         "indicator": "symbol",
@@ -162,11 +160,11 @@
       },
       "timeType": "latin",
       "reference": "classic00",
+      "hands": "breguet",
       "dial": {
         "hours": 24,
         "zeroPosition": "switching",
-        "numberOfHands": 1,
-        "handsStyle": "breguet"
+        "numberOfHands": 1
       },
       "dayAndNight": {
         "indicator": "background",
@@ -200,11 +198,11 @@
       },
       "timeType": "latin",
       "reference": "classic00",
+      "hands": "breguet",
       "dial": {
         "hours": 12,
         "zeroPosition": "switching",
-        "numberOfHands": 1,
-        "handsStyle": "breguet"
+        "numberOfHands": 1
       },
       "dayAndNight": {
         "indicator": "background",

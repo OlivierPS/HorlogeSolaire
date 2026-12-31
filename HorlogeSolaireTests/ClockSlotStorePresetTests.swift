@@ -23,7 +23,7 @@ struct ClockSlotStorePresetTests {
 
     private let settings = SlotSettingsSnapshot(values: [
         PrefKey.cycleHours: .int(24),
-        PrefKey.handStyle: .string("breguet"),
+        PrefKey.zeroPosition: .string("top"),
         PrefKey.twoHands: .bool(false)
     ])
 

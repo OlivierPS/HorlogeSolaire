@@ -26,7 +26,6 @@ struct SlotLookTests {
     }
 
     private let sample = SlotSettingsSnapshot(values: [
-        PrefKey.handStyle: .string("breguet"),
         PrefKey.dayNight: .string("background"),
         PrefKey.cycleHours: .int(24),
         PrefKey.zeroPosition: .string("top"),
@@ -50,7 +49,7 @@ struct SlotLookTests {
 
     @Test func emptyDefaultsGiveTheDefaultLookAndTheFirstLaunchDisplayOfTheTimeType() {
         withDefaults { d in
-            let expected = DialLook(handStyle: .dauphine, dayNight: PrefDefault.dayNight,
+            let expected = DialLook(dayNight: PrefDefault.dayNight,
                                     cycleHours: .twelve,
                                     zeroPosition: .bottom, twoHands: false)
             for slot in ClockSlotList.initial().slots {
@@ -68,7 +67,7 @@ struct SlotLookTests {
             let slot = makeSlot(7, .meanSolar)
             SlotSettingsKeys.apply(sample, suffix: slot.id, defaults: d)
             let expected = DialLook(
-                handStyle: .breguet, dayNight: .background,
+                dayNight: .background,
                 cycleHours: .twentyFour, zeroPosition: .top, twoHands: true,
                 ring: SkyRingConfig(visibility: .always, transitionDuration: .sixtyMinutes,
                                     showsGoldenHour: false, upTo: .astronomical),
@@ -106,7 +105,7 @@ struct SlotLookTests {
     }
 
     @Test func layoutDependsOnTheTimeTypeOfTheSlot() {
-        let look = DialLook(handStyle: .dauphine, dayNight: .symbol,
+        let look = DialLook(dayNight: .symbol,
                             cycleHours: .twentyFour, zeroPosition: .top, twoHands: true)
         let solar = look.layout(for: makeSlot(1, .trueSolar))
         let latin = look.layout(for: makeSlot(3, .latin))

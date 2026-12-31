@@ -54,7 +54,7 @@ enum DialSnapshot {
                        ringConfig: SkyRingConfig = SkyRingConfig(visibility: .always),
                        colorScheme: ColorScheme = .light,
                        designID: String = ClockSlot.defaultDesignID,
-                       handStyle: HandStyle = .dauphine,
+                       handsID: String? = nil,
                        dayNight: DayNightStyle = .symbol,
                        side: CGFloat = 240,
                        scale: CGFloat = 2) -> CGImage? {
@@ -65,7 +65,7 @@ enum DialSnapshot {
         let ring = SkyRingCalculator.frame(for: state, input: input, config: ringConfig,
                                            isExploring: false).fadedRing
         let view = DialView(state: state, ring: ring, dayNight: dayNight,
-                            handStyle: handStyle,
+                            handsID: handsID,
                             dayOfMonth: ClockCalculator.dayOfMonth(for: state, input: input),
                             designID: designID)
             .frame(width: side, height: side)
