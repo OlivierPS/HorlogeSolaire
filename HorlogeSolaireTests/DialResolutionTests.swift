@@ -28,9 +28,9 @@ struct DialResolutionTests {
         #expect(resolve("noon00", .legal, .twentyFour) == DialResolution(designID: "noon00", cycleHours: .twelve))
     }
 
-    @Test func aDesignThatCannotShowTheTypeGivesWayToItsSiblingAndKeepsTheStoredCycle() {
-        #expect(resolve("noon00", .latin, .twentyFour) == DialResolution(designID: "classiclatin00", cycleHours: .twentyFour))
-        #expect(resolve("noon00", .latin, .twelve) == DialResolution(designID: "classiclatin00", cycleHours: .twelve))
+    @Test func aDesignThatCannotShowTheTypeGivesWayToADesignOfTheSameToneAndKeepsTheStoredCycle() {
+        #expect(resolve("noon00", .latin, .twentyFour) == DialResolution(designID: "classiclatin01", cycleHours: .twentyFour))
+        #expect(resolve("noon00", .latin, .twelve) == DialResolution(designID: "classiclatin01", cycleHours: .twelve))
         #expect(resolve("classic01", .latin, .twelve) == DialResolution(designID: "classiclatin01", cycleHours: .twelve))
         #expect(resolve("classiclatin01", .legal, .twentyFour) == DialResolution(designID: "classic01", cycleHours: .twentyFour))
     }

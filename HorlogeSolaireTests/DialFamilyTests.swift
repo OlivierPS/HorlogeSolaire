@@ -60,8 +60,13 @@ struct DialFamilyTests {
         #expect(DialDesignCatalog.effectiveID(for: "classic01", timeType: .latin, in: designs) == "latin-light")
     }
 
-    @Test func aDesignAloneInItsFamilyGivesWayToTheDefaultDesign() {
+    @Test func aDesignAloneInItsFamilyTakesTheDesignOfTheSameToneOutsideIt() {
         let designs = catalog(latinTones: ["light", "dark"])
+        #expect(DialDesignCatalog.effectiveID(for: "solo", timeType: .latin, in: designs) == "latin-dark")
+    }
+
+    @Test func aDesignAloneInItsFamilyGivesWayToTheDefaultDesignWhenNoToneMatches() {
+        let designs = catalog(latinTones: ["light"])
         #expect(DialDesignCatalog.effectiveID(for: "solo", timeType: .latin, in: designs) == "latin-light")
     }
 

@@ -93,7 +93,7 @@ nonisolated enum DialDesignCatalog {
 
     /// Le design qui s’affiche pour un design enregistré, d’après le type d’heure seul (le tour de cadran s’adapte ensuite
     /// au design). Le design lui-même, s’il sait afficher ce type ; sinon, dans sa famille, le design de même teinte qui le
-    /// sait, puis un autre de la famille ; sinon le design par défaut du type. Un identifiant inconnu se résout d’abord au
+    /// sait, puis un autre de la famille ; sinon, hors de la famille, un design de même teinte qui le sait (le design par défaut du type s’il l’est), à défaut le design par défaut du type. Un identifiant inconnu se résout d’abord au
     /// design par défaut.
     static func effectiveID(for designID: String, timeType: TimeType,
                             in catalog: [any DialDesign] = DialDesignCatalog.designs) -> String {
@@ -105,7 +105,9 @@ nonisolated enum DialDesignCatalog {
         if let relative = relatives.first(where: { $0.toneID == stored.toneID }) ?? relatives.first {
             return relative.id
         }
-        return defaultDesignID(for: timeType, in: catalog)
+        let fallback = defaultDesignID(for: timeType, in: catalog)
+        if design(id: fallback, in: catalog).toneID == stored.toneID { return fallback }
+        return catalog.first { $0.toneID == stored.toneID && $0.capabilities.timeTypes.contains(timeType) }?.id ?? fallback
     }
 
     /// Ce que montre un slot : le design qui s’affiche (`effectiveID`) et le tour de cadran enregistré s’il sait le dessiner

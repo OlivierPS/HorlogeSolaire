@@ -35,7 +35,7 @@ struct ClockSlotStoreTimeTypeDesignTests {
         #expect(slot.timeType == .latin)
         #expect(slot.designID == "noon00", "le choix enregistré reste")
         #expect(slot.handsID == "long")
-        #expect(slot.shownDesignID == "classiclatin00", "ce que le slot montre")
+        #expect(slot.shownDesignID == "classiclatin01", "ce que le slot montre : Noon est noir, son repli aussi")
     }
 
     @Test func theChoiceComesBackWithATypeThatAllowsIt() throws {

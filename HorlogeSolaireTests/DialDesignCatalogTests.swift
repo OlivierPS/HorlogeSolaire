@@ -66,7 +66,7 @@ struct DialDesignCatalogTests {
         #expect(DialDesignCatalog.effectiveID(for: "classic01", timeType: .latin) == "classiclatin01")
         #expect(DialDesignCatalog.effectiveID(for: "classiclatin00", timeType: .legal) == "classic00")
         #expect(DialDesignCatalog.effectiveID(for: "classiclatin01", timeType: .legal) == "classic01")
-        #expect(DialDesignCatalog.effectiveID(for: "noon00", timeType: .latin) == "classiclatin00")
+        #expect(DialDesignCatalog.effectiveID(for: "noon00", timeType: .latin) == "classiclatin01", "Noon est noir : son repli l’est aussi")
     }
 
     @Test func theDefaultDesignOfATimeTypeSupportsIt() {
@@ -120,7 +120,7 @@ struct DialDesignCatalogTests {
         #expect(glass.capabilities == noon.capabilities)
         #expect(glass.familyID == DialFamily.noonGlass && glass.familyID != noon.familyID)
         #expect(glass.handSets.map { $0.id } == noon.handSets.map { $0.id }, "les jeux d’aiguilles suivent d’un design à l’autre")
-        #expect(DialDesignCatalog.effectiveID(for: "noonglass00", timeType: .latin) == "classiclatin00")
+        #expect(DialDesignCatalog.effectiveID(for: "noonglass00", timeType: .latin) == "classiclatin01")
         #expect(DialDesignCatalog.effectiveID(for: "noonglass00", timeType: .legal) == "noonglass00")
     }
 
