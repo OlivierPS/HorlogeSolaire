@@ -1,29 +1,9 @@
 //
-//  RingVisibility.swift
+//  SkyRingConfig.swift
 //  SolarCore
 //
 //  Created by Olivier Spinnler on 26.12.2026.
 //
-
-/// Quand l’anneau du ciel est affiché (réglage « Show ring »).
-public enum RingVisibility: String, Sendable, Codable, CaseIterable, Equatable {
-    case never
-    case nearTwilight
-    case always
-}
-
-/// Durée de la transition d’apparition et de disparition de l’anneau (mode « Near twilight »),
-/// en minutes. Aujourd’hui, la transition est un fondu d’opacité (voir `SkyRingOpacity`).
-/// `off` : pas de transition, l’anneau n’est visible que pendant la zone de transition elle-même.
-public enum RingTransitionDuration: Int, Sendable, Codable, CaseIterable, Equatable {
-    case off = 0
-    case tenMinutes = 10
-    case twentyMinutes = 20
-    case thirtyMinutes = 30
-    case sixtyMinutes = 60
-
-    public var minutes: Double { Double(rawValue) }
-}
 
 /// Configuration de l’anneau du ciel d’un cadran (et, plus tard, d’un slot ou d’un preset).
 /// Type pur et copiable : aucune dépendance à l’interface ni aux préférences.

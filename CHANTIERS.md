@@ -85,8 +85,6 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
-- `RingVisibility.swift` contient trois types (`RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`) : à répartir avec l’organisation de SolarCore ci-dessous.
-- Organisation de SolarCore : ranger `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` (à la racine de `Sources/SolarCore`) dans `Model` ou `Calculation`.
 - Commentaire périmé : `PrefDefault` (« futurs réglages »).
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
 - Constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`) : à confirmer par `grep`, puis à retirer.
