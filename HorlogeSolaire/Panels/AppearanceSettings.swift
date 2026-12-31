@@ -143,7 +143,7 @@ private struct LookEditor: View {
             DisclosureGroup(isExpanded: isOpen(.dial)) {
                 dialSection
             } label: {
-                PanelSectionLabel("Dial") { Text(cycleHours.title) }.id(LookSection.dial)
+                PanelSectionLabel("Dial") { Text(design.title) }.id(LookSection.dial)
             }
 
             Divider()
