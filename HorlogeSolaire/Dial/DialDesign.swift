@@ -20,7 +20,7 @@ nonisolated protocol DialDesign: Sendable {
     /// Identifiant stable à vie (`ClockSlot.designID`, champ `reference` des préréglages).
     var id: String { get }
     /// Le nom du design dans le sélecteur du panneau Look (clé de localisation).
-    var title: LocalizedStringKey { get }
+    var title: LocalizedStringResource { get }
     var capabilities: DialCapabilities { get }
     /// Les jeux d’aiguilles du design, dans l’ordre du menu ; le premier est celui par défaut.
     var handSets: [DialHandSet] { get }
@@ -58,6 +58,15 @@ nonisolated enum DialDesignCatalog {
     static func defaultDesignID(for timeType: TimeType, cycleHours: CycleHours = .twelve) -> String {
         if design(id: fallbackID).capabilities.supports(timeType, cycleHours: cycleHours) { return fallbackID }
         return designs.first { $0.capabilities.supports(timeType, cycleHours: cycleHours) }?.id ?? fallbackID
+    }
+
+    /// Le design à mettre à la place de `designID` quand le slot passe à ce type d’heure (au tour de cadran qu’il a) :
+    /// nil si le design sait l’afficher, sinon le design par défaut de ce type. Un identifiant inconnu se résout au design
+    /// par défaut : il est gardé tel quel s’il convient.
+    static func replacementID(for designID: String, timeType: TimeType, cycleHours: CycleHours) -> String? {
+        if design(id: designID).capabilities.supports(timeType, cycleHours: cycleHours) { return nil }
+        let replacement = defaultDesignID(for: timeType, cycleHours: cycleHours)
+        return replacement == designID ? nil : replacement
     }
 
     /// Les identifiants des designs qui savent afficher ce type d’heure sur ce tour de cadran, dans l’ordre du catalogue.

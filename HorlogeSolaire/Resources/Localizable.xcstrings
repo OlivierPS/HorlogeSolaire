@@ -252,17 +252,6 @@
         }
       }
     },
-    "Background" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrière-plan"
-          }
-        }
-      }
-    },
     "Bern" : {
       "localizations" : {
         "fr" : {
@@ -387,24 +376,10 @@
       }
     },
     "Classic" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classique"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Classic Dark" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classique foncé"
-          }
-        }
-      }
+      "shouldTranslate" : false
     },
     "Close" : {
       "localizations" : {
@@ -1040,7 +1015,14 @@
       }
     },
     "Long" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longues"
+          }
+        }
+      }
     },
     "Longitude" : {
       "localizations" : {
@@ -1273,7 +1255,14 @@
       }
     },
     "Night dial" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nocturne"
+          }
+        }
+      }
     },
     "Night starts at" : {
       "localizations" : {
@@ -1306,7 +1295,7 @@
       }
     },
     "Noon" : {
-
+      "shouldTranslate" : false
     },
     "Number of hands" : {
       "localizations" : {
@@ -1445,7 +1434,14 @@
       }
     },
     "Regular" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normales"
+          }
+        }
+      }
     },
     "Remove" : {
       "localizations" : {
@@ -1885,6 +1881,22 @@
         }
       }
     },
+    "The design changed to %@ because %@ can’t show this time type." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The design changed to %1$@ because %2$@ can’t show this time type."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le design est passé à %1$@, car %2$@ ne peut pas afficher ce type d’heure."
+          }
+        }
+      }
+    },
     "The list is full." : {
       "localizations" : {
         "fr" : {
@@ -1916,15 +1928,11 @@
       }
     },
     "This design has no night dial." : {
-
-    },
-    "This design has no night variant." : {
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce design n’a pas de variante nuit."
+            "value" : "Ce design n’a pas de variante nocturne."
           }
         }
       }

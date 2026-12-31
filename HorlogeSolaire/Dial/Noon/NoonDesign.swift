@@ -19,7 +19,7 @@ import SolarCore
 nonisolated struct NoonDesign: DialDesign {
     let id = "noon00"
 
-    var title: LocalizedStringKey { "Noon" }
+    var title: LocalizedStringResource { "Noon" }
 
     let capabilities = DialCapabilities(
         timeTypes: Set(TimeType.allCases).subtracting([.latin]),

@@ -25,6 +25,8 @@ struct AppearanceSettings: View {
 private struct LookEditor: View {
     let slot: ClockSlot
     @Environment(ClockSlotStore.self) private var store
+    /// Le remplacement de design que vient de causer un changement de type d’heure, pour en informer l’utilisateur.
+    @State private var designReplacement: ClockSlotStore.DesignReplacement?
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var nightStart: NightStart
     @AppStorage private var ringVisibility: RingVisibility
@@ -105,7 +107,7 @@ private struct LookEditor: View {
     /// Le design que montre le sélecteur : celui du slot, ou le design par défaut si son identifiant est inconnu.
     private var designSelection: Binding<String> {
         Binding(get: { DialDesignCatalog.design(id: slot.designID).id },
-                set: { store.setDesign($0, id: slot.id) })
+                set: { designReplacement = nil; store.setDesign($0, id: slot.id) })
     }
 
     /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
@@ -130,6 +132,9 @@ private struct LookEditor: View {
             .accessibilityAddTraits(.isHeader)
 
             timeTypeRow
+            if let replacement = designReplacement {
+                designReplacementNote(replacement)
+            }
 
             Divider()
                 .overlay(Palette.rule)
@@ -195,8 +200,18 @@ private struct LookEditor: View {
     private var timeTypeRow: some View {
         pickerRowCore("Time type",
                       selection: Binding(get: { slot.timeType },
-                                         set: { store.setTimeType($0, id: slot.id) }),
+                                         set: { designReplacement = store.changeTimeType($0, id: slot.id).replacement }),
                       options: TimeType.allCases) { Text(String(localized: $0.defaultTitle)) }
+    }
+
+    /// Dit pourquoi le design a changé avec le type d’heure.
+    private func designReplacementNote(_ replacement: ClockSlotStore.DesignReplacement) -> some View {
+        let from = String(localized: DialDesignCatalog.design(id: replacement.from).title)
+        let to = String(localized: DialDesignCatalog.design(id: replacement.to).title)
+        return Text("The design changed to \(to) because \(from) can’t show this time type.")
+            .font(.footnote)
+            .foregroundStyle(Palette.textDim)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var dialSection: some View {
@@ -216,11 +231,9 @@ private struct LookEditor: View {
             if timeType == .legal && design.capabilities.hasSecondHand {
                 SecondHandSettings(slot: slot)
             }
-            pickerRow("Design", selection: designSelection, options: designChoices) {
-                DialDesignCatalog.design(id: $0).title
-            } isEnabled: {
-                designIsAvailable($0)
-            }
+            pickerRowCore("Design", selection: designSelection, options: designChoices,
+                          text: { Text(DialDesignCatalog.design(id: $0).title) },
+                          isEnabled: { designIsAvailable($0) })
             if handChoices.count > 1 {
                 pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
                     design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)

@@ -146,10 +146,40 @@ final class ClockSlotStore {
         mutate { $0.rename(id: id, to: name) }
     }
 
-    /// Change le type d’heure d’un slot ; ses réglages enregistrés restent sous ses clés.
+    /// Un design remplacé par un autre parce qu’il ne sait pas afficher le nouveau type d’heure du slot.
+    struct DesignReplacement: Equatable {
+        let from: String
+        let to: String
+    }
+
+    /// Le résultat de `changeTimeType`.
+    struct TimeTypeChange: Equatable {
+        let applied: Bool
+        let replacement: DesignReplacement?
+    }
+
+    /// Change le type d’heure d’un slot ; ses réglages enregistrés restent sous ses clés. Le design du slot est gardé
+    /// s’il sait afficher le nouveau type au tour de cadran du slot ; sinon il est remplacé par le design par défaut de
+    /// ce type (`DialDesignCatalog.replacementID`), dans la même écriture. Le résultat dit si le design a été remplacé,
+    /// pour que l’interface en informe l’utilisateur.
+    func changeTimeType(_ timeType: TimeType, id: String) -> TimeTypeChange {
+        var replacement: DesignReplacement?
+        let applied = mutate { list in
+            guard let slot = list.slot(id: id), list.setTimeType(timeType, id: id) else { return false }
+            let cycleHours = DialLook.stored(for: slot, defaults: defaults).cycleHours
+            if let to = DialDesignCatalog.replacementID(for: slot.designID, timeType: timeType, cycleHours: cycleHours) {
+                list.setDesign(to, id: id)
+                replacement = DesignReplacement(from: slot.designID, to: to)
+            }
+            return true
+        }
+        return TimeTypeChange(applied: applied, replacement: replacement)
+    }
+
+    /// Comme `changeTimeType`, pour qui n’a pas besoin de savoir si le design a été remplacé.
     @discardableResult
     func setTimeType(_ timeType: TimeType, id: String) -> Bool {
-        mutate { $0.setTimeType(timeType, id: id) }
+        changeTimeType(timeType, id: id).applied
     }
 
     /// Change le design d’un slot ; ses réglages enregistrés restent sous ses clés.

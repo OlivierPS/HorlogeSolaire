@@ -46,6 +46,18 @@ struct SlotPresetsFileTests {
         }
     }
 
+    @Test func everyPresetDesignSupportsItsTimeTypeAndHours() {
+        for preset in catalog.presets {
+            let design = DialDesignCatalog.design(id: preset.reference)
+            guard case let .int(hours)? = preset.settings.values[PrefKey.cycleHours],
+                  let cycle = CycleHours(rawValue: hours) else {
+                Issue.record("\(preset.id): pas de tour de cadran")
+                continue
+            }
+            #expect(design.capabilities.supports(preset.timeType, cycleHours: cycle), "\(preset.id)")
+        }
+    }
+
     @Test func eachPresetHasItsTimeType() {
         let types = Dictionary(uniqueKeysWithValues: catalog.presets.map { ($0.id, $0.timeType) })
         #expect(types["solar"] == .trueSolar)

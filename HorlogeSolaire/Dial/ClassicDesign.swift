@@ -22,7 +22,7 @@ nonisolated struct ClassicDesign: DialDesign {
 
     var id: String { style == .light ? "classic00" : "classic01" }
 
-    var title: LocalizedStringKey {
+    var title: LocalizedStringResource {
         switch style {
         case .light: "Classic"
         case .dark: "Classic Dark"
