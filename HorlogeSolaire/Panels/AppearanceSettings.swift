@@ -216,6 +216,14 @@ private struct LookEditor: View {
 
     private var dialSection: some View {
         VStack(alignment: .leading, spacing: 12) {
+            pickerRowCore("Design", selection: designSelection, options: designChoices,
+                          text: { Text(DialDesignCatalog.design(id: $0).title) },
+                          isEnabled: { designIsAvailable($0) })
+            if handChoices.count > 1 {
+                pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
+                    design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)
+                }
+            }
             pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title } isEnabled: {
                 design.capabilities.cycles.contains($0)
             }
@@ -230,14 +238,6 @@ private struct LookEditor: View {
             }
             if timeType == .legal && design.capabilities.hasSecondHand {
                 SecondHandSettings(slot: slot)
-            }
-            pickerRowCore("Design", selection: designSelection, options: designChoices,
-                          text: { Text(DialDesignCatalog.design(id: $0).title) },
-                          isEnabled: { designIsAvailable($0) })
-            if handChoices.count > 1 {
-                pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
-                    design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)
-                }
             }
             if !timeType.isLatin && design.capabilities.hasDateWindows {
                 DialDateSettings(slot: slot)
