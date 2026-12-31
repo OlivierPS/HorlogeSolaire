@@ -14,11 +14,29 @@ nonisolated struct DialHandSet: Identifiable, Sendable {
     let title: LocalizedStringResource
 }
 
+/// Les familles de designs : des designs qui partagent une identité et du code de dessin (Classic, par exemple, en
+/// compte plusieurs : clair, foncé, pour les heures normales et pour les heures latines). Identifiants stables à vie.
+nonisolated enum DialFamily {
+    static let classic = "classic"
+    static let noon = "noon"
+}
+
+/// La teinte d’un design au sein de sa famille. Quand un design ne sait pas afficher un type d’heure, son « frère » de
+/// même teinte dans la même famille le remplace : Classic Dark donne Classic Latin Dark, et non Classic Latin.
+nonisolated enum DialTone {
+    static let light = "light"
+    static let dark = "dark"
+}
+
 /// Un design de cadran : la manière de dessiner ce que montre un `DialRenderModel`. Le quoi et le quand
 /// (l’état, l’anneau du ciel, les indications) restent des données ; le design ne fait que les dessiner.
 nonisolated protocol DialDesign: Sendable {
     /// Identifiant stable à vie (`ClockSlot.designID`, champ `reference` des préréglages).
     var id: String { get }
+    /// La famille du design (`DialFamily`).
+    var familyID: String { get }
+    /// Sa teinte au sein de la famille (`DialTone`).
+    var toneID: String { get }
     /// Le nom du design dans le sélecteur du panneau Look (clé de localisation).
     var title: LocalizedStringResource { get }
     var capabilities: DialCapabilities { get }
@@ -49,15 +67,33 @@ nonisolated enum DialDesignCatalog {
     static let fallbackID = ClockSlot.defaultDesignID
 
     /// Le design d’un identifiant ; un identifiant inconnu donne le design par défaut.
-    static func design(id: String) -> any DialDesign {
-        designs.first { $0.id == id } ?? designs.first { $0.id == fallbackID } ?? designs[0]
+    static func design(id: String, in catalog: [any DialDesign] = DialDesignCatalog.designs) -> any DialDesign {
+        catalog.first { $0.id == id } ?? catalog.first { $0.id == fallbackID } ?? catalog[0]
     }
 
     /// Le design par défaut d’un type d’heure : le design par défaut s’il le supporte, sinon le premier
     /// du catalogue qui le supporte, sinon le design par défaut quand même.
-    static func defaultDesignID(for timeType: TimeType, cycleHours: CycleHours = .twelve) -> String {
-        if design(id: fallbackID).capabilities.supports(timeType, cycleHours: cycleHours) { return fallbackID }
-        return designs.first { $0.capabilities.supports(timeType, cycleHours: cycleHours) }?.id ?? fallbackID
+    static func defaultDesignID(for timeType: TimeType, cycleHours: CycleHours = .twelve,
+                                in catalog: [any DialDesign] = DialDesignCatalog.designs) -> String {
+        if design(id: fallbackID, in: catalog).capabilities.supports(timeType, cycleHours: cycleHours) { return fallbackID }
+        return catalog.first { $0.capabilities.supports(timeType, cycleHours: cycleHours) }?.id ?? fallbackID
+    }
+
+    /// Le design qui s’affiche pour un design enregistré, d’après le type d’heure seul (le tour de cadran s’adapte ensuite
+    /// au design). Le design lui-même, s’il sait afficher ce type ; sinon, dans sa famille, le design de même teinte qui le
+    /// sait, puis un autre de la famille ; sinon le design par défaut du type. Un identifiant inconnu se résout d’abord au
+    /// design par défaut.
+    static func effectiveID(for designID: String, timeType: TimeType,
+                            in catalog: [any DialDesign] = DialDesignCatalog.designs) -> String {
+        let stored = design(id: designID, in: catalog)
+        if stored.capabilities.timeTypes.contains(timeType) { return stored.id }
+        let relatives = catalog.filter {
+            $0.familyID == stored.familyID && $0.capabilities.timeTypes.contains(timeType)
+        }
+        if let relative = relatives.first(where: { $0.toneID == stored.toneID }) ?? relatives.first {
+            return relative.id
+        }
+        return defaultDesignID(for: timeType, in: catalog)
     }
 
     /// Le design à mettre à la place de `designID` quand le slot passe à ce type d’heure (au tour de cadran qu’il a) :
@@ -65,6 +101,10 @@ nonisolated enum DialDesignCatalog {
     /// par défaut : il est gardé tel quel s’il convient.
     static func replacementID(for designID: String, timeType: TimeType, cycleHours: CycleHours) -> String? {
         if design(id: designID).capabilities.supports(timeType, cycleHours: cycleHours) { return nil }
+        let relative = effectiveID(for: designID, timeType: timeType)
+        if relative != designID, design(id: relative).capabilities.supports(timeType, cycleHours: cycleHours) {
+            return relative
+        }
         let replacement = defaultDesignID(for: timeType, cycleHours: cycleHours)
         return replacement == designID ? nil : replacement
     }

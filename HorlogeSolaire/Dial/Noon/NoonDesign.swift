@@ -19,6 +19,10 @@ import SolarCore
 nonisolated struct NoonDesign: DialDesign {
     let id = "noon00"
 
+    let familyID = DialFamily.noon
+
+    let toneID = DialTone.dark
+
     var title: LocalizedStringResource { "Noon" }
 
     let capabilities = DialCapabilities(

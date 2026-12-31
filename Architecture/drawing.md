@@ -12,6 +12,8 @@ Les couleurs viennent du design, d’après la variante (`DialVariant.resolve` :
 
 **Capacités d’un design.** `DialCapabilities` (SolarCore, `Model`) déclare ce qu’un design sait faire : les types d’heure (`timeTypes`), les tours de cadran (`cycles`), la présence d’une variante nuit (`hasNightVariant`), d’une trotteuse (`hasSecondHand`) et de fenêtres de date (`hasDateWindows`). `supports(_:cycleHours:)` dit si un design affiche un type d’heure sur un tour donné. Donnée pure, testée seule ; l’app s’en sert pour proposer les designs compatibles et pour estomper « Background » (voir « Designs : moteur » dans [CHANTIERS.md](../CHANTIERS.md)).
 
+**Familles.** Un design appartient à une famille (`DialDesign.familyID`, `DialFamily`) et y a une teinte (`toneID`, `DialTone`). Quand un design ne sait pas afficher un type d’heure, `DialDesignCatalog.effectiveID` cherche dans sa famille le design de même teinte qui le sait, puis un autre de la famille, puis le design par défaut du type.
+
 **Changement de type d’heure.** `ClockSlotStore.changeTimeType` garde le design du slot s’il sait afficher le nouveau type au tour de cadran du slot ; sinon il le remplace par le design par défaut du type (`DialDesignCatalog.replacementID`), dans la même écriture. Look en informe l’utilisateur par une note sous « Time type » (effacée au prochain choix de design).
 
 **Aiguilles.** Le slot porte un `handsID` (nil : le défaut du design). Chaque design déclare ses jeux (`DialDesign.handSets`, le premier est le défaut) et résout l’identifiant (`resolvedHandsID`) : un identifiant inconnu donne le défaut. Dans Look, « Hands style » est un sous-choix du design (`ClockSlotStore.setHands`).
