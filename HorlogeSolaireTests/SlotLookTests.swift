@@ -92,18 +92,6 @@ struct SlotLookTests {
         }
     }
 
-    @Test func oldKeysAreNotReadForASlot() {
-        withDefaults { d in
-            let latin = makeSlot(3, .latin)
-            d.set(24, forKey: PrefKey.cycleHours)
-            d.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: .latin))
-            d.set(5, forKey: DialDisplay.key(for: .latin))
-            d.set(true, forKey: DisplayKey.showReadout)
-            #expect(DialLook.stored(for: latin, defaults: d).cycleHours == .twelve)
-            #expect(DialDisplay.stored(for: latin, defaults: d) == DialDisplay.firstLaunch(for: .latin))
-        }
-    }
-
     @Test func invalidValuesFallBackToTheDefaults() {
         withDefaults { d in
             let legal = makeSlot(4, .legal)

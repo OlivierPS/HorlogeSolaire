@@ -18,13 +18,13 @@ enum SlotSettingValue: Equatable, Sendable {
 /// Les réglages enregistrés d’un slot : la valeur brute de chaque base de clé qui a une valeur.
 /// Une base absente signifie « valeur par défaut » (celle du type d’heure du slot).
 /// Un instantané se copie, se compare et s’applique à un autre slot : c’est le même mécanisme
-/// pour la migration, la duplication, la suppression et, plus tard, les presets.
+/// pour la duplication, la suppression et les préréglages.
 struct SlotSettingsSnapshot: Equatable, Sendable {
     var values: [String: SlotSettingValue] = [:]
 }
 
 /// L’inventaire de tous les réglages d’un slot. Une clé se forme ainsi : `<base>.<suffixe>`,
-/// où le suffixe est l’identifiant du slot (ou, pour les anciens réglages, le groupe du type d’heure).
+/// où le suffixe est l’identifiant du slot.
 ///
 /// Cette liste est la seule à connaître les bases de clés par slot : la copie, l’effacement et les
 /// presets n’oublient rien tant qu’elle est à jour. Quand un champ s’ajoute à `DialLook` ou à
@@ -98,45 +98,6 @@ enum SlotSettingsKeys {
     /// Efface tous les réglages d’un suffixe (suppression d’un slot).
     static func remove(suffix: String, defaults: UserDefaults = .standard) {
         apply(SlotSettingsSnapshot(), suffix: suffix, defaults: defaults)
-    }
-
-    // MARK: - Anciens réglages
-
-    /// Les réglages d’un ancien type d’heure, tels que la version 1 les lisait : la clé du groupe,
-    /// sinon l’ancienne clé globale (sans suffixe). Seuls les réglages réellement enregistrés figurent
-    /// dans l’instantané, avec leur valeur lisible : une valeur invalide est remplacée par celle que
-    /// l’app affichait. Les anciens réglages d’affichage globaux (versions de développement) deviennent
-    /// des options explicites. Ne modifie rien dans `defaults`.
-    static func legacySnapshot(for timeType: TimeType, defaults: UserDefaults = .standard) -> SlotSettingsSnapshot {
-        let look = DialLook.stored(for: timeType, defaults: defaults)
-        let group = timeType.settingsGroup
-        var snapshot = SlotSettingsSnapshot()
-
-        func put(_ base: String, _ value: SlotSettingValue) {
-            let candidates = [key(base, suffix: group), base]
-            if candidates.contains(where: { defaults.object(forKey: $0) != nil }) {
-                snapshot.values[base] = value
-            }
-        }
-
-        put(PrefKey.handStyle, .string(look.handStyle.rawValue))
-        put(PrefKey.dialBackground, .string(look.dialBackground.rawValue))
-        put(PrefKey.dayNight, .string(look.dayNight.rawValue))
-        put(PrefKey.cycleHours, .int(look.cycleHours.rawValue))
-        put(PrefKey.zeroPosition, .string(look.zeroPosition.rawValue))
-        put(PrefKey.twoHands, .bool(look.twoHands))
-        put(PrefKey.ringVisibility, .string(look.ring.visibility.rawValue))
-        put(PrefKey.ringTransitionDuration, .int(look.ring.transitionDuration.rawValue))
-        put(PrefKey.ringGolden, .bool(look.ring.showsGoldenHour))
-        put(PrefKey.ringUpTo, .string(look.ring.upTo.rawValue))
-        put(PrefKey.nightStartsAt, .string(look.nightStart.rawValue))
-
-        let hasOwnDisplay = defaults.object(forKey: DialDisplay.key(for: timeType)) != nil
-        if hasOwnDisplay || DialDisplay.hasLegacySettings(in: defaults) {
-            let options = DialDisplay.stored(for: timeType, defaults: defaults)
-            snapshot.values[DialDisplay.keyBase] = .int(options.rawValue)
-        }
-        return snapshot
     }
 
     // MARK: - Lecture et écriture

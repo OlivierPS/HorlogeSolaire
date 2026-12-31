@@ -42,11 +42,6 @@ struct DialDisplay: OptionSet, Hashable {
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
     static let keyBase = "display.options"
 
-    /// Clé UserDefaults propre au type d’heure (un jeu par type d’heure).
-    static func key(for dial: TimeType) -> String {
-        "\(keyBase).\(dial.settingsGroup)"
-    }
-
     /// Clé UserDefaults des indications d’un slot : « display.options.<identifiant du slot> ».
     static func key(for slot: ClockSlot) -> String {
         SlotSettingsKeys.key(keyBase, suffix: slot.id)
@@ -67,42 +62,10 @@ struct DialDisplay: OptionSet, Hashable {
         return options
     }
 
-    /// Vrai si d’anciens réglages globaux existent encore (versions de développement).
-    static func hasLegacySettings(in defaults: UserDefaults = .standard) -> Bool {
-        let keys = [DisplayKey.showDescription, DisplayKey.showReadout, DisplayKey.showLegalTime,
-                    DisplayKey.showCondition, DisplayKey.showPlace, DisplayKey.showSkyStrip,
-                    DisplayKey.showSecondHand]
-        return keys.contains { defaults.object(forKey: $0) != nil }
-    }
-
-    /// Valeur initiale d’un cadran jamais configuré, quand d’anciens réglages globaux existent : les reprend.
-    static func migrated(in defaults: UserDefaults = .standard) -> DialDisplay {
-        var o: DialDisplay = []
-        if defaults.bool(forKey: DisplayKey.showDescription) { o.insert(.description) }
-        if defaults.bool(forKey: DisplayKey.showReadout) { o.insert(.readout) }
-        if defaults.bool(forKey: DisplayKey.showLegalTime) { o.insert(.legalTime) }
-        if defaults.bool(forKey: DisplayKey.showCondition) { o.insert(.condition) }
-        if defaults.bool(forKey: DisplayKey.showPlace) { o.insert(.place) }
-        if defaults.bool(forKey: DisplayKey.showSkyStrip) { o.insert(.skyStrip) }
-        if defaults.object(forKey: DisplayKey.showSecondHand) as? Bool ?? true { o.insert(.secondHand) }
-        return o
-    }
-
     /// Valeur enregistrée pour un slot. À défaut, les réglages du premier lancement de son type d’heure.
-    /// Aucun repli sur les anciens réglages : la migration vers les slots les a copiés sous les clés du slot.
     static func stored(for slot: ClockSlot, defaults: UserDefaults = .standard) -> DialDisplay {
         let storedKey = key(for: slot)
         guard defaults.object(forKey: storedKey) != nil else { return firstLaunch(for: slot.timeType) }
-        return DialDisplay(rawValue: defaults.integer(forKey: storedKey))
-    }
-
-    /// Valeur enregistrée pour ce type d’heure. À défaut : les anciens réglages globaux s’il y en a,
-    /// sinon les réglages du premier lancement. `defaults` permet de tester avec des préférences isolées.
-    static func stored(for dial: TimeType, defaults: UserDefaults = .standard) -> DialDisplay {
-        let storedKey = key(for: dial)
-        guard defaults.object(forKey: storedKey) != nil else {
-            return hasLegacySettings(in: defaults) ? migrated(in: defaults) : firstLaunch(for: dial)
-        }
         return DialDisplay(rawValue: defaults.integer(forKey: storedKey))
     }
 }

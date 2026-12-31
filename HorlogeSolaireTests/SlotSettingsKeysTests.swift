@@ -51,25 +51,10 @@ struct SlotSettingsKeysTests {
         #expect(Set(sample.values.keys) == Set(SlotSettingsKeys.bases))
     }
 
-    @Test func everyBaseOfTheInventoryIsReadBackByTheApp() {
-        withDefaults { d in
-            SlotSettingsKeys.apply(sample, suffix: TimeType.latin.settingsGroup, defaults: d)
-            let look = DialLook.stored(for: .latin, defaults: d)
-            let expected = DialLook(
-                handStyle: .breguet, dialBackground: .dark, dayNight: .background,
-                cycleHours: .twentyFour, zeroPosition: .top, twoHands: true,
-                ring: SkyRingConfig(visibility: .always, transitionDuration: .sixtyMinutes,
-                                    showsGoldenHour: false, upTo: .astronomical),
-                nightStart: .nautical)
-            #expect(look == expected)
-            #expect(DialDisplay.stored(for: .latin, defaults: d) == [.readout, .place])
-        }
-    }
-
     /// Garde-fou : un champ ajouté à `DialLook` doit entrer dans l’inventaire (et dans `sample`).
     @Test func lookHasExactlyTheFieldsTheInventoryKnows() {
         withDefaults { d in
-            let look = DialLook.stored(for: .latin, defaults: d)
+            let look = DialLook.stored(for: ClockSlot(id: "slot03", timeType: .latin), defaults: d)
             // handStyle, dialBackground, dayNight, cycleHours, zeroPosition, twoHands, ring, nightStart.
             #expect(Mirror(reflecting: look).children.count == 8)
         }
@@ -145,80 +130,6 @@ struct SlotSettingsKeysTests {
             #expect(SlotSettingsKeys.snapshot(suffix: "slot01", defaults: d).values.isEmpty)
             #expect(SlotSettingsKeys.snapshot(suffix: "slot02", defaults: d) == sample)
             #expect(d.string(forKey: PrefKey.handStyle) == "legacy", "les clés globales restent")
-        }
-    }
-
-    // MARK: - Anciens réglages
-
-    @Test func legacySnapshotIsEmptyOnAFreshInstall() {
-        withDefaults { d in
-            for type in TimeType.allCases {
-                #expect(SlotSettingsKeys.legacySnapshot(for: type, defaults: d).values.isEmpty, "\(type)")
-            }
-        }
-    }
-
-    @Test func legacySnapshotReadsTheKeysOfTheTimeType() {
-        withDefaults { d in
-            d.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: .latin))
-            d.set("never", forKey: DialLook.key(PrefKey.ringVisibility, for: .latin))
-            d.set(5, forKey: DialDisplay.key(for: .latin))
-            let snapshot = SlotSettingsKeys.legacySnapshot(for: .latin, defaults: d)
-            #expect(snapshot.values == [PrefKey.cycleHours: .int(24),
-                                        PrefKey.ringVisibility: .string("never"),
-                                        DialDisplay.keyBase: .int(5)])
-            #expect(SlotSettingsKeys.legacySnapshot(for: .legal, defaults: d).values.isEmpty)
-        }
-    }
-
-    @Test func legacySnapshotFallsBackToTheGlobalKeysAndTheTypeKeyWins() {
-        withDefaults { d in
-            d.set("breguet", forKey: PrefKey.handStyle)
-            d.set(24, forKey: PrefKey.cycleHours)
-            d.set(12, forKey: DialLook.key(PrefKey.cycleHours, for: .legal))
-            let legal = SlotSettingsKeys.legacySnapshot(for: .legal, defaults: d)
-            #expect(legal.values == [PrefKey.handStyle: .string("breguet"), PrefKey.cycleHours: .int(12)])
-            let mean = SlotSettingsKeys.legacySnapshot(for: .meanSolar, defaults: d)
-            #expect(mean.values == [PrefKey.handStyle: .string("breguet"), PrefKey.cycleHours: .int(24)])
-        }
-    }
-
-    @Test func legacySnapshotKeepsTheUnsetSettingsUnset() {
-        withDefaults { d in
-            d.set(true, forKey: DialLook.key(PrefKey.twoHands, for: .trueSolar))
-            let snapshot = SlotSettingsKeys.legacySnapshot(for: .trueSolar, defaults: d)
-            #expect(snapshot.values == [PrefKey.twoHands: .bool(true)])
-        }
-    }
-
-    @Test func legacyGlobalDisplayKeysBecomeExplicitOptions() {
-        withDefaults { d in
-            d.set(true, forKey: DisplayKey.showReadout)
-            let expected: DialDisplay = [.readout, .secondHand]
-            for type in TimeType.allCases {
-                let snapshot = SlotSettingsKeys.legacySnapshot(for: type, defaults: d)
-                #expect(snapshot.values[DialDisplay.keyBase] == .int(expected.rawValue), "\(type)")
-            }
-        }
-    }
-
-    @Test func legacySnapshotDoesNotModifyThePreferences() {
-        withDefaults { d in
-            d.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: .latin))
-            let before = d.dictionaryRepresentation().filter { $0.key.hasPrefix("look.") }
-            _ = SlotSettingsKeys.legacySnapshot(for: .latin, defaults: d)
-            let after = d.dictionaryRepresentation().filter { $0.key.hasPrefix("look.") }
-            #expect(Set(before.keys) == Set(after.keys))
-        }
-    }
-
-    @Test func legacyThenSlotSnapshotsAgree() {
-        withDefaults { d in
-            d.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: .latin))
-            d.set("always", forKey: PrefKey.ringVisibility)
-            let legacy = SlotSettingsKeys.legacySnapshot(for: .latin, defaults: d)
-            SlotSettingsKeys.apply(legacy, suffix: "slot03", defaults: d)
-            #expect(SlotSettingsKeys.snapshot(suffix: "slot03", defaults: d) == legacy)
         }
     }
 }
