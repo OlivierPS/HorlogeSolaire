@@ -58,6 +58,13 @@ nonisolated extension DialDesign {
     }
 }
 
+/// Ce que montre un slot, d’après ses choix enregistrés : le design et le tour de cadran. Les choix enregistrés ne sont
+/// jamais modifiés par la résolution : l’utilisateur qui revient à un type d’heure ou à un design qui les permet les retrouve.
+nonisolated struct DialResolution: Equatable, Sendable {
+    let designID: String
+    let cycleHours: CycleHours
+}
+
 /// Le catalogue des designs. Léger : un manifeste en mémoire ; un design qui aurait des ressources lourdes
 /// (images) les chargerait à la demande, pas ici.
 nonisolated enum DialDesignCatalog {
@@ -98,6 +105,20 @@ nonisolated enum DialDesignCatalog {
             return relative.id
         }
         return defaultDesignID(for: timeType, in: catalog)
+    }
+
+    /// Ce que montre un slot : le design qui s’affiche (`effectiveID`) et le tour de cadran enregistré s’il sait le dessiner
+    /// pour ce type d’heure, sinon le premier tour que le design sait dessiner (12 h avant 24 h). Le type d’heure est un choix
+    /// de sens : il ne change jamais. La fonction est pure, donc légère à appeler chaque fois qu’on relit les réglages.
+    static func resolve(designID: String, timeType: TimeType, cycleHours: CycleHours,
+                        in catalog: [any DialDesign] = DialDesignCatalog.designs) -> DialResolution {
+        let id = effectiveID(for: designID, timeType: timeType, in: catalog)
+        let capabilities = design(id: id, in: catalog).capabilities
+        if capabilities.supports(timeType, cycleHours: cycleHours) {
+            return DialResolution(designID: id, cycleHours: cycleHours)
+        }
+        let shown = CycleHours.allCases.first { capabilities.supports(timeType, cycleHours: $0) } ?? cycleHours
+        return DialResolution(designID: id, cycleHours: shown)
     }
 
     /// Le design à mettre à la place de `designID` quand le slot passe à ce type d’heure (au tour de cadran qu’il a) :

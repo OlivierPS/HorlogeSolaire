@@ -53,7 +53,7 @@ struct ClockSlotStoreTimeTypeDesignTests {
         #expect(reloaded.designID == "classiclatin00", "le type et le design sont écrits ensemble")
     }
 
-    @Test func theCycleOfTheSlotCountsToo() throws {
+    @Test func theShownCycleOfTheSlotCounts() throws {
         let defaults = makeDefaults()
         let store = ClockSlotStore(defaults: defaults)
         let designSet = store.setDesign("noon00", id: "slot01")
@@ -63,9 +63,10 @@ struct ClockSlotStoreTimeTypeDesignTests {
 
         let change = store.changeTimeType(.legal, id: "slot01")
 
-        let expected = ClockSlotStore.DesignReplacement(from: "noon00", to: "classic00")
-        #expect(change.replacement == expected, "le design 12 h ne convient pas à un cadran de 24 h")
-        #expect(store.list.slot(id: "slot01")?.designID == "classic00")
+        #expect(change == ClockSlotStore.TimeTypeChange(applied: true, replacement: nil),
+                "Noon montre 12 h : il convient à l’heure légale, quel que soit le tour enregistré")
+        #expect(store.list.slot(id: "slot01")?.designID == "noon00")
+        #expect(defaults.integer(forKey: DialLook.key(PrefKey.cycleHours, for: before)) == 24, "le choix enregistré est intact")
     }
 
     @Test func theSettingsOfTheSlotAreUntouched() {

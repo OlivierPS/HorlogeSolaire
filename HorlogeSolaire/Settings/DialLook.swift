@@ -13,7 +13,7 @@ import SolarCore
 /// (voir `PrefKey.blackBackground`).
 struct DialLook: Equatable {
     var dayNight: DayNightStyle
-    /// Durée d’un tour de cadran : 12 h ou 24 h.
+    /// Durée d’un tour de cadran : 12 h ou 24 h. Celle que le slot montre (voir `shownCycleHours`), non celle qu’il a enregistrée.
     var cycleHours: CycleHours
     /// Position de l’origine de l’échelle (Top ou Bottom), là où c’est un choix
     /// (voir `TimeType.allowsZeroPositionChoice`).
@@ -52,7 +52,7 @@ struct DialLook: Equatable {
         let standard = SkyRingConfig.standard
         return DialLook(
             dayNight: slotValue(PrefKey.dayNight, for: slot, in: defaults, fallback: PrefDefault.dayNight),
-            cycleHours: slotValue(PrefKey.cycleHours, for: slot, in: defaults, fallback: .twelve),
+            cycleHours: shownCycleHours(for: slot, in: defaults),
             zeroPosition: slotValue(PrefKey.zeroPosition, for: slot, in: defaults, fallback: .bottom),
             twoHands: slotFlag(PrefKey.twoHands, for: slot, in: defaults, fallback: false),
             ring: SkyRingConfig(
@@ -64,6 +64,14 @@ struct DialLook: Equatable {
                                           fallback: standard.showsGoldenHour),
                 upTo: slotValue(PrefKey.ringUpTo, for: slot, in: defaults, fallback: standard.upTo)),
             nightStart: slotValue(PrefKey.nightStartsAt, for: slot, in: defaults, fallback: .sunriseSunset))
+    }
+
+    /// Le tour de cadran que montre le slot : celui qu’il a enregistré si son design (celui qui s’affiche, voir
+    /// `DialDesignCatalog.resolve`) le dessine pour son type d’heure, sinon celui que ce design sait dessiner. La valeur
+    /// enregistrée n’est jamais modifiée : revenir à un design qui dessine le tour choisi le rend aussitôt.
+    static func shownCycleHours(for slot: ClockSlot, in defaults: UserDefaults) -> CycleHours {
+        let stored: CycleHours = slotValue(PrefKey.cycleHours, for: slot, in: defaults, fallback: .twelve)
+        return DialDesignCatalog.resolve(designID: slot.designID, timeType: slot.timeType, cycleHours: stored).cycleHours
     }
 
     private static func slotValue<T: RawRepresentable>(_ base: String, for slot: ClockSlot,
