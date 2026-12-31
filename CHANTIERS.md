@@ -86,7 +86,6 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
 - Commentaire périmé : `PrefDefault` (« futurs réglages »).
-- `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
 - Constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`) : à confirmer par `grep`, puis à retirer.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.

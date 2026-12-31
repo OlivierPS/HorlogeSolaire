@@ -19,7 +19,7 @@ DialLayout { cycleHours: .twelve | .twentyFour,
              minuteHand: Bool }             // solaire 24 h : deux aiguilles
 ```
 
-`ClockInput.init(…timeType:layout:)` (dans `TimeType.swift`) traduit un type d’heure et sa mise en page en un `ClockInput` complet.
+`ClockInput.init(…timeType:layout:)` (dans `ClockInput+TimeType.swift`) traduit un type d’heure et sa mise en page en un `ClockInput` complet.
 
 ## Origine de l’échelle
 
