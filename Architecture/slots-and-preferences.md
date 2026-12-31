@@ -45,7 +45,7 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 
 | Bit | Option | Sens |
 | --- | --- | --- |
-| 0 | `description` | Ligne d’identité du slot : nom (s’il en a un), lieu affiché et type d’heure (réglage « Slot title ») |
+| 0 | `description` | Ligne d’identité du slot (réglage « Slot title ») : affichée en permanence, sous sa forme compacte (nom, sinon lieu hors Home et type d’heure abrégé) ; la forme complète (nom, lieu, type d’heure) n’apparaît qu’au tap sur le cadran |
 | 1 | `readout` | Lecture numérique |
 | 2 | `legalTime` | Heure légale en texte |
 | 3 | `condition` | Condition du ciel |
