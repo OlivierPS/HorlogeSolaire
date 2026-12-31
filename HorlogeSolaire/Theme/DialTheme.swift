@@ -6,12 +6,6 @@
 import SwiftUI
 import SolarCore
 
-/// Fond du cadran choisi par l’utilisateur.
-enum DialBackground: String, CaseIterable {
-    case light
-    case dark
-}
-
 /// Fenêtre du quantième : un disque vu par une découpe, sans bord. L’ombre de la découpe
 /// (lumière en haut à gauche) et un filet éclairé en bas et à droite suggèrent la profondeur.
 nonisolated struct DateWindowStyle {

@@ -76,7 +76,7 @@
         "reference": {
           "type": "string",
           "minLength": 1,
-          "description": "Dial reference (design). classic00 for now."
+          "description": "Dial reference (design): classic00 (light, with a night variant) or classic01 (dark)."
         },
         "hands": {
           "type": "string",
@@ -95,8 +95,7 @@
             "hours",
             "zeroPosition",
             "numberOfHands",
-            "handsStyle",
-            "background"
+            "handsStyle"
           ],
           "properties": {
             "hours": {
@@ -131,14 +130,6 @@
                 "breguet"
               ],
               "description": "Hands style."
-            },
-            "background": {
-              "type": "string",
-              "enum": [
-                "light",
-                "dark"
-              ],
-              "description": "Dial background."
             }
           },
           "description": "Look > Dial"

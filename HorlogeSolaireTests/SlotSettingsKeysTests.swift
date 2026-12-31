@@ -24,7 +24,6 @@ struct SlotSettingsKeysTests {
     /// Une valeur non standard pour chaque base de l’inventaire.
     private let sample = SlotSettingsSnapshot(values: [
         PrefKey.handStyle: .string("breguet"),
-        PrefKey.dialBackground: .string("dark"),
         PrefKey.dayNight: .string("background"),
         PrefKey.cycleHours: .int(24),
         PrefKey.zeroPosition: .string("top"),
@@ -41,7 +40,7 @@ struct SlotSettingsKeysTests {
 
     @Test func basesAreUniqueAndFollowTheKeySchema() {
         let bases = SlotSettingsKeys.bases
-        #expect(bases.count == 12)
+        #expect(bases.count == 11)
         #expect(Set(bases).count == bases.count)
         #expect(SlotSettingsKeys.key(PrefKey.ringVisibility, suffix: "slot03") == "ring.mode.slot03")
         #expect(SlotSettingsKeys.key(DialDisplay.keyBase, suffix: "slot01") == "display.options.slot01")
@@ -55,8 +54,8 @@ struct SlotSettingsKeysTests {
     @Test func lookHasExactlyTheFieldsTheInventoryKnows() {
         withDefaults { d in
             let look = DialLook.stored(for: ClockSlot(id: "slot03", timeType: .latin), defaults: d)
-            // handStyle, dialBackground, dayNight, cycleHours, zeroPosition, twoHands, ring, nightStart.
-            #expect(Mirror(reflecting: look).children.count == 8)
+            // handStyle, dayNight, cycleHours, zeroPosition, twoHands, ring, nightStart.
+            #expect(Mirror(reflecting: look).children.count == 7)
         }
     }
 

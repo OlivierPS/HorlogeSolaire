@@ -20,8 +20,7 @@ struct SlotPresetTests {
             "hours": 12,
             "zeroPosition": ZeroPosition.bottom.rawValue,
             "numberOfHands": 2,
-            "handsStyle": HandStyle.dauphine.rawValue,
-            "background": DialBackground.light.rawValue
+            "handsStyle": HandStyle.dauphine.rawValue
         ]
         let dayAndNight: [String: Any] = [
             "indicator": DayNightStyle.background.rawValue,

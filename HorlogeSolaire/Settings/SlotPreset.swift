@@ -26,7 +26,7 @@ struct SlotPreset: Identifiable, Equatable, Sendable {
     let hands: String?
     /// La variante de couleurs (`variantID`) ; nil : celle par défaut du design.
     let variant: String?
-    /// Les douze réglages enregistrés d’un slot (toutes les bases de `SlotSettingsKeys`).
+    /// Les onze réglages enregistrés d’un slot (toutes les bases de `SlotSettingsKeys`).
     let settings: SlotSettingsSnapshot
 
     /// Le nom dans une langue (« fr », ou « fr-CH » : la langue de base est essayée ensuite), à défaut en anglais.
@@ -152,7 +152,6 @@ struct SlotPresetCatalog: Equatable, Sendable {
         }
         values[PrefKey.twoHands] = .bool(dial.numberOfHands == 2)
         values[PrefKey.handStyle] = .string(try raw(HandStyle.self, dial.handsStyle, "dial.handsStyle"))
-        values[PrefKey.dialBackground] = .string(try raw(DialBackground.self, dial.background, "dial.background"))
 
         let night = fields.dayAndNight
         values[PrefKey.dayNight] = .string(try raw(DayNightStyle.self, night.indicator, "dayAndNight.indicator"))
@@ -248,7 +247,6 @@ struct SlotPresetCatalog: Equatable, Sendable {
         let zeroPosition: String
         let numberOfHands: Int
         let handsStyle: String
-        let background: String
     }
 
     private struct DayAndNightFields: Decodable {

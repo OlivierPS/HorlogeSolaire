@@ -31,6 +31,13 @@ struct SlotPresetsFileTests {
         #expect(catalog.presets.count <= 10)
     }
 
+    @Test func everyPresetReferencesADesignOfTheCatalog() {
+        let known = Set(DialDesignCatalog.designs.map { $0.id })
+        for preset in catalog.presets {
+            #expect(known.contains(preset.reference), "\(preset.id)")
+        }
+    }
+
     @Test func eachPresetHasItsTimeType() {
         let types = Dictionary(uniqueKeysWithValues: catalog.presets.map { ($0.id, $0.timeType) })
         #expect(types["solar"] == .trueSolar)
@@ -71,7 +78,6 @@ struct SlotPresetsFileTests {
             let look = DialLook.stored(for: slot, defaults: defaults)
             let values = preset.settings.values
             #expect(values[PrefKey.handStyle] == SlotSettingValue.string(look.handStyle.rawValue), "\(preset.id)")
-            #expect(values[PrefKey.dialBackground] == SlotSettingValue.string(look.dialBackground.rawValue), "\(preset.id)")
             #expect(values[PrefKey.dayNight] == SlotSettingValue.string(look.dayNight.rawValue), "\(preset.id)")
             #expect(values[PrefKey.cycleHours] == SlotSettingValue.int(look.cycleHours.rawValue), "\(preset.id)")
             #expect(values[PrefKey.zeroPosition] == SlotSettingValue.string(look.zeroPosition.rawValue), "\(preset.id)")

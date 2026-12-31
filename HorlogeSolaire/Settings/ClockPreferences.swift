@@ -13,7 +13,6 @@ import Foundation
 enum PrefKey {
     static let handStyle = "clock.handStyle"
     static let dayNight = "sky.dayNight"
-    static let dialBackground = "look.dialBackground"
     static let zeroPosition = "look.zeroPosition"
     static let cycleHours = "look.cycleHours"
     static let blackBackground = "look.blackBackground"
@@ -30,5 +29,4 @@ enum PrefKey {
 /// Valeurs par défaut des réglages d’apparence d’un slot.
 enum PrefDefault {
     static let dayNight: DayNightStyle = .symbol
-    static let dialBackground: DialBackground = .light
 }

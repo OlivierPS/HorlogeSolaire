@@ -16,7 +16,6 @@ struct DialLookLayoutTests {
 
     private func look(cycle: CycleHours, zero: ZeroPosition = .bottom, twoHands: Bool = false) -> DialLook {
         DialLook(handStyle: .dauphine,
-                 dialBackground: PrefDefault.dialBackground,
                  dayNight: PrefDefault.dayNight,
                  cycleHours: cycle,
                  zeroPosition: zero,

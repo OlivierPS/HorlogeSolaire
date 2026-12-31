@@ -43,7 +43,6 @@ enum SlotSettingsKeys {
     /// Toutes les bases de clés par slot, avec le type de la valeur enregistrée.
     static let entries: [Entry] = [
         Entry(base: PrefKey.handStyle, kind: .string),
-        Entry(base: PrefKey.dialBackground, kind: .string),
         Entry(base: PrefKey.dayNight, kind: .string),
         Entry(base: PrefKey.cycleHours, kind: .int),
         Entry(base: PrefKey.zeroPosition, kind: .string),

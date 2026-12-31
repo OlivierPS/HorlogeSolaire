@@ -386,10 +386,24 @@
       }
     },
     "Classic" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classique"
+          }
+        }
+      }
     },
     "Classic Dark" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classique foncé"
+          }
+        }
+      }
     },
     "Close" : {
       "localizations" : {
@@ -427,16 +441,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure actuelle"
-          }
-        }
-      }
-    },
-    "Dark" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foncé"
           }
         }
       }
@@ -573,17 +577,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cadran"
-          }
-        }
-      }
-    },
-    "Dial background" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fond du cadran"
           }
         }
       }
@@ -994,16 +987,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure légale"
-          }
-        }
-      }
-    },
-    "Light" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clair"
           }
         }
       }

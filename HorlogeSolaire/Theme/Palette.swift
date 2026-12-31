@@ -90,7 +90,6 @@ nonisolated enum Palette {
     static let tickOnDark = Color.oklch(0.865, 0.020, 88)
 
     // Indication jour/nuit
-    static let dayTint = Color.oklch(0.62, 0.05, 245, opacity: 0.20)
     static let symbolMoon = Color.oklch(0.88, 0.03, 255)
 
     // Cadran clair (« blanc horlogerie »)
@@ -150,7 +149,7 @@ nonisolated enum Palette {
         ("zoneGold", zoneGold), ("zoneCivil", zoneCivil), ("zoneNautical", zoneNautical),
         ("zoneAstronomical", zoneAstronomical), ("zoneNight", zoneNight),
         ("stripDay", stripDay), ("tickOnLight", tickOnLight), ("tickOnDark", tickOnDark),
-        ("dayTint", dayTint), ("symbolMoon", symbolMoon),
+        ("symbolMoon", symbolMoon),
         ("paperHigh", paperHigh), ("paperLow", paperLow), ("paperRule", paperRule),
         ("paperTickMinute", paperTickMinute), ("paperTickDay", paperTickDay),
         ("paperInk", paperInk), ("ringTrack", ringTrack),

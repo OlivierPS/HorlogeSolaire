@@ -27,7 +27,6 @@ struct SlotLookTests {
 
     private let sample = SlotSettingsSnapshot(values: [
         PrefKey.handStyle: .string("breguet"),
-        PrefKey.dialBackground: .string("dark"),
         PrefKey.dayNight: .string("background"),
         PrefKey.cycleHours: .int(24),
         PrefKey.zeroPosition: .string("top"),
@@ -51,8 +50,8 @@ struct SlotLookTests {
 
     @Test func emptyDefaultsGiveTheDefaultLookAndTheFirstLaunchDisplayOfTheTimeType() {
         withDefaults { d in
-            let expected = DialLook(handStyle: .dauphine, dialBackground: PrefDefault.dialBackground,
-                                    dayNight: PrefDefault.dayNight, cycleHours: .twelve,
+            let expected = DialLook(handStyle: .dauphine, dayNight: PrefDefault.dayNight,
+                                    cycleHours: .twelve,
                                     zeroPosition: .bottom, twoHands: false)
             for slot in ClockSlotList.initial().slots {
                 #expect(DialLook.stored(for: slot, defaults: d) == expected, "\(slot.id)")
@@ -69,7 +68,7 @@ struct SlotLookTests {
             let slot = makeSlot(7, .meanSolar)
             SlotSettingsKeys.apply(sample, suffix: slot.id, defaults: d)
             let expected = DialLook(
-                handStyle: .breguet, dialBackground: .dark, dayNight: .background,
+                handStyle: .breguet, dayNight: .background,
                 cycleHours: .twentyFour, zeroPosition: .top, twoHands: true,
                 ring: SkyRingConfig(visibility: .always, transitionDuration: .sixtyMinutes,
                                     showsGoldenHour: false, upTo: .astronomical),
@@ -107,7 +106,7 @@ struct SlotLookTests {
     }
 
     @Test func layoutDependsOnTheTimeTypeOfTheSlot() {
-        let look = DialLook(handStyle: .dauphine, dialBackground: .light, dayNight: .symbol,
+        let look = DialLook(handStyle: .dauphine, dayNight: .symbol,
                             cycleHours: .twentyFour, zeroPosition: .top, twoHands: true)
         let solar = look.layout(for: makeSlot(1, .trueSolar))
         let latin = look.layout(for: makeSlot(3, .latin))

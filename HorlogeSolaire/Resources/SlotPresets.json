@@ -14,8 +14,7 @@
         "hours": 12,
         "zeroPosition": "bottom",
         "numberOfHands": 2,
-        "handsStyle": "dauphine",
-        "background": "light"
+        "handsStyle": "dauphine"
       },
       "dayAndNight": {
         "indicator": "background",
@@ -53,8 +52,7 @@
         "hours": 12,
         "zeroPosition": "bottom",
         "numberOfHands": 2,
-        "handsStyle": "dauphine",
-        "background": "light"
+        "handsStyle": "dauphine"
       },
       "dayAndNight": {
         "indicator": "background",
@@ -92,8 +90,7 @@
         "hours": 12,
         "zeroPosition": "bottom",
         "numberOfHands": 2,
-        "handsStyle": "breguet",
-        "background": "light"
+        "handsStyle": "breguet"
       },
       "dayAndNight": {
         "indicator": "background",
@@ -131,8 +128,7 @@
         "hours": 12,
         "zeroPosition": "bottom",
         "numberOfHands": 2,
-        "handsStyle": "breguet",
-        "background": "light"
+        "handsStyle": "breguet"
       },
       "dayAndNight": {
         "indicator": "symbol",
@@ -170,8 +166,7 @@
         "hours": 24,
         "zeroPosition": "switching",
         "numberOfHands": 1,
-        "handsStyle": "breguet",
-        "background": "light"
+        "handsStyle": "breguet"
       },
       "dayAndNight": {
         "indicator": "background",
@@ -209,8 +204,7 @@
         "hours": 12,
         "zeroPosition": "switching",
         "numberOfHands": 1,
-        "handsStyle": "breguet",
-        "background": "light"
+        "handsStyle": "breguet"
       },
       "dayAndNight": {
         "indicator": "background",

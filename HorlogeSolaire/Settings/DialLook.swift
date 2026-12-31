@@ -13,7 +13,6 @@ import SolarCore
 /// (voir `PrefKey.blackBackground`).
 struct DialLook: Equatable {
     var handStyle: HandStyle
-    var dialBackground: DialBackground
     var dayNight: DayNightStyle
     /// Durée d’un tour de cadran : 12 h ou 24 h.
     var cycleHours: CycleHours
@@ -54,8 +53,6 @@ struct DialLook: Equatable {
         let standard = SkyRingConfig.standard
         return DialLook(
             handStyle: slotValue(PrefKey.handStyle, for: slot, in: defaults, fallback: .dauphine),
-            dialBackground: slotValue(PrefKey.dialBackground, for: slot, in: defaults,
-                                      fallback: PrefDefault.dialBackground),
             dayNight: slotValue(PrefKey.dayNight, for: slot, in: defaults, fallback: PrefDefault.dayNight),
             cycleHours: slotValue(PrefKey.cycleHours, for: slot, in: defaults, fallback: .twelve),
             zeroPosition: slotValue(PrefKey.zeroPosition, for: slot, in: defaults, fallback: .bottom),

@@ -26,7 +26,6 @@ private struct LookEditor: View {
     let slot: ClockSlot
     @Environment(ClockSlotStore.self) private var store
     @AppStorage private var handStyle: HandStyle
-    @AppStorage private var dialBackground: DialBackground
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var nightStart: NightStart
     @AppStorage private var ringVisibility: RingVisibility
@@ -50,8 +49,6 @@ private struct LookEditor: View {
         self.slot = slot
         let look = DialLook.stored(for: slot)
         _handStyle = AppStorage(wrappedValue: look.handStyle, DialLook.key(PrefKey.handStyle, for: slot))
-        _dialBackground = AppStorage(wrappedValue: look.dialBackground,
-                                     DialLook.key(PrefKey.dialBackground, for: slot))
         _dayNight = AppStorage(wrappedValue: look.dayNight, DialLook.key(PrefKey.dayNight, for: slot))
         _nightStart = AppStorage(wrappedValue: look.nightStart,
                                  DialLook.key(PrefKey.nightStartsAt, for: slot))
@@ -296,15 +293,6 @@ private extension HandStyle {
         switch self {
         case .dauphine: "Dauphine"
         case .breguet: "Breguet"
-        }
-    }
-}
-
-private extension DialBackground {
-    var title: LocalizedStringKey {
-        switch self {
-        case .light: "Light"
-        case .dark: "Dark"
         }
     }
 }
