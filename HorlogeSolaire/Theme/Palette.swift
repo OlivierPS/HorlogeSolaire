@@ -39,13 +39,6 @@ nonisolated enum Palette {
     static let rule = Color.oklch(0.366, 0.015, 260)
     static let shadow = Color.oklch(0, 0, 0)
 
-    // Aiguilles dorées (utilisées par Noon)
-    static let handHourLight = Color.oklch(0.926, 0.041, 90)
-    static let handHourDark = Color.oklch(0.721, 0.070, 85)
-    static let handMinuteLight = Color.oklch(0.873, 0.071, 87)
-    static let handMinuteDark = Color.oklch(0.657, 0.082, 84)
-    static let handEdge = Color.oklch(0.257, 0.024, 77)
-
     // Ciel (opaques : la valeur OKLCH est la couleur affichée)
     static let zoneGold = Color.oklch(0.86, 0.10, 85)
     static let zoneCivil = Color.oklch(0.80, 0.10, 245)
@@ -54,19 +47,13 @@ nonisolated enum Palette {
     static let zoneNight = Color.oklch(0.32, 0.09, 272)
     static let stripDay = Color.oklch(0.95, 0.02, 95)
 
-    // Indication jour/nuit
-    static let symbolMoon = Color.oklch(0.88, 0.03, 255)
-
     static let all: [(name: String, color: Color)] = [
         ("pageBackground", pageBackgroundDefault), ("pageBlack", pageBlack),
         ("ivory", ivory), ("gold", gold),
         ("textMid", textMid), ("textDim", textDim), ("textFaint", textFaint),
         ("bezel", bezel), ("dialLow", dialLow), ("rule", rule), ("shadow", shadow),
-        ("handHourLight", handHourLight), ("handHourDark", handHourDark),
-        ("handMinuteLight", handMinuteLight), ("handMinuteDark", handMinuteDark),
-        ("handEdge", handEdge),
         ("zoneGold", zoneGold), ("zoneCivil", zoneCivil), ("zoneNautical", zoneNautical),
         ("zoneAstronomical", zoneAstronomical), ("zoneNight", zoneNight),
-        ("stripDay", stripDay), ("symbolMoon", symbolMoon)
+        ("stripDay", stripDay)
     ]
 }

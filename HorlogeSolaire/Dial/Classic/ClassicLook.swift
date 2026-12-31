@@ -31,8 +31,8 @@ nonisolated struct DateWindowStyle {
 /// Toutes les couleurs du cadran de Classic, en littéraux OKLCH (`Color.oklch(luminosité, chroma, teinte)`, la teinte en
 /// degrés), rangés par rôle. Pour changer une couleur, on modifie sa valeur ici : les aperçus se rafraîchissent d’eux-mêmes
 /// (voir les nuanciers de `PaletteSwatches.swift`). Une variante de couleurs est une autre valeur de cette structure, donnée
-/// à un `ClassicDesign` (`look`, `nightLook`). Les couleurs de l’interface, des zones du ciel et des aiguilles de Noon restent
-/// dans `Palette`.
+/// à un `ClassicDesign` (`look`, `nightLook`). Les couleurs de l’interface et des zones du ciel restent
+/// dans `Palette`, celles de Noon dans `NoonLook`.
 nonisolated struct ClassicLook {
     // Fond, filets, index et chiffres
     let faceHigh: SRGBColor

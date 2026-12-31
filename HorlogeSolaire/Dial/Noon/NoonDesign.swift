@@ -142,7 +142,7 @@ nonisolated struct NoonDesign: DialDesign {
             }
         }
         layer.stroke(marks, with: .color(.black), style: StrokeStyle(lineWidth: 2.4, lineCap: .butt))
-        layer.stroke(marks, with: .color(Palette.ivory), style: StrokeStyle(lineWidth: 1, lineCap: .butt))
+        layer.stroke(marks, with: .color(NoonLook.separatorLine), style: StrokeStyle(lineWidth: 1, lineCap: .butt))
     }
 
     /// Soleil ou lune, en bas du disque (là où un cadran porte souvent son nom).
@@ -150,16 +150,16 @@ nonisolated struct NoonDesign: DialDesign {
         var c = context
         c.translateBy(x: 0, y: metrics.symbolY)
         if isDay {
-            c.fill(Self.circle(5.5), with: .color(Palette.gold))
+            c.fill(Self.circle(5.5), with: .color(NoonLook.sun))
             var rays = Path()
             for k in 0..<8 {
                 let a = Double(k) * .pi / 4
                 rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
                 rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
             }
-            c.stroke(rays, with: .color(Palette.gold), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            c.stroke(rays, with: .color(NoonLook.sun), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         } else {
-            c.fill(ClassicDesign.moonPath(), with: .color(Palette.symbolMoon))
+            c.fill(ClassicDesign.moonPath(), with: .color(NoonLook.moon))
         }
     }
 
@@ -172,7 +172,7 @@ nonisolated struct NoonDesign: DialDesign {
                 layer.addFilter(.shadow(color: glow.opacity(metrics.nightGlowOpacity),
                                         radius: metrics.nightGlowRadius, x: 0, y: 0))
             } else {
-                layer.addFilter(.shadow(color: Palette.shadow.opacity(0.55), radius: 5, x: 2, y: 4))
+                layer.addFilter(.shadow(color: NoonLook.shadow.opacity(0.55), radius: 5, x: 2, y: 4))
             }
             if let hour = angles.hourDeg {
                 drawHand(layer, degrees: hour, shape: pair.hour, look: look)
