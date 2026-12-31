@@ -14,8 +14,10 @@ struct SlotSummary: Equatable {
     let name: String?
     /// Le lieu affiché (celui du slot, ou le lieu exploré), s’il a un nom.
     let place: String?
-    /// Le nom du type d’heure.
+    /// Le nom du type d’heure, en abrégé (« Solar », « Mean solar », « Latin », « Legal »).
     let timeType: String
+    /// Vrai si le lieu affiché est Home : il est alors omis de la forme compacte.
+    var placeIsHome = false
 
     /// Les éléments dans l’ordre : nom, lieu, type d’heure. Sans `withPlace`, le lieu est omis : c’est par là que la
     /// ligne se raccourcit d’abord, car le lieu est aussi affiché sous l’horloge, alors que le type d’heure est ce
@@ -27,17 +29,29 @@ struct SlotSummary: Equatable {
         result.append(timeType)
         return result
     }
+
+    /// La forme compacte (balayage, option « Slot title ») : le nom saisi s’il y en a un, sinon le lieu (sauf Home)
+    /// et le type d’heure. Sans `withPlace`, le lieu est omis, comme dans `parts(withPlace:)`.
+    func compactParts(withPlace: Bool = true) -> [String] {
+        if let name { return [name] }
+        var result: [String] = []
+        if withPlace, !placeIsHome, let place { result.append(place) }
+        result.append(timeType)
+        return result
+    }
 }
 
 extension ClockSlot {
-    /// La ligne d’identité du slot, pour le lieu affiché `placeName`.
-    func summary(placeName: String) -> SlotSummary {
+    /// La ligne d’identité du slot, pour le lieu affiché `placeName` (`isHome` : ce lieu est Home).
+    func summary(placeName: String, isHome: Bool = false) -> SlotSummary {
         SlotSummary(name: name, place: placeName.isEmpty ? nil : placeName,
-                    timeType: String(localized: timeType.defaultTitle))
+                    timeType: String(localized: timeType.shortTitle), placeIsHome: isHome)
     }
 
-    /// Le même résumé pour VoiceOver : des virgules, donc des pauses, entre les éléments. Il garde le lieu.
+    /// Le même résumé pour VoiceOver : des virgules, donc des pauses, entre les éléments. Il garde le lieu et le
+    /// nom complet du type d’heure (seul l’affichage est abrégé).
     func spokenSummary(placeName: String) -> String {
-        summary(placeName: placeName).parts().joined(separator: ", ")
+        SlotSummary(name: name, place: placeName.isEmpty ? nil : placeName,
+                    timeType: String(localized: timeType.defaultTitle)).parts().joined(separator: ", ")
     }
 }

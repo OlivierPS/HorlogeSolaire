@@ -18,6 +18,16 @@ extension TimeType {
         case .legal: "Legal time"
         }
     }
+
+    /// Nom court du type d’heure, pour la ligne d’identité du slot (« Latin » sous-entend « cadran »).
+    var shortTitle: LocalizedStringResource {
+        switch self {
+        case .trueSolar: "Solar"
+        case .meanSolar: "Mean solar"
+        case .latin: "Latin"
+        case .legal: "Legal"
+        }
+    }
 }
 
 extension ClockSlot {

@@ -468,6 +468,16 @@
         }
       }
     },
+    "Day / night length" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée du jour / de la nuit"
+          }
+        }
+      }
+    },
     "Day and night" : {
       "localizations" : {
         "fr" : {
@@ -484,26 +494,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durée du jour"
-          }
-        }
-      }
-    },
-    "Day / night length" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durée du jour / de la nuit"
-          }
-        }
-      }
-    },
-    "Solar noon (legal time)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Midi solaire (heure légale)"
           }
         }
       }
@@ -768,22 +758,6 @@
         }
       }
     },
-    "ring.golden.hours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Golden hours"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heures dorées"
-          }
-        }
-      }
-    },
     "Golden hour" : {
       "localizations" : {
         "fr" : {
@@ -994,6 +968,16 @@
         }
       }
     },
+    "Legal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légale"
+          }
+        }
+      }
+    },
     "Legal time" : {
       "localizations" : {
         "fr" : {
@@ -1100,6 +1084,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maximum de %lld slots"
+          }
+        }
+      }
+    },
+    "Mean solar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solaire moyen"
           }
         }
       }
@@ -1480,6 +1474,22 @@
         }
       }
     },
+    "ring.golden.hours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Golden hours"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures dorées"
+          }
+        }
+      }
+    },
     "ring.transition.none" : {
       "localizations" : {
         "en" : {
@@ -1728,6 +1738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Midi solaire"
+          }
+        }
+      }
+    },
+    "Solar noon (legal time)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midi solaire (heure légale)"
           }
         }
       }
