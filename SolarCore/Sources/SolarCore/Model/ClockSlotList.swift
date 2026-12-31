@@ -163,6 +163,17 @@ public struct ClockSlotList: Sendable, Equatable, Codable {
         return true
     }
 
+    /// Change le design d’un slot. L’identifiant, le nom, l’état d’activité, le type d’heure, les aiguilles,
+    /// la variante, le lieu et les réglages enregistrés ne changent pas. La liste ne connaît pas le catalogue :
+    /// un identifiant de design inconnu est accepté (le dessin le résout au design par défaut). Refusé pour un
+    /// identifiant de design vide et pour un identifiant de slot inconnu.
+    @discardableResult
+    public mutating func setDesign(_ designID: String, id: String) -> Bool {
+        guard !designID.isEmpty, let position = index(of: id) else { return false }
+        slots[position].designID = designID
+        return true
+    }
+
     /// Fixe le lieu d’un slot, ou le fait suivre Home (nil). Le lieu est copié : le changer ou le retirer des lieux
     /// mémorisés ensuite ne touche pas le slot. Refusé pour un lieu invalide et pour un identifiant inconnu.
     @discardableResult

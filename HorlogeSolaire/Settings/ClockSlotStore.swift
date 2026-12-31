@@ -152,6 +152,12 @@ final class ClockSlotStore {
         mutate { $0.setTimeType(timeType, id: id) }
     }
 
+    /// Change le design d’un slot ; ses réglages enregistrés restent sous ses clés.
+    @discardableResult
+    func setDesign(_ designID: String, id: String) -> Bool {
+        mutate { $0.setDesign(designID, id: id) }
+    }
+
     /// Fixe le lieu d’un slot, ou le fait suivre Home (nil) ; ses réglages enregistrés ne changent pas.
     @discardableResult
     func setPlace(_ place: PlaceRecord?, id: String) -> Bool {
