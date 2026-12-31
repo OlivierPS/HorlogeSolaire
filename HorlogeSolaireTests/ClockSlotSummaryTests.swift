@@ -20,20 +20,20 @@ struct ClockSlotSummaryTests {
     @Test func anUnnamedSlotShowsThePlaceThenTheTimeTypeOnce() throws {
         let slot = try slot(named: nil)
         let summary = slot.summary(placeName: "Lausanne")
-        #expect(summary.parts() == ["Lausanne", String(localized: slot.timeType.defaultTitle)])
+        #expect(summary.parts() == ["Lausanne", String(localized: slot.timeType.shortTitle)])
     }
 
     @Test func aNamedSlotShowsItsNameThePlaceThenTheTimeType() throws {
         let slot = try slot(named: "Mon slot")
         let summary = slot.summary(placeName: "Tokyo")
-        #expect(summary.parts() == ["Mon slot", "Tokyo", String(localized: slot.timeType.defaultTitle)])
+        #expect(summary.parts() == ["Mon slot", "Tokyo", String(localized: slot.timeType.shortTitle)])
     }
 
     @Test func thePlaceIsTheFirstThingToGoWhenTheLineIsShortened() throws {
         let slot = try slot(named: "Mon slot")
         let summary = slot.summary(placeName: "Tokyo")
-        #expect(summary.parts(withPlace: false) == ["Mon slot", String(localized: slot.timeType.defaultTitle)])
-        #expect(summary.parts(withPlace: false).last == String(localized: slot.timeType.defaultTitle),
+        #expect(summary.parts(withPlace: false) == ["Mon slot", String(localized: slot.timeType.shortTitle)])
+        #expect(summary.parts(withPlace: false).last == String(localized: slot.timeType.shortTitle),
                 "le type d’heure reste toujours")
     }
 
@@ -41,7 +41,25 @@ struct ClockSlotSummaryTests {
         let slot = try slot(named: "Mon slot")
         let summary = slot.summary(placeName: "")
         #expect(summary.place == nil)
-        #expect(summary.parts() == ["Mon slot", String(localized: slot.timeType.defaultTitle)])
+        #expect(summary.parts() == ["Mon slot", String(localized: slot.timeType.shortTitle)])
+    }
+
+    @Test func aCompactLineAtHomeWithoutNameKeepsOnlyTheShortTimeType() throws {
+        let slot = try slot(named: nil)
+        let summary = slot.summary(placeName: "Lausanne", isHome: true)
+        #expect(summary.compactParts() == [String(localized: slot.timeType.shortTitle)])
+    }
+
+    @Test func aCompactLineElsewhereWithoutNameKeepsThePlaceAndTheShortTimeType() throws {
+        let slot = try slot(named: nil)
+        let summary = slot.summary(placeName: "Tokyo", isHome: false)
+        #expect(summary.compactParts() == ["Tokyo", String(localized: slot.timeType.shortTitle)])
+    }
+
+    @Test func aCompactLineWithANameKeepsOnlyTheName() throws {
+        let slot = try slot(named: "Mon slot")
+        let summary = slot.summary(placeName: "Tokyo", isHome: false)
+        #expect(summary.compactParts() == ["Mon slot"])
     }
 
     @Test func theSpokenSummaryUsesCommasAndKeepsThePlace() throws {
