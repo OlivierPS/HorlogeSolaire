@@ -25,15 +25,14 @@ struct AppearanceSettings: View {
 private struct LookEditor: View {
     let slot: ClockSlot
     @Environment(ClockSlotStore.self) private var store
-    /// Le remplacement de design que vient de causer un changement de type d’heure, pour en informer l’utilisateur.
-    @State private var designReplacement: ClockSlotStore.DesignReplacement?
     @AppStorage private var dayNight: DayNightStyle
     @AppStorage private var nightStart: NightStart
     @AppStorage private var ringVisibility: RingVisibility
     @AppStorage private var ringTransitionDuration: RingTransitionDuration
     @AppStorage private var showGoldenHour: Bool
     @AppStorage private var ringUpTo: TwilightLimit
-    @AppStorage private var cycleHours: CycleHours
+    /// Le tour de cadran que l’utilisateur a choisi ; `cycleHours` est celui que le slot montre.
+    @AppStorage private var storedCycleHours: CycleHours
     @AppStorage private var zeroPosition: ZeroPosition
     @AppStorage private var twoHands: Bool
 
@@ -59,13 +58,21 @@ private struct LookEditor: View {
         _showGoldenHour = AppStorage(wrappedValue: look.ring.showsGoldenHour,
                                      DialLook.key(PrefKey.ringGolden, for: slot))
         _ringUpTo = AppStorage(wrappedValue: look.ring.upTo, DialLook.key(PrefKey.ringUpTo, for: slot))
-        _cycleHours = AppStorage(wrappedValue: look.cycleHours, DialLook.key(PrefKey.cycleHours, for: slot))
+        _storedCycleHours = AppStorage(wrappedValue: .twelve, DialLook.key(PrefKey.cycleHours, for: slot))
         _zeroPosition = AppStorage(wrappedValue: look.zeroPosition,
                                    DialLook.key(PrefKey.zeroPosition, for: slot))
         _twoHands = AppStorage(wrappedValue: look.twoHands, DialLook.key(PrefKey.twoHands, for: slot))
     }
 
     private var timeType: TimeType { slot.timeType }
+
+    /// Ce que montre le slot d’après ses choix enregistrés (`DialDesignCatalog.resolve`) : le design et le tour de cadran.
+    private var resolution: DialResolution {
+        DialDesignCatalog.resolve(designID: slot.designID, timeType: timeType, cycleHours: storedCycleHours)
+    }
+
+    /// Le tour de cadran que montre le slot.
+    private var cycleHours: CycleHours { resolution.cycleHours }
 
     /// Choix du zéro. « Switching » (en bas de jour, en haut de nuit) n’existe que pour le latin.
     private var zeroChoices: [ZeroPosition] {
@@ -79,8 +86,8 @@ private struct LookEditor: View {
                 set: { zeroPosition = $0 })
     }
 
-    /// Le design du slot.
-    private var design: any DialDesign { DialDesignCatalog.design(id: slot.designID) }
+    /// Le design que montre le slot (voir `resolution`).
+    private var design: any DialDesign { DialDesignCatalog.design(id: resolution.designID) }
 
     /// Les jeux d’aiguilles du design du slot.
     private var handChoices: [String] { design.handSets.map { $0.id } }
@@ -93,21 +100,19 @@ private struct LookEditor: View {
 
     /// Le design du slot a une variante nuit : sans elle, l’indicateur « Background » n’a aucun effet.
     private var hasNightVariant: Bool {
-        DialDesignCatalog.design(id: slot.designID).capabilities.hasNightVariant
+        design.capabilities.hasNightVariant
     }
 
-    /// Tous les designs du catalogue, dans l’ordre du catalogue. Ceux qui ne savent pas afficher le type d’heure
-    /// et le tour de cadran du slot sont estompés, pas retirés : on voit ce qui existe.
-    private var designChoices: [String] { DialDesignCatalog.designs.map { $0.id } }
-
-    private func designIsAvailable(_ id: String) -> Bool {
-        DialDesignCatalog.design(id: id).capabilities.supports(timeType, cycleHours: cycleHours)
+    /// Les designs qui savent afficher le type d’heure du slot, dans l’ordre du catalogue. Le tour de cadran ne limite pas
+    /// le choix : le slot passe au tour que le design dessine, et retrouve le sien avec un design qui le dessine.
+    private var designChoices: [String] {
+        DialDesignCatalog.designs.filter { $0.capabilities.timeTypes.contains(timeType) }.map { $0.id }
     }
 
-    /// Le design que montre le sélecteur : celui du slot, ou le design par défaut si son identifiant est inconnu.
+    /// Le design que montre le sélecteur : celui que montre le slot.
     private var designSelection: Binding<String> {
-        Binding(get: { DialDesignCatalog.design(id: slot.designID).id },
-                set: { designReplacement = nil; store.setDesign($0, id: slot.id) })
+        Binding(get: { resolution.designID },
+                set: { store.setDesign($0, id: slot.id) })
     }
 
     /// « Night starts at » n’a de sens que si l’indicateur est affiché et si la nuit est un choix
@@ -132,9 +137,6 @@ private struct LookEditor: View {
             .accessibilityAddTraits(.isHeader)
 
             timeTypeRow
-            if let replacement = designReplacement {
-                designReplacementNote(replacement)
-            }
 
             Divider()
                 .overlay(Palette.rule)
@@ -200,15 +202,32 @@ private struct LookEditor: View {
     private var timeTypeRow: some View {
         pickerRowCore("Time type",
                       selection: Binding(get: { slot.timeType },
-                                         set: { designReplacement = store.changeTimeType($0, id: slot.id).replacement }),
+                                         set: { store.setTimeType($0, id: slot.id) }),
                       options: TimeType.allCases) { Text(String(localized: $0.defaultTitle)) }
     }
 
-    /// Dit pourquoi le design a changé avec le type d’heure.
-    private func designReplacementNote(_ replacement: ClockSlotStore.DesignReplacement) -> some View {
-        let from = String(localized: DialDesignCatalog.design(id: replacement.from).title)
-        let to = String(localized: DialDesignCatalog.design(id: replacement.to).title)
-        return Text("The design changed to \(to) because \(from) can’t show this time type.")
+    /// Sous « Design » : le design enregistré ne sait pas afficher le type d’heure, un autre le remplace à l’écran.
+    @ViewBuilder
+    private var designNote: some View {
+        let wanted = DialDesignCatalog.design(id: slot.designID)
+        if resolution.designID != wanted.id {
+            let shown = String(localized: design.title)
+            let stored = String(localized: wanted.title)
+            footnote("Showing \(shown) because \(stored) can’t show this time type.")
+        }
+    }
+
+    /// Sous « Hours » : le design ne dessine pas le tour choisi ; le choix reste enregistré.
+    @ViewBuilder
+    private var cycleNote: some View {
+        if cycleHours != storedCycleHours {
+            let name = String(localized: design.title)
+            footnote("\(name) can’t show \(storedCycleHours.titleText). Your choice is kept.")
+        }
+    }
+
+    private func footnote(_ text: LocalizedStringKey) -> some View {
+        Text(text)
             .font(.footnote)
             .foregroundStyle(Palette.textDim)
             .fixedSize(horizontal: false, vertical: true)
@@ -217,16 +236,18 @@ private struct LookEditor: View {
     private var dialSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             pickerRowCore("Design", selection: designSelection, options: designChoices,
-                          text: { Text(DialDesignCatalog.design(id: $0).title) },
-                          isEnabled: { designIsAvailable($0) })
+                          text: { Text(DialDesignCatalog.design(id: $0).title) })
+            designNote
             if handChoices.count > 1 {
                 pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
                     design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)
                 }
             }
-            pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title } isEnabled: {
-                design.capabilities.cycles.contains($0)
+            pickerRow("Hours", selection: Binding(get: { cycleHours }, set: { storedCycleHours = $0 }),
+                      options: CycleHours.allCases) { $0.title } isEnabled: {
+                design.capabilities.supports(timeType, cycleHours: $0)
             }
+            cycleNote
             if timeType.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: shownZeroPosition,
                           options: zeroChoices) { $0.title }
@@ -318,6 +339,14 @@ private struct LookEditor: View {
 }
 
 private extension CycleHours {
+    /// Le même texte, en `String` (pour une phrase qui l’insère).
+    var titleText: String {
+        switch self {
+        case .twelve: String(localized: "12 hours")
+        case .twentyFour: String(localized: "24 hours")
+        }
+    }
+
     var title: LocalizedStringKey {
         switch self {
         case .twelve: "12 hours"

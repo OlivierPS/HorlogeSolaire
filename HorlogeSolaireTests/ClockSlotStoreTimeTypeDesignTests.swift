@@ -10,7 +10,8 @@ import Testing
 import SolarCore
 @testable import HorlogeSolaire
 
-/// Un changement de type d’heure garde le design du slot s’il convient, sinon le remplace par le design par défaut du type.
+/// Un changement de type d’heure ne change que le type : le design, le jeu d’aiguilles et les réglages enregistrés restent,
+/// et le slot montre leur résolution.
 @MainActor
 struct ClockSlotStoreTimeTypeDesignTests {
 
@@ -21,52 +22,57 @@ struct ClockSlotStoreTimeTypeDesignTests {
         return defaults
     }
 
-    @Test func aDesignThatSupportsTheNewTypeIsKept() throws {
+    @Test func changingTheTypeNeverChangesTheChoicesOfTheSlot() throws {
+        let store = ClockSlotStore(defaults: makeDefaults())
+        let designSet = store.setDesign("noon00", id: "slot01")
+        let handsSet = store.setHands("long", id: "slot01")
+        #expect(designSet && handsSet)
+
+        let applied = store.setTimeType(.latin, id: "slot01")
+
+        #expect(applied)
+        let slot = try #require(store.list.slot(id: "slot01"))
+        #expect(slot.timeType == .latin)
+        #expect(slot.designID == "noon00", "le choix enregistré reste")
+        #expect(slot.handsID == "long")
+        #expect(slot.shownDesignID == "classiclatin00", "ce que le slot montre")
+    }
+
+    @Test func theChoiceComesBackWithATypeThatAllowsIt() throws {
         let store = ClockSlotStore(defaults: makeDefaults())
         let designSet = store.setDesign("noon00", id: "slot01")
         #expect(designSet)
+        _ = store.setTimeType(.latin, id: "slot01")
 
-        let change = store.changeTimeType(.legal, id: "slot01")
+        _ = store.setTimeType(.legal, id: "slot01")
 
-        #expect(change == ClockSlotStore.TimeTypeChange(applied: true, replacement: nil))
         let slot = try #require(store.list.slot(id: "slot01"))
-        #expect(slot.timeType == .legal)
-        #expect(slot.designID == "noon00")
+        #expect(slot.shownDesignID == "noon00")
     }
 
-    @Test func aDesignThatCannotShowTheNewTypeIsReplacedInTheSameWrite() throws {
+    @Test func aDarkDesignKeepsItsToneInTheOtherHourSystem() throws {
+        let store = ClockSlotStore(defaults: makeDefaults())
+        let designSet = store.setDesign("classic01", id: "slot01")
+        #expect(designSet)
+
+        _ = store.setTimeType(.latin, id: "slot01")
+
+        let slot = try #require(store.list.slot(id: "slot01"))
+        #expect(slot.designID == "classic01")
+        #expect(slot.shownDesignID == "classiclatin01")
+    }
+
+    @Test func theChoicesSurviveARestart() throws {
         let defaults = makeDefaults()
         let store = ClockSlotStore(defaults: defaults)
         let designSet = store.setDesign("noon00", id: "slot01")
         #expect(designSet)
-
-        let change = store.changeTimeType(.latin, id: "slot01")
-
-        let expected = ClockSlotStore.DesignReplacement(from: "noon00", to: "classiclatin00")
-        #expect(change == ClockSlotStore.TimeTypeChange(applied: true, replacement: expected))
-        let slot = try #require(store.list.slot(id: "slot01"))
-        #expect(slot.timeType == .latin)
-        #expect(slot.designID == "classiclatin00")
+        _ = store.setTimeType(.latin, id: "slot01")
 
         let reloaded = try #require(ClockSlotStore(defaults: defaults).list.slot(id: "slot01"))
-        #expect(reloaded.timeType == .latin, "relu au lancement suivant")
-        #expect(reloaded.designID == "classiclatin00", "le type et le design sont écrits ensemble")
-    }
 
-    @Test func theShownCycleOfTheSlotCounts() throws {
-        let defaults = makeDefaults()
-        let store = ClockSlotStore(defaults: defaults)
-        let designSet = store.setDesign("noon00", id: "slot01")
-        #expect(designSet)
-        let before = try #require(store.list.slot(id: "slot01"))
-        defaults.set(24, forKey: DialLook.key(PrefKey.cycleHours, for: before))
-
-        let change = store.changeTimeType(.legal, id: "slot01")
-
-        #expect(change == ClockSlotStore.TimeTypeChange(applied: true, replacement: nil),
-                "Noon montre 12 h : il convient à l’heure légale, quel que soit le tour enregistré")
-        #expect(store.list.slot(id: "slot01")?.designID == "noon00")
-        #expect(defaults.integer(forKey: DialLook.key(PrefKey.cycleHours, for: before)) == 24, "le choix enregistré est intact")
+        #expect(reloaded.timeType == .latin)
+        #expect(reloaded.designID == "noon00")
     }
 
     @Test func theSettingsOfTheSlotAreUntouched() {
@@ -80,7 +86,7 @@ struct ClockSlotStoreTimeTypeDesignTests {
         let designSet = store.setDesign("noon00", id: "slot01")
         #expect(designSet)
 
-        _ = store.changeTimeType(.latin, id: "slot01")
+        _ = store.setTimeType(.latin, id: "slot01")
 
         #expect(SlotSettingsKeys.snapshot(suffix: "slot01", defaults: defaults) == sample)
     }
@@ -88,10 +94,8 @@ struct ClockSlotStoreTimeTypeDesignTests {
     @Test func theDisplayedSlotDoesNotChange() {
         let store = ClockSlotStore(defaults: makeDefaults())
         let shown = store.currentID
-        let designSet = store.setDesign("noon00", id: shown)
-        #expect(designSet)
 
-        _ = store.changeTimeType(.latin, id: shown)
+        _ = store.setTimeType(.latin, id: shown)
 
         #expect(store.currentID == shown)
     }
@@ -101,21 +105,10 @@ struct ClockSlotStoreTimeTypeDesignTests {
         let store = ClockSlotStore(defaults: defaults)
         let before = store.list
 
-        let change = store.changeTimeType(.latin, id: "nope")
+        let applied = store.setTimeType(.latin, id: "nope")
 
-        #expect(change == ClockSlotStore.TimeTypeChange(applied: false, replacement: nil))
+        #expect(!applied)
         #expect(store.list == before)
         #expect(defaults.data(forKey: ClockSlotStorage.listKey) == nil, "rien n’est écrit")
-    }
-
-    @Test func setTimeTypeStillReportsOnlyWhetherItApplied() {
-        let store = ClockSlotStore(defaults: makeDefaults())
-        let designSet = store.setDesign("noon00", id: "slot01")
-        #expect(designSet)
-        let applied = store.setTimeType(.latin, id: "slot01")
-        let unknown = store.setTimeType(.latin, id: "nope")
-        #expect(applied)
-        #expect(!unknown)
-        #expect(store.list.slot(id: "slot01")?.designID == "classiclatin00", "le remplacement a aussi lieu par cette voie")
     }
 }

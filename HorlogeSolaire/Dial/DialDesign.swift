@@ -121,21 +121,16 @@ nonisolated enum DialDesignCatalog {
         return DialResolution(designID: id, cycleHours: shown)
     }
 
-    /// Le design à mettre à la place de `designID` quand le slot passe à ce type d’heure (au tour de cadran qu’il a) :
-    /// nil si le design sait l’afficher, sinon le design par défaut de ce type. Un identifiant inconnu se résout au design
-    /// par défaut : il est gardé tel quel s’il convient.
-    static func replacementID(for designID: String, timeType: TimeType, cycleHours: CycleHours) -> String? {
-        if design(id: designID).capabilities.supports(timeType, cycleHours: cycleHours) { return nil }
-        let relative = effectiveID(for: designID, timeType: timeType)
-        if relative != designID, design(id: relative).capabilities.supports(timeType, cycleHours: cycleHours) {
-            return relative
-        }
-        let replacement = defaultDesignID(for: timeType, cycleHours: cycleHours)
-        return replacement == designID ? nil : replacement
-    }
-
     /// Les identifiants des designs qui savent afficher ce type d’heure sur ce tour de cadran, dans l’ordre du catalogue.
     static func designIDs(supporting timeType: TimeType, cycleHours: CycleHours) -> [String] {
         designs.filter { $0.capabilities.supports(timeType, cycleHours: cycleHours) }.map { $0.id }
+    }
+}
+
+nonisolated extension ClockSlot {
+    /// Le design que montre le slot : son design enregistré, ou celui qui le remplace quand il ne sait pas afficher son type
+    /// d’heure (`DialDesignCatalog.effectiveID`). Le design enregistré (`designID`) n’est jamais modifié.
+    var shownDesignID: String {
+        DialDesignCatalog.effectiveID(for: designID, timeType: timeType)
     }
 }

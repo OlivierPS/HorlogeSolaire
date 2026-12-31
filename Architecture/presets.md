@@ -43,7 +43,6 @@ Les champs suivent les sections du panneau Look (Dial, Day and night, Sky ring, 
 | `dial.hours` | `look.cycleHours` | 12, 24 |
 | `dial.zeroPosition` | `look.zeroPosition` | `top`, `right`, `bottom`, `left`, `switching` |
 | `dial.numberOfHands` | `look.twoHands` | 1 ou 2 (2 donne vrai) |
-| `dial.handsStyle` | `clock.handStyle` | `dauphine`, `breguet` |
 | `dial.background` | `look.dialBackground` | `light`, `dark` |
 | `dayAndNight.indicator` | `sky.dayNight` | `background`, `symbol`, `off` |
 | `dayAndNight.nightStartsAt` | `night.startsAt` | `sunriseSunset`, `civil`, `nautical`, `astronomical` |

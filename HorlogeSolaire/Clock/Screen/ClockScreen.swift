@@ -262,7 +262,7 @@ struct ClockScreen: View {
         let condition = SkyConditionCalculator.condition(for: state, input: input)
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
         // Trotteuse : seulement sur l’heure légale ; figée seulement si l’heure est fixée à la main.
-        let capabilities = DialDesignCatalog.design(id: slot.designID).capabilities
+        let capabilities = DialDesignCatalog.design(id: slot.shownDesignID).capabilities
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand && capabilities.hasSecondHand
             ? ((timeExploration?.timeFixed ?? false) ? .frozen : .live(date))
             : .hidden
@@ -317,7 +317,7 @@ struct ClockScreen: View {
                                 onEndTimeExploration: endTimeExploration) {
                         DialArea(state: state, ring: ring, secondHand: secondHand,
                                  dayOfMonth: dayOfMonth, weekday: weekday,
-                                 look: look, designID: slot.designID, handsID: slot.handsID,
+                                 look: look, designID: slot.shownDesignID, handsID: slot.handsID,
                                  slotID: slot.id, slotTitle: slot.displayTitle,
                                  dialOpacity: dialOpacity, slideEdge: slideEdge,
                                  controlsShown: controlsShown, openPanels: openPanels,

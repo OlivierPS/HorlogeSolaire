@@ -115,31 +115,6 @@ struct DialDesignCatalogTests {
         }
     }
 
-    @Test func aDesignThatSupportsTheNewTypeIsNeverReplaced() {
-        for design in DialDesignCatalog.designs {
-            for type in TimeType.allCases {
-                for cycle in CycleHours.allCases where design.capabilities.supports(type, cycleHours: cycle) {
-                    #expect(DialDesignCatalog.replacementID(for: design.id, timeType: type, cycleHours: cycle) == nil,
-                            "\(design.id), \(type), \(cycle)")
-                }
-            }
-        }
-    }
-
-    @Test func aDesignThatCannotShowTheNewTypeGivesWayToTheDefaultDesign() {
-        #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
-        #expect(DialDesignCatalog.replacementID(for: "classic00", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
-        #expect(DialDesignCatalog.replacementID(for: "classic01", timeType: .latin, cycleHours: .twentyFour) == "classiclatin01")
-        #expect(DialDesignCatalog.replacementID(for: "classiclatin01", timeType: .legal, cycleHours: .twelve) == "classic01")
-        #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .legal, cycleHours: .twentyFour) == "classic00")
-        #expect(DialDesignCatalog.replacementID(for: "noon00", timeType: .trueSolar, cycleHours: .twelve) == nil)
-    }
-
-    @Test func anUnknownDesignIsKeptWhenTheDefaultDesignSuitsTheNewType() {
-        #expect(DialDesignCatalog.replacementID(for: "futur99", timeType: .legal, cycleHours: .twelve) == nil)
-        #expect(DialDesignCatalog.replacementID(for: "futur99", timeType: .latin, cycleHours: .twelve) == "classiclatin00")
-    }
-
     @Test func designChoicesFollowTheCatalogOrder() {
         for type in TimeType.allCases {
             for cycle in CycleHours.allCases {

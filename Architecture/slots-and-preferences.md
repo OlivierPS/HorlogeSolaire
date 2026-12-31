@@ -26,7 +26,6 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 
 | Base de clé | Champ | Défaut |
 | --- | --- | --- |
-| `clock.handStyle` | `DialLook.handStyle` | `.dauphine` |
 | `look.dialBackground` | `DialLook.dialBackground` | `.light` |
 | `sky.dayNight` | `DialLook.dayNight` | `.symbol` |
 | `look.cycleHours` | `DialLook.cycleHours` | `.twelve` |

@@ -22,6 +22,16 @@
       },
       "shouldTranslate" : false
     },
+    "%@ can’t show %@. Your choice is kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ can’t show %2$@. Your choice is kept."
+          }
+        }
+      }
+    },
     "%@ copy" : {
       "localizations" : {
         "fr" : {
@@ -1647,6 +1657,16 @@
         }
       }
     },
+    "Showing %@ because %@ can’t show this time type." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Showing %1$@ because %2$@ can’t show this time type."
+          }
+        }
+      }
+    },
     "Sky condition" : {
       "localizations" : {
         "fr" : {
@@ -1888,6 +1908,7 @@
       }
     },
     "The design changed to %@ because %@ can’t show this time type." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
