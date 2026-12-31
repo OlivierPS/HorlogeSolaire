@@ -94,9 +94,12 @@ private struct LookEditor: View {
         DialDesignCatalog.design(id: slot.designID).capabilities.hasNightVariant
     }
 
-    /// Les designs qui savent afficher le type d’heure et le tour de cadran du slot.
-    private var designChoices: [String] {
-        DialDesignCatalog.designIDs(supporting: timeType, cycleHours: cycleHours)
+    /// Tous les designs du catalogue, dans l’ordre du catalogue. Ceux qui ne savent pas afficher le type d’heure
+    /// et le tour de cadran du slot sont estompés, pas retirés : on voit ce qui existe.
+    private var designChoices: [String] { DialDesignCatalog.designs.map { $0.id } }
+
+    private func designIsAvailable(_ id: String) -> Bool {
+        DialDesignCatalog.design(id: id).capabilities.supports(timeType, cycleHours: cycleHours)
     }
 
     /// Le design que montre le sélecteur : celui du slot, ou le design par défaut si son identifiant est inconnu.
@@ -198,7 +201,9 @@ private struct LookEditor: View {
 
     private var dialSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title }
+            pickerRow("Hours", selection: $cycleHours, options: CycleHours.allCases) { $0.title } isEnabled: {
+                design.capabilities.cycles.contains($0)
+            }
             if timeType.allowsZeroPositionChoice(cycleHours: cycleHours) {
                 pickerRow("Zero position", selection: shownZeroPosition,
                           options: zeroChoices) { $0.title }
@@ -208,18 +213,20 @@ private struct LookEditor: View {
                     $0 ? "Two" : "One"
                 }
             }
-            if timeType == .legal {
+            if timeType == .legal && design.capabilities.hasSecondHand {
                 SecondHandSettings(slot: slot)
             }
             pickerRow("Design", selection: designSelection, options: designChoices) {
                 DialDesignCatalog.design(id: $0).title
+            } isEnabled: {
+                designIsAvailable($0)
             }
             if handChoices.count > 1 {
                 pickerRowCore("Hands style", selection: handsSelection, options: handChoices) { id in
                     design.handSets.first { $0.id == id }.map { Text($0.title) } ?? Text(verbatim: id)
                 }
             }
-            if !timeType.isLatin {
+            if !timeType.isLatin && design.capabilities.hasDateWindows {
                 DialDateSettings(slot: slot)
             }
         }
