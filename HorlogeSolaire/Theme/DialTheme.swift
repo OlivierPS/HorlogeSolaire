@@ -14,7 +14,7 @@ enum DialBackground: String, CaseIterable {
 
 /// Fenêtre du quantième : un disque vu par une découpe, sans bord. L’ombre de la découpe
 /// (lumière en haut à gauche) et un filet éclairé en bas et à droite suggèrent la profondeur.
-struct DateWindowStyle {
+nonisolated struct DateWindowStyle {
     let disc: Color
     let shadow: Color
     let shadowAlpha: Double

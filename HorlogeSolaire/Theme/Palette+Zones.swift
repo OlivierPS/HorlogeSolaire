@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-extension Palette {
+nonisolated extension Palette {
     static func zoneColor(_ zone: SkyZone) -> Color {
         switch zone {
         case .night: zoneNight

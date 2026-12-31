@@ -373,7 +373,7 @@ nonisolated struct ClassicDesign: DialDesign {
     }
 }
 
-private extension SRGBColor {
+private nonisolated extension SRGBColor {
     static func mix(_ a: SRGBColor, _ b: SRGBColor, _ t: Double) -> SRGBColor {
         SRGBColor(red: a.red + t * (b.red - a.red),
                   green: a.green + t * (b.green - a.green),

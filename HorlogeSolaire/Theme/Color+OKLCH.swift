@@ -9,7 +9,7 @@
 import SwiftUI
 import SolarCore
 
-extension Color {
+nonisolated extension Color {
     /// Couleur OKLCH (L entre 0 et 1, hue en degrés). Hors gamut sRGB, la chroma est réduite.
     static func oklch(_ lightness: Double, _ chroma: Double, _ hue: Double,
                       opacity: Double = 1) -> Color {

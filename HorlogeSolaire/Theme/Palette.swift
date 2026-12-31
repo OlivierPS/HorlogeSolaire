@@ -9,14 +9,14 @@
 import SwiftUI
 import SolarCore
 
-extension Color {
+nonisolated extension Color {
     init(srgb rgb: SRGBColor, opacity: Double = 1) {
         self.init(.sRGB, red: rgb.red, green: rgb.green, blue: rgb.blue, opacity: opacity)
     }
 }
 
 /// Jeu de couleurs d'un couple d'aiguilles (facettes claire et sombre) et de son pivot.
-struct HandColors {
+nonisolated struct HandColors {
     let hourLight: Color
     let hourDark: Color
     let minuteLight: Color
@@ -25,13 +25,13 @@ struct HandColors {
     let pivot: Color
 }
 
-enum Palette {
+nonisolated enum Palette {
     // Interface
     static let pageBackgroundDefault = Color.oklch(0.195, 0.022, 258)
     static let pageBlack = Color.oklch(0, 0, 0)
     /// Fond de l’app : gris-bleu très sombre, ou noir franc si « Black background » est activé.
     /// Lu à chaque rendu ; l’écran principal observe le réglage et redessine ses sous-vues.
-    static var pageBackground: Color {
+    @MainActor static var pageBackground: Color {
         UserDefaults.standard.bool(forKey: PrefKey.blackBackground) ? pageBlack : pageBackgroundDefault
     }
     static let ivory = Color.oklch(0.948, 0.019, 83)
