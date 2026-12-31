@@ -85,7 +85,7 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
-- En-têtes de fichier erronés ou dupliqués : `SkyTransition.swift` (dit `SkyTransitions.swift`), `RingVisibility.swift` (dit `SkyRingConfig.swift`, et contient `RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`), `PlaceMemory.swift` (en-tête répété deux fois) ; à vérifier : `SwitchingZeroTests.swift`.
+- `RingVisibility.swift` contient trois types (`RingVisibility`, `RingTransitionDuration` et `SkyRingConfig`) : à répartir avec l’organisation de SolarCore ci-dessous.
 - Organisation de SolarCore : ranger `SkyRingConfig`, `TwilightLimit`, `SkyTransition` et `SkyRingCalculator+Config` (à la racine de `Sources/SolarCore`) dans `Model` ou `Calculation`.
 - Commentaire périmé : `PrefDefault` (« futurs réglages »).
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.

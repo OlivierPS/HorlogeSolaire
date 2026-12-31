@@ -1,5 +1,5 @@
 //
-//  SkyTransitions.swift
+//  SkyTransition.swift
 //  SolarCore
 //
 //  Created by Olivier Spinnler on 26.12.2026.

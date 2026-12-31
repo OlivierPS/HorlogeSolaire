@@ -5,12 +5,6 @@
 //  Created by Olivier Spinnler on 23.12.2026.
 //
 
-
-//
-//  WeekdayTests.swift
-//  SolarCore
-//
-
 import Foundation
 import Testing
 @testable import SolarCore
