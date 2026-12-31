@@ -85,9 +85,6 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 
 Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
-- Commentaire périmé : `PrefDefault` (« futurs réglages »).
-- Constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`) : à confirmer par `grep`, puis à retirer.
-- `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
 - Catalogue de chaînes : retirer les clés devenues obsolètes du lieu par slot (« Back to home location », « Slot name », « Exploration: the clock shows this place in real time. Home location is unchanged. »).
 - `PlaceEntryZone.swift` est long (résultats, offre de ville, actions) : envisager de sortir la logique de l’offre et des résultats dans un type testable.
@@ -100,7 +97,7 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 
 ## 6. Performance
 
-Chaque seconde, `ClockScreen` recalcule état, anneau, bande et condition du ciel (les détails seulement quand Details est ouvert) ; chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Le coût mesuré reste à établir (Instruments), dans son propre chantier, avant toute optimisation. Les `DateFormatter` créés chaque seconde (heure légale, ligne de date) en font partie ; `ClockTimeText.text` (SolarCore) est maintenant le point d’entrée unique de l’heure légale. Le second `ClockCalculator.state` de l’heure solaire (cadran légal, option active) est à mesurer aussi.
+Chaque seconde, `ClockScreen` recalcule état, anneau, bande et condition du ciel (les détails seulement quand Details est ouvert) ; chaque changement de `UserDefaults` relit les réglages du slot affiché (`reloadOptions()`). Le coût mesuré reste à établir (Instruments), dans son propre chantier, avant toute optimisation. Les `DateFormatter` créés chaque seconde (heure légale, ligne de date) en font partie ; `ClockTimeText.text` (SolarCore) est maintenant le point d’entrée unique de l’heure légale. Le second `ClockCalculator.state` de l’heure solaire (cadran légal, option active) est à mesurer aussi. `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque modification du magasin : à mesurer ; une copie non observée du dernier slot affiché l’éviterait.
 
 ## 7. Évolutions notées
 
