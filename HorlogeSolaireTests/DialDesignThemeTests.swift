@@ -16,11 +16,11 @@ struct DialDesignThemeTests {
     private static let indicators: [DayNightStyle] = [.off, .symbol, .background]
     private static let phases: [Bool?] = [true, false, nil]
 
-    private func isDark(_ theme: DialTheme) -> Bool { theme.tickHour == DialTheme.dark.tickHour }
+    private func isDark(_ theme: ClassicLook) -> Bool { theme.tickHour == ClassicLook.dark.tickHour }
 
     @Test func theTwoThemesAreDistinguishable() {
-        #expect(DialTheme.light.tickHour != DialTheme.dark.tickHour)
-        #expect(DialTheme.light.secondHand != DialTheme.dark.secondHand)
+        #expect(ClassicLook.light.tickHour != ClassicLook.dark.tickHour)
+        #expect(ClassicLook.light.secondHand != ClassicLook.dark.secondHand)
     }
 
     @Test func theVariantIsNightOnlyWithTheBackgroundIndicatorAfterSunset() {
@@ -47,11 +47,11 @@ struct DialDesignThemeTests {
 
     @Test func theSecondHandFollowsTheThemeOfTheVariant() {
         let light = ClassicDesign(style: .light)
-        #expect(light.secondHandColor(variant: .day) == DialTheme.light.secondHand)
-        #expect(light.secondHandColor(variant: .night) == DialTheme.dark.secondHand)
+        #expect(light.secondHandColor(variant: .day) == ClassicLook.light.secondHand)
+        #expect(light.secondHandColor(variant: .night) == ClassicLook.dark.secondHand)
         let dark = ClassicDesign(style: .dark)
-        #expect(dark.secondHandColor(variant: .day) == DialTheme.dark.secondHand)
-        #expect(dark.secondHandColor(variant: .night) == DialTheme.dark.secondHand)
+        #expect(dark.secondHandColor(variant: .day) == ClassicLook.dark.secondHand)
+        #expect(dark.secondHandColor(variant: .night) == ClassicLook.dark.secondHand)
     }
 
     @Test func classicDesignsOfNormalHoursKeepTheirSecondHandAndDateWindows() {

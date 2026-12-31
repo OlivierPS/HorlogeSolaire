@@ -44,7 +44,7 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | `HorlogeSolaire/Place`                                    | Lieux : catalogue de villes (`CityCatalog`), recherche (`CitySearchView`), zone de saisie (`PlaceEntryZone`, `PlaceDraft`), lieux mémorisés (`PlaceStore`), destinations (`PlaceShortcuts`), feuille de saisie (`OtherPlaceSheet`), renommage (`RenamePlaceView`), localisation (`LocationFetcher`) ; voir [Les lieux](Architecture/places.md) |
 | `HorlogeSolaire/Dial`                                     | Dessin du cadran (`DialView`, `DialRenderModel`), designs (`DialDesign`, `DialDesignCatalog`, `ClassicDesign`), aiguilles, trotteuse, graduations |
 | `HorlogeSolaire/Settings`                                 | Préférences et slots : clés (`PrefKey`, `DisplayKey`), `DialLook`, `DialDisplay`, inventaire des réglages d’un slot (`SlotSettingsKeys`), magasin (`ClockSlotStore`), préréglages (`SlotPreset`, `SlotPresetCatalog`) |
-| `HorlogeSolaire/Theme`                                    | `Palette`, `DialTheme`, couleurs OKLCH                       |
+| `HorlogeSolaire/Theme`                                    | `Palette`, `ClassicLook`, couleurs OKLCH                       |
 | `HorlogeSolaireTests`                                     | Tests de l’app (Swift Testing) et instantanés                |
 | `Tools/make_cities.py`                                    | Fabrique le JSON des villes (GeoNames)                       |
 | `Tools/count_lines.py`                                    | Donne un décompte des lignes de code, de commentaires, etc.  |
