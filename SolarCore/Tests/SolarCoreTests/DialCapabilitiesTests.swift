@@ -44,6 +44,20 @@ import Testing
         #expect(day != night)
     }
 
+    @Test func aDesignHasASecondHandAndDateWindowsByDefault() {
+        let capabilities = DialCapabilities()
+        #expect(capabilities.hasSecondHand)
+        #expect(capabilities.hasDateWindows)
+    }
+
+    @Test func secondHandAndDateWindowsAreDeclaredIndependently() {
+        let bare = DialCapabilities(hasSecondHand: false, hasDateWindows: false)
+        #expect(!bare.hasSecondHand)
+        #expect(!bare.hasDateWindows)
+        #expect(bare != DialCapabilities())
+        #expect(DialCapabilities(hasSecondHand: false) != DialCapabilities(hasDateWindows: false))
+    }
+
     @Test func declarationsWithTheSameContentAreEqual() {
         #expect(DialCapabilities(timeTypes: [.legal]) == DialCapabilities(timeTypes: [.legal]))
         #expect(DialCapabilities(timeTypes: [.legal]) != DialCapabilities(timeTypes: [.latin]))

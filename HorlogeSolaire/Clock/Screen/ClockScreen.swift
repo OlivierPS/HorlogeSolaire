@@ -262,7 +262,8 @@ struct ClockScreen: View {
         let condition = SkyConditionCalculator.condition(for: state, input: input)
         let shownCondition: SkyCondition? = condition.flatMap { $0 == .day || $0 == .night ? nil : $0 }
         // Trotteuse : seulement sur l’heure légale ; figée seulement si l’heure est fixée à la main.
-        let secondHand: SecondHandMode = state.isLegalTime && showSecondHand
+        let capabilities = DialDesignCatalog.design(id: slot.designID).capabilities
+        let secondHand: SecondHandMode = state.isLegalTime && showSecondHand && capabilities.hasSecondHand
             ? ((timeExploration?.timeFixed ?? false) ? .frozen : .live(date))
             : .hidden
         // Hors exploration, l’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
@@ -289,7 +290,7 @@ struct ClockScreen: View {
             : nil
         // Fenêtres du quantième et du jour : cadrans non latins. Ligne de date sous le cadran : tous les types
         // d’heure, dans le format choisi (réglage « Date » de Additional information), pour le jour de l’échelle affichée.
-        let dateInDial = !timeType.isLatin
+        let dateInDial = !timeType.isLatin && capabilities.hasDateWindows
         let dayOfMonth: Int? = dateInDial && showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
         let weekday: Int? = dateInDial && showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
         let dateLine: String? = options.dateLine == .off ? nil

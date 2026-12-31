@@ -24,8 +24,8 @@ nonisolated protocol DialDesign: Sendable {
     var capabilities: DialCapabilities { get }
     /// Les jeux d’aiguilles du design, dans l’ordre du menu ; le premier est celui par défaut.
     var handSets: [DialHandSet] { get }
-    /// Le thème de couleurs pour l’indicateur jour/nuit choisi et la phase du jour (nil : sans latitude, jour supposé).
-    func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme
+    /// La couleur de la trotteuse pour la variante dessinée (lue seulement si `capabilities.hasSecondHand`).
+    func secondHandColor(variant: DialVariant) -> Color
     func draw(into context: inout GraphicsContext, model: DialRenderModel)
 }
 

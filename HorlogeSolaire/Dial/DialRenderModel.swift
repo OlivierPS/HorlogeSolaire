@@ -15,9 +15,10 @@ nonisolated struct DialRenderModel {
     let state: ClockState
     let ring: SkyRing
     let dayNight: DayNightStyle
-    /// Phase jour/nuit à afficher ; nil sans latitude (le jour est alors supposé, sans teinte).
+    /// Phase jour/nuit à afficher ; nil sans latitude (le jour est alors supposé).
     let isDaytime: Bool?
-    let theme: DialTheme
+    /// La variante à dessiner (voir `DialVariant.resolve`). Un design sans variante nuit dessine la même chose.
+    let variant: DialVariant
     let dayOfMonth: Int?
     let weekday: Int?
     /// Le jeu d’aiguilles demandé (`ClockSlot.handsID`) ; nil ou inconnu : celui du design.

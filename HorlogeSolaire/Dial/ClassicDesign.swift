@@ -32,24 +32,27 @@ nonisolated struct ClassicDesign: DialDesign {
     /// Le clair a une variante nuit (le thème sombre) ; le foncé n’en a pas.
     var capabilities: DialCapabilities { DialCapabilities(hasNightVariant: style == .light) }
 
-    /// Clair : le thème clair, et le sombre la nuit avec l’indicateur « Background ». Foncé : toujours le sombre.
-    /// Sans latitude (`isDaytime == nil`), le jour est supposé.
-    func theme(dayNight: DayNightStyle, isDaytime: Bool?) -> DialTheme {
-        switch style {
-        case .light: dayNight == .background && isDaytime == false ? .dark : .light
-        case .dark: .dark
+    /// Clair : le thème clair le jour, et le sombre la nuit (sa variante nuit). Foncé : toujours le sombre.
+    func theme(variant: DialVariant) -> DialTheme {
+        switch (style, variant) {
+        case (.light, .day): .light
+        default: .dark
         }
     }
 
+    func secondHandColor(variant: DialVariant) -> Color { theme(variant: variant).secondHand }
+
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
-        Self.paint(into: &context, model: model, handsID: resolvedHandsID(model.handsID))
+        Self.paint(into: &context, model: model, handsID: resolvedHandsID(model.handsID),
+                   theme: theme(variant: model.variant))
     }
 
     static let roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 
-    static func paint(into context: inout GraphicsContext, model: DialRenderModel, handsID: String) {
+    static func paint(into context: inout GraphicsContext, model: DialRenderModel, handsID: String,
+                      theme: DialTheme) {
         let state = model.state, ring = model.ring, dayNight = model.dayNight
-        let isDaytime = model.isDaytime, theme = model.theme
+        let isDaytime = model.isDaytime
         let dayOfMonth = model.dayOfMonth, weekday = model.weekday
         // Les jeux d’aiguilles du design Classic : leur `rawValue` est le `handsID` (déjà résolu par `draw`).
         let handStyle = HandStyle(rawValue: handsID) ?? .dauphine

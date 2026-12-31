@@ -16,14 +16,22 @@ public struct DialCapabilities: Sendable, Equatable {
     /// Le design a une variante nuit, affichée avec l’indicateur « Background » quand c’est la nuit.
     /// Sans elle, le design reste sur sa variante de jour, sans aucune modification.
     public let hasNightVariant: Bool
+    /// Le design dessine une trotteuse (cadran légal). Sans elle, les réglages de trotteuse n’ont pas lieu d’être.
+    public let hasSecondHand: Bool
+    /// Le design dessine les fenêtres du quantième et du jour de la semaine.
+    public let hasDateWindows: Bool
 
-    /// Par défaut : tous les types d’heure et les deux tours, sans variante nuit.
+    /// Par défaut : tous les types d’heure et les deux tours, sans variante nuit, avec trotteuse et fenêtres de date.
     public init(timeTypes: Set<TimeType> = Set(TimeType.allCases),
                 cycles: Set<CycleHours> = Set(CycleHours.allCases),
-                hasNightVariant: Bool = false) {
+                hasNightVariant: Bool = false,
+                hasSecondHand: Bool = true,
+                hasDateWindows: Bool = true) {
         self.timeTypes = timeTypes
         self.cycles = cycles
         self.hasNightVariant = hasNightVariant
+        self.hasSecondHand = hasSecondHand
+        self.hasDateWindows = hasDateWindows
     }
 
     /// Vrai si le design sait afficher ce type d’heure sur ce tour de cadran.

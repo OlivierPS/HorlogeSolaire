@@ -29,13 +29,14 @@ struct DialView: View {
     var body: some View {
         let isDaytime = phase?.isDay ?? state.isDaytime
         let design = DialDesignCatalog.design(id: designID)
-        // Le design résout le thème une seule fois : le dessin et la trotteuse (acier bleui) le partagent.
+        // La variante (jour ou nuit) est décidée ici, une seule fois ; chaque design en tire ses couleurs.
+        let variant = DialVariant.resolve(dayNight: dayNight, isDaytime: isDaytime)
         let model = DialRenderModel(
             state: state, ring: ring, dayNight: dayNight, isDaytime: isDaytime,
-            theme: design.theme(dayNight: dayNight, isDaytime: isDaytime),
+            variant: variant,
             dayOfMonth: dayOfMonth, weekday: weekday, handsID: handsID,
             tickMetrics: tickMetrics, separators: differentiateWithoutColor)
-        let theme = model.theme
+        let secondHandColor = design.secondHandColor(variant: variant)
         ZStack {
             Canvas { context, size in
                 let scale = min(size.width, size.height) / 400
@@ -45,8 +46,8 @@ struct DialView: View {
             }
             switch secondHand {
             case .hidden: EmptyView()
-            case .frozen: SecondHandView(date: nil, color: theme.secondHand)
-            case let .live(date): SecondHandView(date: date, color: theme.secondHand)
+            case .frozen: SecondHandView(date: nil, color: secondHandColor)
+            case let .live(date): SecondHandView(date: date, color: secondHandColor)
             }
         }
         .aspectRatio(1, contentMode: .fit)

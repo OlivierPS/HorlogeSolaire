@@ -10,36 +10,54 @@ import Testing
 import SolarCore
 @testable import HorlogeSolaire
 
-/// Quel thème chaque design choisit, selon l’indicateur jour/nuit et la phase du jour.
+/// La variante que décide le moteur, et les couleurs que Classic en tire.
 @MainActor
 struct DialDesignThemeTests {
-    private static let indicators: [DayNightStyle] = [.symbol, .background]
+    private static let indicators: [DayNightStyle] = [.off, .symbol, .background]
     private static let phases: [Bool?] = [true, false, nil]
 
     private func isDark(_ theme: DialTheme) -> Bool { theme.tickHour == DialTheme.dark.tickHour }
 
     @Test func theTwoThemesAreDistinguishable() {
         #expect(DialTheme.light.tickHour != DialTheme.dark.tickHour)
+        #expect(DialTheme.light.secondHand != DialTheme.dark.secondHand)
     }
 
-    @Test func classic00IsLightExceptAtNightWithTheBackgroundIndicator() {
-        let design = DialDesignCatalog.design(id: "classic00")
+    @Test func theVariantIsNightOnlyWithTheBackgroundIndicatorAfterSunset() {
         for indicator in Self.indicators {
             for phase in Self.phases {
-                let theme = design.theme(dayNight: indicator, isDaytime: phase)
-                let expectsDark = indicator == .background && phase == false
-                #expect(isDark(theme) == expectsDark, "\(indicator), \(String(describing: phase))")
+                let expected: DialVariant = indicator == .background && phase == false ? .night : .day
+                #expect(DialVariant.resolve(dayNight: indicator, isDaytime: phase) == expected,
+                        "\(indicator), \(String(describing: phase))")
             }
         }
     }
 
+    @Test func classic00IsLightByDayAndDarkByNight() {
+        let design = ClassicDesign(style: .light)
+        #expect(!isDark(design.theme(variant: .day)))
+        #expect(isDark(design.theme(variant: .night)))
+    }
+
     @Test func classic01IsAlwaysDark() {
-        let design = DialDesignCatalog.design(id: "classic01")
-        for indicator in Self.indicators {
-            for phase in Self.phases {
-                let theme = design.theme(dayNight: indicator, isDaytime: phase)
-                #expect(isDark(theme), "\(indicator), \(String(describing: phase))")
-            }
+        let design = ClassicDesign(style: .dark)
+        #expect(isDark(design.theme(variant: .day)))
+        #expect(isDark(design.theme(variant: .night)))
+    }
+
+    @Test func theSecondHandFollowsTheThemeOfTheVariant() {
+        let light = ClassicDesign(style: .light)
+        #expect(light.secondHandColor(variant: .day) == DialTheme.light.secondHand)
+        #expect(light.secondHandColor(variant: .night) == DialTheme.dark.secondHand)
+        let dark = ClassicDesign(style: .dark)
+        #expect(dark.secondHandColor(variant: .day) == DialTheme.dark.secondHand)
+        #expect(dark.secondHandColor(variant: .night) == DialTheme.dark.secondHand)
+    }
+
+    @Test func classicDesignsKeepTheirSecondHandAndDateWindows() {
+        for design in DialDesignCatalog.designs {
+            #expect(design.capabilities.hasSecondHand, "\(design.id)")
+            #expect(design.capabilities.hasDateWindows, "\(design.id)")
         }
     }
 }

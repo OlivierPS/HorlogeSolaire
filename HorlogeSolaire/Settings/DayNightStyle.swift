@@ -8,7 +8,7 @@
 
 import Foundation
 
-enum DayNightStyle: String, CaseIterable {
+nonisolated enum DayNightStyle: String, CaseIterable {
     case background
     case symbol
     case off
