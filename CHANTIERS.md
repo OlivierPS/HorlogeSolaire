@@ -88,13 +88,11 @@ Points relevés à la lecture du code, sans conséquence fonctionnelle.
 - Commentaire périmé : `PrefDefault` (« futurs réglages »).
 - `TimeType.swift` contient trois extensions de nature différente (entrée du calcul, zéro, aiguilles) : à répartir.
 - Constantes de clés probablement orphelines (`PrefKey.dial`, `PrefKey.skyZonesMigrationDone`, `DisplayKey.showLegalTime`, `DisplayKey.showSecondHand`) : à confirmer par `grep`, puis à retirer.
-- `DialDateText.line(weekday:day:)` n’est plus utilisée (la ligne de date passe par `DateLine`) : à retirer, avec `weekdayName` si rien d’autre ne s’en sert.
 - `ContentView` observe le magasin et recrée `ClockScreen(initialSlot:)` à chaque balayage : une copie non observée du dernier slot affiché l’éviterait.
 - Catalogue de chaînes : retirer les anciennes clés devenues obsolètes (« …too far to be used », « Filled from… », « …Nearest listed city… ») une fois les nouvelles vérifiées.
 - Catalogue de chaînes : retirer les clés devenues obsolètes du lieu par slot (« Back to home location », « Slot name », « Exploration: the clock shows this place in real time. Home location is unchanged. »).
 - `PlaceEntryZone.swift` est long (résultats, offre de ville, actions) : envisager de sortir la logique de l’offre et des résultats dans un type testable.
 - Vocabulaire restant : variables et paramètres `dial` qui contiennent un `TimeType` (aperçus de `Dial/`, tests), et commentaires qui parlent encore de « cadran » pour un type d’heure ou un slot. Un renommage d’identifiant ne change jamais une `rawValue`.
-- `Clock/Texts/Preset+Title.swift` ne contient aucun préréglage de slot : il donne les titres de `Season` et d’`EotPointKind` (presets de dates d’Explore). À renommer (par exemple `ExplorationPresets+Title.swift`).
 
 ## 5. Tests et intégration continue
 

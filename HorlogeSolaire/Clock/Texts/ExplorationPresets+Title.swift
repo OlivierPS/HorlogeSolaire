@@ -1,5 +1,5 @@
 //
-//  Preset+Title.swift
+//  ExplorationPresets+Title.swift
 //  HorlogeSolaire
 //
 //  Created by Olivier Spinnler on 16.12.2026.
