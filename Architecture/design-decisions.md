@@ -72,3 +72,13 @@
 - **Moins de lignes plutôt que du défilement.** Une liste tronquée donne tout de suite l’essentiel ; une liste qui défile cache ce qu’elle contient et demande un geste. Les lignes sont classées par importance (midi solaire, écart, hauteur, lever et coucher, jour et nuit, heures latines) et le panneau montre les premières qui tiennent. Le plafond de hauteur (45 % de l’écran) ne dépend que de la géométrie, jamais de l’onglet ni de l’état : le résultat est déterministe.
 - **Details se referme avec l’exploration, dans les deux sens.** Le panneau fait partie de l’exploration : à la fin d’une exploration il se referme, et au début d’une exploration aussi, puisque le ⓘ n’ouvre plus le même panneau. Un nouveau toucher du ⓘ le rouvre dans le bon mode.
 - **Les détails ne se calculent que si Details est ouvert.** `TimeDetails` (et `ExplorationDetails`) n’étaient calculés chaque seconde que pour rien quand le panneau était fermé.
+
+## Designs : décisions du 31 décembre 2026
+
+- **Clair et foncé sont deux designs**, non deux variantes d’un même design : `classic00` (clair, avec une variante nuit) et `classic01` (foncé, sans variante nuit). Il en va de même des chiffres (avec ou sans) et des systèmes d’heures (Classic et Classic Latin).
+- **Repli quand la variante nuit manque** : on reste sur la variante de jour, sans aucune modification, comme sur une vraie horloge. L’option « Background » est estompée pour un design sans variante nuit.
+- **Un design à part entière est une famille** : Noon Glass n’est pas un frère de Noon, mais une famille (`noonglass`). Deux designs d’une même famille et d’une même teinte ne peuvent pas afficher le même type d’heure (le frère serait ambigu ; un test le garde).
+- **Repli du type d’heure** : dans la famille, le design de même teinte, puis un autre de la famille ; hors de la famille, le design par défaut du type s’il est de même teinte, sinon le premier design de même teinte qui sait afficher le type, sinon le design par défaut. Noon (noir) donne donc Classic Latin Dark. Le design enregistré dans le slot n’est jamais modifié.
+- **Les variantes sont des données** : métriques, look, jeux d’aiguilles. Un nouveau design ne demande du code que pour un nouvel ordre de dessin. Les outils de réglage copient du code Swift à coller, et le texte collé est la seule source de vérité.
+- **Noon Glass** : verre parfaitement plat et non bombé, sans lunette ; un liseré argent très fin au bord du disque imite la lumière rasante ; le point de midi et les aiguilles gardent le bronze doré de Noon.
+- **Identifiants** (`designID`, `handsID`) : stables à vie, jamais renommés ni réutilisés. Les noms propres des designs (« Noon », « Noon Glass », « Classic Latin ») ne sont pas traduits.
