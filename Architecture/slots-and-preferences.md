@@ -53,7 +53,7 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 | 6 | `secondHand` | Trotteuse (cadran légal ; réglage de la section Dial, sous « Hands style ») |
 | 7 | `dateHidden` | Bit **inversé** : absent = quantième affiché |
 | 8 | `latinNameHidden` | Bit **inversé** : absent = nom de l’heure latine affiché |
-| 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, cadrans non latins) |
+| 9 | `weekday` | Jour de la semaine (fenêtre à gauche du quantième, cadrans non latins) ; ignoré par un design dont le jour suit la date (`DialCapabilities.weekdayFollowsDate`, Sextant) |
 | 10 à 12 | `dateLine` | Format de la ligne de date sous le cadran (`DateLineFormat` : 0 = aucune, 1 à 4 = les quatre formats). Champ numérique de trois bits, hors des options |
 | 13 | `readoutSeconds` | Secondes dans la lecture numérique (`ClockState.readoutText(withSeconds:)`), **pour l’heure légale seulement** : seule l’heure légale est exacte à la seconde, les heures solaires reposent sur des approximations (équation du temps), donc ce réglage n’existe pas pour elles ; il est ignoré si le cadran n’affiche pas l’heure légale. Éteint par défaut |
 | 14 | `legalTimeSeconds` | Secondes dans l’heure légale en texte (la seconde ligne sous la lecture, sous un cadran qui n’est pas légal ; `ClockTimeText`). Indépendant de `readoutSeconds`. Éteint par défaut |

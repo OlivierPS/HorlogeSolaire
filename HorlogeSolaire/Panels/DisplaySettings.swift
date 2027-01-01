@@ -99,26 +99,32 @@ private struct DialDisplayEditor: View {
 /// Absents pour le cadran latin, dont le dessin n’a pas encore de fenêtre de date.
 struct DialDateSettings: View {
     let slot: ClockSlot
+    /// Faux pour un design dont le jour suit la date (`DialCapabilities.weekdayFollowsDate`) : pas de réglage « Weekday ».
+    var offersWeekday = true
 
     var body: some View {
-        DialDateEditor(slot: slot)
+        DialDateEditor(slot: slot, offersWeekday: offersWeekday)
             .id("dialDate.\(slot.id)")
     }
 }
 
 private struct DialDateEditor: View {
     @AppStorage private var options: DialDisplay
+    let offersWeekday: Bool
 
-    init(slot: ClockSlot) {
+    init(slot: ClockSlot, offersWeekday: Bool) {
+        self.offersWeekday = offersWeekday
         _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Date", isOn: $options.dateShown)
-            Toggle("Weekday", isOn: $options.flag(.weekday))
-                .disabled(options.contains(.dateHidden))
-                .padding(.leading, 12)
+            if offersWeekday {
+                Toggle("Weekday", isOn: $options.flag(.weekday))
+                    .disabled(options.contains(.dateHidden))
+                    .padding(.leading, 12)
+            }
         }
     }
 }

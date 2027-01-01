@@ -56,7 +56,8 @@ nonisolated struct SextantDesign: DialDesign {
         hasNightVariant: true,
         hasSecondHand: true,
         hasDateWindows: true,
-        hasNumericSeconds: true)
+        hasNumericSeconds: true,
+        weekdayFollowsDate: true)
 
     let handSets = [DialHandSet(id: "syringe", title: "Syringe")]
 

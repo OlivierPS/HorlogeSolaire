@@ -110,7 +110,7 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var nightRingDimming = 0.5
     var ringSeparatorHalfLength = 5.0
     /// Le symbole jour/nuit : son centre est à cette hauteur sous le pivot.
-    var symbolY = 125.0 // 112.0
+    var symbolY = 80.0 // 112.0
 
     // MARK: - Nuit
 

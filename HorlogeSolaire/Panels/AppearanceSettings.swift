@@ -261,7 +261,7 @@ private struct LookEditor: View {
                 SecondHandSettings(slot: slot, offersNumeric: design.capabilities.hasNumericSeconds)
             }
             if !timeType.isLatin && design.capabilities.hasDateWindows {
-                DialDateSettings(slot: slot)
+                DialDateSettings(slot: slot, offersWeekday: !design.capabilities.weekdayFollowsDate)
             }
         }
     }

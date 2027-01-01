@@ -294,7 +294,9 @@ struct ClockScreen: View {
         // d’heure, dans le format choisi (réglage « Date » de Additional information), pour le jour de l’échelle affichée.
         let dateInDial = !timeType.isLatin && capabilities.hasDateWindows
         let dayOfMonth: Int? = dateInDial && showDate ? ClockCalculator.dayOfMonth(for: state, input: input) : nil
-        let weekday: Int? = dateInDial && showWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
+        // Un design dont le jour suit la date (Sextant) n’a pas de réglage « Weekday » : le jour s’affiche avec la date.
+        let shownWeekday = showWeekday || (showDate && capabilities.weekdayFollowsDate)
+        let weekday: Int? = dateInDial && shownWeekday ? ClockCalculator.weekday(for: state, input: input) : nil
         let dateLine: String? = options.dateLine == .off ? nil
             : DateLine.text(format: options.dateLine, date: ClockCalculator.shownDate(for: state, input: input))
 
