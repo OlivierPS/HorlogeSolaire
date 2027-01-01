@@ -85,6 +85,13 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     enum DateDigits: Equatable, Sendable { case leftAligned, rightAligned, zeroPadded }
     var dateDigits = DateDigits.rightAligned
 
+    // MARK: - Mouvement
+
+    /// Le pas des aiguilles des heures et des minutes, en secondes de l’heure affichée : l’aiguille des minutes avance de
+    /// 3° toutes les 30 secondes, comme sur la montre d’origine, quel que soit le type d’heure. 0 ou 1 : mouvement
+    /// continu (une fois par seconde).
+    var handStepSeconds = 30.0
+
     // MARK: - Trotteuse
 
     /// La trotteuse (une vue à part, dessinée d’après `SextantDesign.secondHandShape`) : un trait fin, droit, sans contrepoids,

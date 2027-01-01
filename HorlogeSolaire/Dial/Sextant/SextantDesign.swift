@@ -23,6 +23,12 @@ nonisolated struct SextantDesign: DialDesign {
     /// `steel` : lunette acier. `gold` : disque extérieur doré, cercle intérieur acier.
     enum Bezel: Sendable { case steel, gold }
 
+    /// Les angles des aiguilles après le pas du mouvement (`HandAngles` ne se construit que dans SolarCore).
+    private struct SteppedAngles {
+        let hourDeg: Double?
+        let minuteDeg: Double
+    }
+
     let bezel: Bezel
     var metrics: SextantMetrics
 
@@ -80,7 +86,7 @@ nonisolated struct SextantDesign: DialDesign {
             drawSymbol(&context, isDay: isDay)
         }
         drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth)
-        drawHands(&context, angles: model.state.hands, look: look)
+        drawHands(&context, angles: steppedAngles(model.state.hands), look: look)
     }
 
     private static func circle(_ radius: Double) -> Path {
@@ -257,11 +263,28 @@ nonisolated struct SextantDesign: DialDesign {
         }
     }
 
+    // MARK: - Mouvement
+
+    /// Un angle ramené au pas du mouvement : `perSecond` degrés par seconde de l’heure affichée (0,1° pour l’aiguille des
+    /// minutes, 1/120° pour celle des heures), `step` secondes par pas. L’aiguille saute d’un pas entier : à 00 et à 30 secondes
+    /// pour un pas de 30 s. Un pas de 1 seconde ou moins laisse l’angle tel quel (mouvement continu).
+    static func snapped(_ degrees: Double, perSecond: Double, step: Double) -> Double {
+        guard step > 1 else { return degrees }
+        let size = step * perSecond
+        return (degrees / size + 1e-9).rounded(.down) * size
+    }
+
+    private func steppedAngles(_ hands: HandAngles) -> SteppedAngles {
+        let step = metrics.handStepSeconds
+        return SteppedAngles(hourDeg: hands.hourDeg.map { Self.snapped($0, perSecond: 1.0 / 120, step: step) },
+                             minuteDeg: Self.snapped(hands.minuteDeg, perSecond: 0.1, step: step))
+    }
+
     // MARK: - Aiguilles
 
     /// Le jour : une seule couche (aiguilles, inserts, moyeu) avec l’ombre portée. La nuit : pas d’ombre, et seuls les deux
     /// inserts lumineux ont un halo (`lumeGlowSpread`, `lumeGlowOpacity`, `lumeGlowSteps`), dessiné après les aiguilles.
-    private func drawHands(_ context: inout GraphicsContext, angles: HandAngles, look: SextantLook) {
+    private func drawHands(_ context: inout GraphicsContext, angles: SteppedAngles, look: SextantLook) {
         let m = metrics
         let isNight = look.glow != nil
         context.drawLayer { layer in
