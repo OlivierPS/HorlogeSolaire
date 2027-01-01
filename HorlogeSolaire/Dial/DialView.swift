@@ -20,6 +20,8 @@ struct DialView: View {
     var weekday: Int? = nil
     /// Le design, par son identifiant (`ClockSlot.designID`) ; un identifiant inconnu donne le design par défaut.
     var designID: String = ClockSlot.defaultDesignID
+    /// Les secondes en chiffres, à la place du jour de la semaine (`DialCapabilities.hasNumericSeconds`).
+    var numericSeconds = false
     /// Phase jour/nuit choisie par l’utilisateur (« Night starts at »), transmise par l’environnement.
     /// Nil : le lever et le coucher (`state.isDaytime`).
     @Environment(\.dialPhase) private var phase
@@ -34,7 +36,7 @@ struct DialView: View {
             state: state, ring: ring, dayNight: dayNight, isDaytime: isDaytime,
             variant: variant,
             dayOfMonth: dayOfMonth, weekday: weekday, handsID: handsID,
-            separators: differentiateWithoutColor)
+            separators: differentiateWithoutColor, numericSeconds: numericSeconds)
         let secondHandColor = design.secondHandColor(variant: variant)
         let secondHandShape = design.secondHandShape(variant: variant)
         ZStack {

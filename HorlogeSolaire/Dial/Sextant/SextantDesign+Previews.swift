@@ -11,7 +11,7 @@ import SolarCore
 /// Aperçus de Sextant : les deux lunettes, le jour et la nuit, sur l’heure solaire vraie de Greenwich. Le design est dessiné
 /// directement (sans `DialView`) pour choisir la variante à voir.
 @MainActor
-private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant) -> some View {
+private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant, numericSeconds: Bool = false) -> some View {
     let place = PlaceRecord.greenwich
     let input = ClockInput(instant: .now, longitudeDeg: place.longitudeDeg, latitudeDeg: place.latitudeDeg,
                            timeZone: place.timeZone ?? .gmt, timeType: .trueSolar)
@@ -19,7 +19,8 @@ private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
     let model = DialRenderModel(state: state, ring: ring, dayNight: .symbol, isDaytime: variant == .day,
-                                variant: variant, dayOfMonth: 28, weekday: 4, handsID: nil, separators: false)
+                                variant: variant, dayOfMonth: 28, weekday: 4, handsID: nil, separators: false,
+                                numericSeconds: numericSeconds)
     let design = SextantDesign(bezel: bezel)
     // La trotteuse est une vue à part ; à 32 secondes (192°).
     return ZStack {
@@ -52,4 +53,8 @@ private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant
 
 #Preview("Sextant Gold, night") {
     sextantPreview(.gold, .night)
+}
+
+#Preview("Sextant Steel, seconds") {
+    sextantPreview(.steel, .day, numericSeconds: true)
 }

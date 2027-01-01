@@ -22,6 +22,7 @@ struct DialArea: View {
     let secondHand: SecondHandMode
     let dayOfMonth: Int?
     let weekday: Int?
+    let numericSeconds: Bool
     let look: DialLook
     /// Le design du slot (`ClockSlot.designID`) ; un identifiant inconnu donne le design par défaut.
     let designID: String
@@ -49,7 +50,7 @@ struct DialArea: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(state: ClockState, ring: SkyRing, secondHand: SecondHandMode,
-         dayOfMonth: Int?, weekday: Int?, look: DialLook, designID: String, handsID: String?,
+         dayOfMonth: Int?, weekday: Int?, numericSeconds: Bool = false, look: DialLook, designID: String, handsID: String?,
          slotID: String, slotTitle: String, dialOpacity: Double, slideEdge: Edge,
          controlsShown: Bool, openPanels: Set<SidePanel>, showsChevrons: Bool, isExploring: Bool,
          onTap: @escaping () -> Void, onStep: @escaping (Int) -> Void,
@@ -59,6 +60,7 @@ struct DialArea: View {
         self.secondHand = secondHand
         self.dayOfMonth = dayOfMonth
         self.weekday = weekday
+        self.numericSeconds = numericSeconds
         self.look = look
         self.designID = designID
         self.handsID = handsID
@@ -83,7 +85,7 @@ struct DialArea: View {
                 DialView(state: state, ring: ring, dayNight: look.dayNight,
                          handsID: handsID, secondHand: secondHand,
                          dayOfMonth: dayOfMonth, weekday: weekday,
-                         designID: designID)
+                         designID: designID, numericSeconds: numericSeconds)
                     .opacity(dialOpacity)
                     .id(slotID)
                     // Changement de slot : glissement, ou simple fondu si Reduce Motion est actif.

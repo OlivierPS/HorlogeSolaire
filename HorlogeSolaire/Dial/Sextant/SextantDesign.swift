@@ -55,7 +55,8 @@ nonisolated struct SextantDesign: DialDesign {
         cycles: [.twelve],
         hasNightVariant: true,
         hasSecondHand: true,
-        hasDateWindows: true)
+        hasDateWindows: true,
+        hasNumericSeconds: true)
 
     let handSets = [DialHandSet(id: "syringe", title: "Syringe")]
 
@@ -85,7 +86,9 @@ nonisolated struct SextantDesign: DialDesign {
         if model.dayNight == .symbol, let isDay = model.isDaytime {
             drawSymbol(&context, isDay: isDay)
         }
-        drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth)
+        // Secondes en chiffres (heure légale) : elles prennent la place du jour de la semaine.
+        let seconds = model.numericSeconds ? Int(model.state.quantizedSeconds) % 60 : nil
+        drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth, seconds: seconds)
         drawHands(&context, angles: steppedAngles(model.state.hands), look: look)
     }
 
@@ -210,8 +213,11 @@ nonisolated struct SextantDesign: DialDesign {
     /// Le jour de la semaine (deux lettres) et le quantième (deux chiffres), en segments, comme sur un LCD : chaque bloc est
     /// centré sur le rayon de sa minute (`weekdayMinute`, `dateMinute`), à `dateRadius` du pivot, et tourné pour que l’axe
     /// vertical de ses caractères soit ce rayon (le haut vers le centre).
-    private func drawDate(_ context: inout GraphicsContext, look: SextantLook, weekday: Int?, dayOfMonth: Int?) {
-        if let weekday {
+    private func drawDate(_ context: inout GraphicsContext, look: SextantLook, weekday: Int?, dayOfMonth: Int?,
+                          seconds: Int?) {
+        if let seconds {
+            drawBlock(&context, text: String(format: "%02d", seconds), minute: metrics.weekdayMinute, look: look)
+        } else if let weekday {
             let letters = DialDateText.shortWeekday(weekday).prefix(2)
                 .folding(options: .diacriticInsensitive, locale: nil).uppercased()
             drawBlock(&context, text: letters, minute: metrics.weekdayMinute, look: look)

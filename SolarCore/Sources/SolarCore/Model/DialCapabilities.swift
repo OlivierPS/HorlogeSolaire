@@ -20,18 +20,23 @@ public struct DialCapabilities: Sendable, Equatable {
     public let hasSecondHand: Bool
     /// Le design dessine les fenêtres du quantième et du jour de la semaine.
     public let hasDateWindows: Bool
+    /// Le design sait montrer les secondes en chiffres (sur le cadran légal) : le réglage « Seconds » propose alors « Numeric »,
+    /// en plus de la trotteuse.
+    public let hasNumericSeconds: Bool
 
     /// Par défaut : tous les types d’heure et les deux tours, sans variante nuit, avec trotteuse et fenêtres de date.
     public init(timeTypes: Set<TimeType> = Set(TimeType.allCases),
                 cycles: Set<CycleHours> = Set(CycleHours.allCases),
                 hasNightVariant: Bool = false,
                 hasSecondHand: Bool = true,
-                hasDateWindows: Bool = true) {
+                hasDateWindows: Bool = true,
+                hasNumericSeconds: Bool = false) {
         self.timeTypes = timeTypes
         self.cycles = cycles
         self.hasNightVariant = hasNightVariant
         self.hasSecondHand = hasSecondHand
         self.hasDateWindows = hasDateWindows
+        self.hasNumericSeconds = hasNumericSeconds
     }
 
     /// Vrai si le design sait afficher ce type d’heure sur ce tour de cadran.

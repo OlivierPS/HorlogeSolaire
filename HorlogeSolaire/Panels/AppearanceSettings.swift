@@ -258,7 +258,7 @@ private struct LookEditor: View {
                 }
             }
             if timeType == .legal && design.capabilities.hasSecondHand {
-                SecondHandSettings(slot: slot)
+                SecondHandSettings(slot: slot, offersNumeric: design.capabilities.hasNumericSeconds)
             }
             if !timeType.isLatin && design.capabilities.hasDateWindows {
                 DialDateSettings(slot: slot)

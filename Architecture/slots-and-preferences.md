@@ -58,6 +58,7 @@ Les réglages d’un slot sont enregistrés sous des clés `<base>.<identifiant 
 | 13 | `readoutSeconds` | Secondes dans la lecture numérique (`ClockState.readoutText(withSeconds:)`), **pour l’heure légale seulement** : seule l’heure légale est exacte à la seconde, les heures solaires reposent sur des approximations (équation du temps), donc ce réglage n’existe pas pour elles ; il est ignoré si le cadran n’affiche pas l’heure légale. Éteint par défaut |
 | 14 | `legalTimeSeconds` | Secondes dans l’heure légale en texte (la seconde ligne sous la lecture, sous un cadran qui n’est pas légal ; `ClockTimeText`). Indépendant de `readoutSeconds`. Éteint par défaut |
 | 15 | `solarTime` | Heure solaire vraie en texte (« HH:mm »), sous un cadran légal seulement. Distinct de `legalTime`, allumé par défaut pour tous les types d’heure mais ignoré sur le cadran légal. Éteint par défaut |
+| 16 | `secondsNumeric` | Secondes en chiffres sur le cadran, à la place du jour de la semaine : designs qui les montrent (`DialCapabilities.hasNumericSeconds`, Sextant) et heure légale seulement. Exclusif avec `secondHand` : le réglage « Seconds » (Off, Numeric, Hand) passe par `DialDisplay.secondsMode`, et la trotteuse l’emporte si un préréglage allume les deux. Éteint par défaut |
 
 Les bits 10 à 12 forment un champ numérique (`DialDisplay.dateLine`), non des options : 0, la valeur par défaut, veut dire pas de ligne, et les valeurs brutes de `DateLineFormat` ne changent jamais.
 

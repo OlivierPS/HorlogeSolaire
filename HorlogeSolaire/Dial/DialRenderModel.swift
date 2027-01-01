@@ -25,4 +25,6 @@ nonisolated struct DialRenderModel {
     let handsID: String?
     /// « Differentiate Without Color » : traits aux frontières de l’anneau.
     let separators: Bool
+    /// Les secondes en chiffres (heure légale, design qui les montre) : le design les dessine à la place du jour de la semaine.
+    var numericSeconds = false
 }

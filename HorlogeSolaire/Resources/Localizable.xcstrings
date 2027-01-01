@@ -786,6 +786,9 @@
         }
       }
     },
+    "Hand" : {
+
+    },
     "Hands style" : {
       "localizations" : {
         "fr" : {
@@ -1321,6 +1324,9 @@
           }
         }
       }
+    },
+    "Numeric" : {
+
     },
     "Off" : {
       "localizations" : {

@@ -38,6 +38,9 @@ struct DialDisplay: OptionSet, Hashable {
     /// `legalTime` : ce bit est allumé par défaut pour tous les types d’heure (`firstLaunch`) mais ignoré sur un cadran
     /// légal, et le réutiliser aurait montré l’heure solaire sous chaque cadran légal. Éteint par défaut. Bit 15.
     static let solarTime = DialDisplay(rawValue: 1 << 15)
+    /// Les secondes en chiffres sur le cadran (réglage « Seconds » : Numeric), pour l’heure légale et les designs qui les
+    /// montrent. Exclusif avec `secondHand` (voir `secondsMode`). Éteint par défaut. Bit 16.
+    static let secondsNumeric = DialDisplay(rawValue: 1 << 16)
 
     /// Base de la clé UserDefaults des indications : « display.options.<suffixe> ».
     static let keyBase = "display.options"
@@ -79,6 +82,27 @@ extension DialDisplay {
         set {
             let cleared = rawValue & ~(0b111 << Self.dateLineShift)
             self = DialDisplay(rawValue: cleared | (newValue.rawValue << Self.dateLineShift))
+        }
+    }
+}
+
+extension DialDisplay {
+    /// Les secondes sur le cadran : aucune, en chiffres, ou par la trotteuse. Deux bits (`secondsNumeric`, `secondHand`) que
+    /// ce réglage garde exclusifs ; si les deux sont allumés (un préréglage), la trotteuse l’emporte.
+    enum SecondsMode: Hashable, Sendable { case off, numeric, hand }
+
+    var secondsMode: SecondsMode {
+        get {
+            if contains(.secondHand) { return .hand }
+            return contains(.secondsNumeric) ? .numeric : .off
+        }
+        set {
+            subtract([.secondHand, .secondsNumeric])
+            switch newValue {
+            case .off: break
+            case .numeric: insert(.secondsNumeric)
+            case .hand: insert(.secondHand)
+            }
         }
     }
 }

@@ -126,22 +126,54 @@ private struct DialDateEditor: View {
 /// La trotteuse de l’heure légale : réglage de la section « Dial » de Look, sous le style des aiguilles.
 struct SecondHandSettings: View {
     let slot: ClockSlot
+    /// Le design sait montrer les secondes en chiffres : le réglage est alors un menu (Off, Numeric, Hand), sinon un interrupteur.
+    var offersNumeric = false
 
     var body: some View {
-        SecondHandEditor(slot: slot)
+        SecondHandEditor(slot: slot, offersNumeric: offersNumeric)
             .id("secondHand.\(slot.id)")
     }
 }
 
 private struct SecondHandEditor: View {
     @AppStorage private var options: DialDisplay
+    let offersNumeric: Bool
 
-    init(slot: ClockSlot) {
+    init(slot: ClockSlot, offersNumeric: Bool) {
+        self.offersNumeric = offersNumeric
         _options = AppStorage(wrappedValue: .stored(for: slot), DialDisplay.key(for: slot))
     }
 
     var body: some View {
-        Toggle("Second hand", isOn: $options.flag(.secondHand))
+        if offersNumeric {
+            secondsRow
+        } else {
+            Toggle("Second hand", isOn: $options.flag(.secondHand))
+        }
+    }
+
+    /// « Seconds » : Off, Numeric (des chiffres, à la place du jour de la semaine) ou Hand (la trotteuse).
+    private var secondsRow: some View {
+        let picker = Picker("Seconds", selection: $options.secondsMode) {
+            Text("Off").tag(DialDisplay.SecondsMode.off)
+            Text("Numeric").tag(DialDisplay.SecondsMode.numeric)
+            Text("Hand").tag(DialDisplay.SecondsMode.hand)
+        }
+        .labelsHidden()
+        .pickerStyle(.menu)
+        .fixedSize()
+
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                Text("Seconds").fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 8)
+                picker
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Seconds")
+                picker
+            }
+        }
     }
 }
 

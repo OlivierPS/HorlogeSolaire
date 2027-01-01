@@ -266,6 +266,8 @@ struct ClockScreen: View {
         let secondHand: SecondHandMode = state.isLegalTime && showSecondHand && capabilities.hasSecondHand
             ? ((timeExploration?.timeFixed ?? false) ? .frozen : .live(date))
             : .hidden
+        // Secondes en chiffres (à la place du jour de la semaine) : seulement sur l’heure légale, et si le design sait les montrer.
+        let numericSeconds = state.isLegalTime && options.secondsMode == .numeric && capabilities.hasNumericSeconds
         // Hors exploration, l’heure légale en texte n’est utile que sur les cadrans qui ne l’affichent pas déjà.
         // En exploration, `legalTime` devient la ligne complète « date, heure légale » : l’heure est omise
         // seulement sur le cadran légal quand la lecture numérique la donne déjà.
@@ -316,7 +318,7 @@ struct ClockScreen: View {
                                 canUseForSlot: canUseForSlot, onUseForSlot: useExplorationForSlot,
                                 onEndTimeExploration: endTimeExploration) {
                         DialArea(state: state, ring: ring, secondHand: secondHand,
-                                 dayOfMonth: dayOfMonth, weekday: weekday,
+                                 dayOfMonth: dayOfMonth, weekday: weekday, numericSeconds: numericSeconds,
                                  look: look, designID: slot.shownDesignID, handsID: slot.handsID,
                                  slotID: slot.id, slotTitle: slot.displayTitle,
                                  dialOpacity: dialOpacity, slideEdge: slideEdge,
