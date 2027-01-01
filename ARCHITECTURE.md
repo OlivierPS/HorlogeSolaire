@@ -67,4 +67,5 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | [Les lieux](Architecture/places.md) | Le lieu de référence (Home location), le lieu du slot, les lieux mémorisés et leurs destinations, la zone de saisie, la ville la plus proche, le clavier |
 | [Conventions de travail](Architecture/conventions.md) | Conventions de travail ; recettes (ajouter une option, un type d’heure, un slot) ; pièges ; tests |
 | [Décisions de conception](Architecture/design-decisions.md) | Les décisions de conception, et pourquoi |
+| [Outils de design](Architecture/outils-de-design.md) | Mode d’emploi, à l’usage du développeur, des outils qui servent à régler et à créer des designs de cadran. |
 | [Lexique](Architecture/glossary.md) | Le lexique : Dial, Time type, Slot, etc. |
