@@ -106,7 +106,7 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         regularHands: HandPair(hour: Hand(length: 80, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
                                minute: Hand(length: 124, shoulderHalfWidth: 6, shoulderDistance: 1.8, tail: 18)),
         longHands: HandPair(hour: Hand(length: 98, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 20),
-                            minute: Hand(length: 146, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
+                               minute: Hand(length: 146, shoulderHalfWidth: 6.3, shoulderDistance: 1.8, tail: 18)),
         pivotRadius: 4.2, pinRadius: 1.6,
         faceRadius: 164,
         bezelSteps: [BezelStep(radius: 188, width: 12, angle: -50),
@@ -118,8 +118,8 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         ringRadius: 155, ringWidth: 2.4, nightRingDimming: 0.5,
         symbolY: 118,
         nightGlowRadius: 5, nightGlowOpacity: 0.5,
-        nightHandBrightness: 0.8)
-
+        nightHandBrightness: 0.6)
+    
     /// Noon Glass : le même cadran sans lunette, le verre bord à bord ; le disque va jusqu’au bord et un liseré argent le contourne.
     /// Valeurs de départ (celles de `standard` agrandies d’environ un cinquième) : à régler avec « Noon, tuner », bord de verre allumé,
     /// puis « Copy Swift code » et coller le résultat à la place de `glass`.
@@ -127,18 +127,19 @@ nonisolated struct NoonMetrics: Equatable, Sendable {
         regularHands: HandPair(hour: Hand(length: 96, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 24),
                                minute: Hand(length: 149, shoulderHalfWidth: 7.2, shoulderDistance: 2.2, tail: 22)),
         longHands: HandPair(hour: Hand(length: 103.5, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 24),
-                            minute: Hand(length: 176, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 22)),
+                               minute: Hand(length: 176, shoulderHalfWidth: 7.5, shoulderDistance: 2.2, tail: 22)),
         pivotRadius: 5, pinRadius: 1.9,
         faceRadius: 198,
-        bezelSteps: [], bezelSeparators: [],
+        bezelSteps: [],
+        bezelSeparators: [],
         bezelOuterEdge: 0, bezelInnerEdge: 0,
         dotRadius: 14, dotCenterY: -162,
         ringRadius: 187, ringWidth: 2.8, nightRingDimming: 0.5,
         symbolY: 142,
         nightGlowRadius: 6, nightGlowOpacity: 0.5,
-        nightHandBrightness: 0.8,
-        glassEdge: GlassEdge.standard)
-
+        nightHandBrightness: 0.6,
+        glassEdge: GlassEdge(radius: 198, width: 1.3, angle: -135, peakOpacity: 1, returnOpacity: 0.42, nightDimming: 0.5))
+    
     // MARK: - Export
 
     /// Le texte Swift de `standard` (ou de `glass`, pour un cadran à verre) pour ces valeurs.
