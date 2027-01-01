@@ -1,0 +1,163 @@
+//
+//  SextantDesign.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 01.01.2027.
+//
+
+import SwiftUI
+import SolarCore
+
+/// Les designs de la famille Sextant : `sextantsteel00` (lunette acier) et `sextantgold00` (lunette dorée). Un fond noir profond,
+/// une lunette à deux cercles (le disque extérieur et un cercle intérieur), douze points et soixante repères (les minutes 1 et 4
+/// de chaque intervalle de 5 minutes plus longs que les minutes 2 et 3), des aiguilles « seringue » : une tige fine, puis un index
+/// en capsule qui porte l’insert lumineux. 12 h seulement, tous les types d’heure sauf Latin. La variante nuit a des points et
+/// des inserts « phosphorescents ».
+///
+/// Étape 1 : lunette, fond, graduations, aiguilles et moyeu. À venir : l’anneau du ciel, le symbole jour/nuit, la date à
+/// segments, la trotteuse.
+///
+/// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `SextantMetrics`, les couleurs dans
+/// `SextantLook`.
+nonisolated struct SextantDesign: DialDesign {
+    /// `steel` : lunette acier. `gold` : disque extérieur doré, cercle intérieur acier.
+    enum Bezel: Sendable { case steel, gold }
+
+    let bezel: Bezel
+    var metrics: SextantMetrics
+
+    var id: String { bezel == .gold ? "sextantgold00" : "sextantsteel00" }
+
+    /// Chaque lunette est un design à part entière, donc une famille à elle (comme Noon et Noon Glass) : deux designs de
+    /// même famille et de même teinte ne peuvent pas montrer le même type d'heure.
+    var familyID: String { bezel == .gold ? DialFamily.sextantGold : DialFamily.sextantSteel }
+
+    /// Le fond est noir dans les deux cas.
+    var toneID: String { DialTone.dark }
+
+    var title: LocalizedStringResource {
+        switch bezel {
+        case .steel: "Sextant Steel"
+        case .gold: "Sextant Gold"
+        }
+    }
+
+    /// Pas encore de trotteuse ni de fenêtres de date (étapes suivantes).
+    let capabilities = DialCapabilities(
+        timeTypes: Set(TimeType.allCases).subtracting([.latin]),
+        cycles: [.twelve],
+        hasNightVariant: true,
+        hasSecondHand: false,
+        hasDateWindows: false)
+
+    let handSets = [DialHandSet(id: "syringe", title: "Syringe")]
+
+    init(bezel: Bezel = .steel, metrics: SextantMetrics = .standard) {
+        self.bezel = bezel
+        self.metrics = metrics
+    }
+
+    /// Pas de trotteuse pour le moment : cette couleur n’est jamais lue.
+    func secondHandColor(variant: DialVariant) -> Color { .clear }
+
+    func draw(into context: inout GraphicsContext, model: DialRenderModel) {
+        let look = SextantLook.resolve(model.variant)
+        drawBezel(&context)
+        context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
+        drawGraduations(&context, look: look)
+        drawHands(&context, angles: model.state.hands, look: look)
+    }
+
+    private static func circle(_ radius: Double) -> Path {
+        Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
+    }
+
+    // MARK: - Lunette
+
+    /// Le disque extérieur, son filet, puis le cercle intérieur. Les dégradés vont du haut à gauche vers le bas à droite
+    /// (celui du cercle intérieur est inversé pour l’acier).
+    private func drawBezel(_ context: inout GraphicsContext) {
+        let m = metrics
+        let metal = SextantLook.bezelMetal(bezel)
+        let r = m.outerRadius
+        context.fill(Self.circle(r),
+                     with: .linearGradient(metal.outer, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
+        context.stroke(Self.circle(m.separatorRadius), with: .color(metal.separator), lineWidth: 0.8)
+        let c = m.innerRingRadius
+        let start = metal.innerReversed ? CGPoint(x: c, y: c) : CGPoint(x: -c, y: -c)
+        let end = metal.innerReversed ? CGPoint(x: -c, y: -c) : CGPoint(x: c, y: c)
+        context.stroke(Self.circle(c), with: .linearGradient(metal.inner, startPoint: start, endPoint: end),
+                       lineWidth: m.innerRingWidth)
+    }
+
+    // MARK: - Graduations
+
+    /// Douze points (toutes les 5 minutes) et quarante-huit repères. Un seul tracé pour tous les repères, un seul pour tous les points.
+    private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook) {
+        let m = metrics
+        var ticks = Path()
+        var dots = Path()
+        for i in 0..<60 {
+            let a = Double(i) * .pi / 30
+            let s = sin(a), c = -cos(a)
+            if i % 5 == 0 {
+                let center = CGPoint(x: m.dotCenterRadius * s, y: m.dotCenterRadius * c)
+                dots.addEllipse(in: CGRect(x: center.x - m.dotRadius, y: center.y - m.dotRadius,
+                                           width: 2 * m.dotRadius, height: 2 * m.dotRadius))
+            } else {
+                let outer = (i % 5 == 1 || i % 5 == 4) ? m.tickOuterRadius : m.shortTickOuterRadius
+                ticks.move(to: CGPoint(x: outer * s, y: outer * c))
+                ticks.addLine(to: CGPoint(x: m.tickInnerRadius * s, y: m.tickInnerRadius * c))
+            }
+        }
+        context.stroke(ticks, with: .color(look.tick), style: StrokeStyle(lineWidth: m.tickWidth, lineCap: .butt))
+        if let glow = look.glow {
+            context.drawLayer { layer in
+                layer.addFilter(.shadow(color: glow.opacity(0.55), radius: 3, x: 0, y: 0))
+                layer.fill(dots, with: .color(look.dot))
+            }
+        } else {
+            context.fill(dots, with: .color(look.dot))
+        }
+    }
+
+    // MARK: - Aiguilles
+
+    private func drawHands(_ context: inout GraphicsContext, angles: HandAngles, look: SextantLook) {
+        let m = metrics
+        context.drawLayer { layer in
+            if let glow = look.glow {
+                layer.addFilter(.shadow(color: glow.opacity(0.5), radius: 4, x: 0, y: 0))
+            } else {
+                layer.addFilter(.shadow(color: Palette.shadow.opacity(0.55), radius: 5, x: 2, y: 4))
+            }
+            if let hour = angles.hourDeg {
+                drawHand(layer, degrees: hour, hand: m.hour, look: look)
+            }
+            drawHand(layer, degrees: angles.minuteDeg, hand: m.minute, look: look)
+            let r = m.hubRadius
+            layer.fill(Self.circle(r),
+                       with: .linearGradient(look.hub, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
+            layer.fill(Self.circle(m.pinRadius), with: .color(look.pin))
+        }
+    }
+
+    /// Une « seringue à l’envers » : la tige fine près du moyeu, puis l’index en capsule, avec son insert lumineux.
+    private func drawHand(_ layer: GraphicsContext, degrees: Double, hand: SextantMetrics.Hand, look: SextantLook) {
+        let m = metrics
+        var c = layer
+        c.rotate(by: .degrees(degrees))
+        let w = m.indexWidth
+        let top = -hand.length
+        let stem = Path(CGRect(x: -m.stemWidth / 2, y: -hand.stemLength - 1, width: m.stemWidth, height: hand.stemLength + 1))
+        let index = Path(roundedRect: CGRect(x: -w / 2, y: top, width: w, height: hand.indexLength), cornerRadius: w / 2)
+        let lumeWidth = w - 2 * m.lumeSideInset
+        let lume = Path(roundedRect: CGRect(x: -lumeWidth / 2, y: top + m.lumeEndInset, width: lumeWidth,
+                                            height: hand.indexLength - 2 * m.lumeEndInset),
+                        cornerRadius: lumeWidth / 2)
+        c.fill(stem, with: .color(look.handBody))
+        c.fill(index, with: .color(look.handBody))
+        c.stroke(index, with: .color(look.handEdge), lineWidth: 0.5)
+        c.fill(lume, with: .color(look.lume))
+    }
+}

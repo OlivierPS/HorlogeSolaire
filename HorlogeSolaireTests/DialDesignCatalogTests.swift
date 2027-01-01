@@ -84,7 +84,8 @@ struct DialDesignCatalogTests {
 
     @Test func theCatalogListsTheDesignsInMenuOrder() {
         #expect(DialDesignCatalog.designs.map { $0.id }
-                == ["classic00", "classic01", "classiclatin00", "classiclatin01", "noon00", "noonglass00"])
+                == ["classic00", "classic01", "classiclatin00", "classiclatin01", "noon00", "noonglass00",
+                    "sextantsteel00", "sextantgold00"])
     }
 
     @Test func everyDesignHasHandSetsWithAUniqueDefault() {
@@ -129,7 +130,7 @@ struct DialDesignCatalogTests {
             for cycle in CycleHours.allCases {
                 let ids = DialDesignCatalog.designIDs(supporting: type, cycleHours: cycle)
                 let classics = type == .latin ? ["classiclatin00", "classiclatin01"] : ["classic00", "classic01"]
-                let expected = type == .latin || cycle == .twentyFour ? classics : classics + ["noon00", "noonglass00"]
+                let expected = type == .latin || cycle == .twentyFour ? classics : classics + ["noon00", "noonglass00", "sextantsteel00", "sextantgold00"]
                 #expect(ids == expected, "\(type), \(cycle)")
             }
         }

@@ -81,7 +81,8 @@ struct DialFamilyTests {
             #expect(!design.familyID.isEmpty, "\(design.id)")
             #expect(!design.toneID.isEmpty, "\(design.id)")
         }
-        #expect(Set(DialDesignCatalog.designs.map { $0.familyID }) == [DialFamily.classic, DialFamily.noon, DialFamily.noonGlass])
+        #expect(Set(DialDesignCatalog.designs.map { $0.familyID }) == [DialFamily.classic, DialFamily.noon, DialFamily.noonGlass,
+                DialFamily.sextantSteel, DialFamily.sextantGold])
     }
 
     @Test func twoDesignsOfTheSameFamilyAndToneNeverShowTheSameTimeType() {

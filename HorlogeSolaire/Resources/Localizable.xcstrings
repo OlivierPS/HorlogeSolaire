@@ -1636,6 +1636,12 @@
         }
       }
     },
+    "Sextant Gold" : {
+
+    },
+    "Sextant Steel" : {
+
+    },
     "Show Details" : {
       "localizations" : {
         "fr" : {
@@ -1891,6 +1897,9 @@
           }
         }
       }
+    },
+    "Syringe" : {
+
     },
     "The clock is frozen at this legal date and time, in the time zone of the place shown." : {
       "localizations" : {

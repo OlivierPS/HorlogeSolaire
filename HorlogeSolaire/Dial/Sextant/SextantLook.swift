@@ -1,0 +1,84 @@
+//
+//  SextantLook.swift
+//  HorlogeSolaire
+//
+//  Created by Olivier Spinnler on 01.01.2027.
+//
+
+import SwiftUI
+
+/// Les couleurs du design Sextant, par variante (jour, nuit). La géométrie est dans `SextantMetrics`. La lunette (métal) ne
+/// change pas entre le jour et la nuit : voir `bezelMetal`.
+nonisolated struct SextantLook: Sendable {
+    let face: Color
+    /// La tige et l’index des aiguilles, leur liseré, et l’insert lumineux.
+    let handBody: Color
+    let handEdge: Color
+    let lume: Color
+    /// Les points des 5 minutes et les repères des minutes.
+    let dot: Color
+    let tick: Color
+    /// Le moyeu (un dégradé ; uni la nuit) et l’axe.
+    let hub: Gradient
+    let pin: Color
+    /// Halo des parties phosphorescentes ; nil le jour (ombre portée ordinaire).
+    let glow: Color?
+
+    // MARK: - Lunette
+
+    /// Le métal de la lunette d’un design : le disque extérieur, le cercle intérieur (sens inversé pour l’acier, afin que les
+    /// deux bandes d’acier se distinguent) et le filet de séparation.
+    struct BezelMetal: Sendable {
+        let outer: Gradient
+        let inner: Gradient
+        let innerReversed: Bool
+        let separator: Color
+    }
+
+    static let steel = Gradient(stops: [
+        .init(color: Color.oklch(0.970, 0.002, 248), location: 0),
+        .init(color: Color.oklch(0.794, 0.007, 255), location: 0.35),
+        .init(color: Color.oklch(0.930, 0.003, 248), location: 0.6),
+        .init(color: Color.oklch(0.652, 0.007, 255), location: 1)
+    ])
+
+    static let gold = Gradient(stops: [
+        .init(color: Color.oklch(0.880, 0.099, 90), location: 0),
+        .init(color: Color.oklch(0.672, 0.112, 81), location: 0.5),
+        .init(color: Color.oklch(0.825, 0.111, 89), location: 1)
+    ])
+
+    static func bezelMetal(_ bezel: SextantDesign.Bezel) -> BezelMetal {
+        switch bezel {
+        case .steel:
+            BezelMetal(outer: steel, inner: steel, innerReversed: true, separator: Color.oklch(0.488, 0.007, 256))
+        case .gold:
+            BezelMetal(outer: gold, inner: steel, innerReversed: false, separator: Color.oklch(0.442, 0.028, 73))
+        }
+    }
+
+    // MARK: - Variantes
+
+    static let faceColor = Color.oklch(0.097, 0, 90)
+    static let edgeColor = Color.oklch(0.190, 0.004, 107)
+    static let pinColor = Color.oklch(0.178, 0, 90)
+
+    /// Jour : aiguilles et points dorés, insert crème.
+    static let day = SextantLook(
+        face: faceColor, handBody: Color.oklch(0.737, 0.101, 83), handEdge: edgeColor, lume: Color.oklch(0.924, 0.041, 93),
+        dot: Color.oklch(0.789, 0.103, 84), tick: Color.oklch(0.685, 0.004, 107),
+        hub: gold, pin: pinColor, glow: nil)
+
+    /// Nuit : corps des aiguilles presque noir, inserts et points « phosphorescents » (vert très pâle) avec halo.
+    static let night: SextantLook = {
+        let hub = Color.oklch(0.568, 0.076, 87)
+        return SextantLook(
+            face: faceColor, handBody: Color.oklch(0.297, 0.009, 89), handEdge: edgeColor, lume: Color.oklch(0.934, 0.069, 151),
+            dot: Color.oklch(0.907, 0.090, 152), tick: Color.oklch(0.604, 0.009, 157),
+            hub: Gradient(colors: [hub, hub]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
+    }()
+
+    static func resolve(_ variant: DialVariant) -> SextantLook {
+        variant == .night ? night : day
+    }
+}
