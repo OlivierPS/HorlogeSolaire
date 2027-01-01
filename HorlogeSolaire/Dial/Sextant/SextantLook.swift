@@ -86,6 +86,13 @@ nonisolated struct SextantLook: Sendable {
             hub: Gradient(colors: [hub, hub]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
     }()
 
+    /// Le symbole jour/nuit (soleil doré, lune pâle) et les traits des séparateurs de l’anneau : les mêmes dans les deux
+    /// variantes.
+    static let sun = Color.oklch(0.792, 0.086, 84)
+    static let moon = Color.oklch(0.88, 0.03, 255)
+    static let separatorLine = Color.oklch(0.948, 0.019, 83)
+    static let separatorOutline = Color.oklch(0, 0, 0)
+
     static func resolve(_ variant: DialVariant) -> SextantLook {
         variant == .night ? night : day
     }

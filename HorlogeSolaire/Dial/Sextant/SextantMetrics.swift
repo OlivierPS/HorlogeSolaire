@@ -33,7 +33,7 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var lumeEndInset = 4.7
     var lumeSideInset = 2.1
     /// Le moyeu et l’axe (le point noir).
-    var hubRadius = 8.5
+    var hubRadius = 7.0
     var pinRadius = 2.0
 
     // MARK: - Lunette et fond
@@ -60,6 +60,17 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var dotHighlightX = -0.3
     var dotHighlightY = -0.35
     var dotRimWidth = 0.6
+
+    // MARK: - Anneau du ciel et symbole
+
+    /// L’anneau du ciel : un liseré fin (rayon, épaisseur), dont l’opacité est multipliée par `nightRingDimming` la nuit.
+    /// `ringSeparatorHalfLength` : demi-longueur des traits de « Differentiate Without Color ».
+    var ringRadius = 175.0 // 154.0
+    var ringWidth = 2.4
+    var nightRingDimming = 0.5
+    var ringSeparatorHalfLength = 5.0
+    /// Le symbole jour/nuit : son centre est à cette hauteur sous le pivot.
+    var symbolY = 112.0
 
     // MARK: - Nuit
 

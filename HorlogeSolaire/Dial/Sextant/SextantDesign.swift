@@ -14,7 +14,7 @@ import SolarCore
 /// en capsule qui porte l’insert lumineux. 12 h seulement, tous les types d’heure sauf Latin. La variante nuit a des points et
 /// des inserts « phosphorescents ».
 ///
-/// Étape 1 : lunette, fond, graduations, aiguilles et moyeu. À venir : l’anneau du ciel, le symbole jour/nuit, la date à
+/// Faits : lunette, fond, graduations, aiguilles, moyeu, anneau du ciel (liseré) et symbole jour/nuit. À venir : la date à
 /// segments, la trotteuse.
 ///
 /// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `SextantMetrics`, les couleurs dans
@@ -65,6 +65,11 @@ nonisolated struct SextantDesign: DialDesign {
         drawBezel(&context)
         context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
         drawGraduations(&context, look: look)
+        drawRing(&context, ring: model.ring, separators: model.separators,
+                 dimming: model.variant == .night ? metrics.nightRingDimming : 1)
+        if model.dayNight == .symbol, let isDay = model.isDaytime {
+            drawSymbol(&context, isDay: isDay)
+        }
         drawHands(&context, angles: model.state.hands, look: look)
     }
 
@@ -122,6 +127,66 @@ nonisolated struct SextantDesign: DialDesign {
             }
         }
         context.stroke(ticks, with: .color(look.tick), style: StrokeStyle(lineWidth: m.tickWidth, lineCap: .butt))
+    }
+
+    // MARK: - Anneau du ciel et symbole
+
+    /// Liseré fin, avec l’opacité du fondu « Near twilight » (et `dimming` la nuit). La zone de jour n’est pas dessinée.
+    /// Même dessin que Noon, à un autre rayon.
+    private func drawRing(_ context: inout GraphicsContext, ring: SkyRing, separators: Bool, dimming: Double) {
+        guard ring.opacity > 0, !ring.arcs.isEmpty else { return }
+        var layer = context
+        layer.opacity = ring.opacity * dimming
+        let radius = metrics.ringRadius
+        let style = StrokeStyle(lineWidth: metrics.ringWidth, lineCap: .butt, lineJoin: .round)
+        for arc in ring.arcs where arc.zone != .day {
+            let span = arc.endDeg - arc.startDeg
+            var path = Path()
+            if span >= 359.9 {
+                path = Self.circle(radius)
+            } else {
+                let steps = max(1, Int(span.rounded(.up)))
+                for s in 0...steps {
+                    let a = (arc.startDeg + span * Double(s) / Double(steps)) * .pi / 180
+                    let p = CGPoint(x: radius * sin(a), y: -radius * cos(a))
+                    if s == 0 { path.move(to: p) } else { path.addLine(to: p) }
+                }
+            }
+            layer.stroke(path, with: .color(Palette.zoneColor(arc.zone)), style: style)
+        }
+        guard separators else { return }
+        // « Differentiate Without Color » : un trait à chaque frontière entre deux zones.
+        let inner = radius - metrics.ringSeparatorHalfLength, outer = radius + metrics.ringSeparatorHalfLength
+        var marks = Path()
+        for a in ring.arcs {
+            for b in ring.arcs where a.zone != b.zone {
+                let gap = (b.startDeg - a.endDeg).truncatingRemainder(dividingBy: 360)
+                guard abs(gap) < 0.01 || abs(abs(gap) - 360) < 0.01 else { continue }
+                let angle = a.endDeg * .pi / 180
+                marks.move(to: CGPoint(x: inner * sin(angle), y: -inner * cos(angle)))
+                marks.addLine(to: CGPoint(x: outer * sin(angle), y: -outer * cos(angle)))
+            }
+        }
+        layer.stroke(marks, with: .color(SextantLook.separatorOutline), style: StrokeStyle(lineWidth: 2.4, lineCap: .butt))
+        layer.stroke(marks, with: .color(SextantLook.separatorLine), style: StrokeStyle(lineWidth: 1, lineCap: .butt))
+    }
+
+    /// Soleil ou lune, en bas du disque, entre les deux blocs de la date (à venir).
+    private func drawSymbol(_ context: inout GraphicsContext, isDay: Bool) {
+        var c = context
+        c.translateBy(x: 0, y: metrics.symbolY)
+        if isDay {
+            c.fill(Self.circle(5.5), with: .color(SextantLook.sun))
+            var rays = Path()
+            for k in 0..<8 {
+                let a = Double(k) * .pi / 4
+                rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
+                rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
+            }
+            c.stroke(rays, with: .color(SextantLook.sun), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        } else {
+            c.fill(ClassicDesign.moonPath(), with: .color(SextantLook.moon))
+        }
     }
 
     // MARK: - Aiguilles
