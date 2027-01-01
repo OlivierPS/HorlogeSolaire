@@ -51,6 +51,53 @@ Depuis la dernière mise à jour, sont terminés et décrits dans `Architecture/
 > Nous travaillons sur la branche v2 du dépôt.
 > Lis `CHANTIERS.md` (socle commun et fiche « NOM »), puis `ARCHITECTURE.md` (sommaire) et les documents de `Architecture/` indiqués par la fiche, avec les fichiers cités. Donne-moi d’abord tes réflexions (ergonomie, HIG, règles de l’art, ressources) et un découpage en petites étapes testables. Ne modifie aucun fichier avant mon feu vert.
 
+### Prompts de reprise pour les designs
+
+À compléter entre crochets, puis à coller au début d’un nouveau fil.
+
+#### Ajouter un design
+
+> Reprends le chantier « Ajouter un design » du projet Horloge solaire.
+> Nous travaillons sur la branche v2 du dépôt.
+>
+> Le design à créer : [nom, idée en quelques phrases, référence visuelle si j’en ai une].
+>
+> Lis CHANTIERS.md (socle commun et fiche 1, « Designs : suite »), puis ARCHITECTURE.md (sommaire), Architecture/outils-de-design.md (la recette « Créer un design entièrement nouveau », les familles, les garde-fous), Architecture/drawing.md (le dessin, les capacités, les familles, la résolution) et Architecture/design-decisions.md (« Designs : décisions du 31 décembre 2026 »). Lis aussi le design le plus proche de ce que je veux : Dial/Noon/ (NoonDesign, NoonMetrics, NoonLook, NoonTuner) ou Dial/Classic/, ainsi que Dial/DialDesign.swift et Dial/Tuning/TunerKit.swift.
+>
+> Donne-moi d’abord tes réflexions (ergonomie et élégance, originalité, Human Interface Guidelines, règles de l’art, économie de mémoire et de CPU : le dessin est refait chaque seconde, donc pas de flou ni d’ombre lourde) et pose-moi les questions qui décident du design : capacités (types d’heure, 12 h et 24 h, trotteuse, fenêtres de date, variante nuit), jeux d’aiguilles, nom, famille et teinte. Un design à part entière est une famille. Propose un découpage en petites étapes testables, dont une étape d’outil de réglage (tuner) avant le catalogue, puis le design avec des valeurs de départ à régler à l’œil.
+>
+> Règles : des scripts Python (fichiers), un dépôt propre, ancres comptées ; les identifiants (designID, handsID) sont stables à vie ; pas de migration ; les trois snapshots légaux restent inchangés ; « Don’t Translate » pour le nom propre dans le catalogue de chaînes. Ne modifie aucun fichier avant mon feu vert ; une étape à la fois, avec les fichiers touchés annoncés ; à la fin d’une étape validée, un message de commit à coller dans GitHub Desktop.
+
+#### Ajouter une variante à un design
+
+> Reprends le chantier « Ajouter une variante à un design » du projet Horloge solaire.
+> Nous travaillons sur la branche v2 du dépôt.
+>
+> Le design de départ : [classic00, classic01, classiclatin00, classiclatin01, noon00, noonglass00 ou autre].
+> La variante voulue : [ce qui change : couleurs, géométrie, chiffres ou non, lunette ou non, autre].
+>
+> Lis CHANTIERS.md (socle commun et fiche 1, « Designs : suite »), Architecture/outils-de-design.md (la recette « Créer une variante d’un design existant », « Familles, teintes et repli », les garde-fous et les pièges), Architecture/drawing.md et Architecture/design-decisions.md. Puis le code du design de départ : Classic (ClassicDesign, ClassicMetrics, ClassicLook, ClassicTuner) ou Noon (NoonDesign, NoonMetrics, NoonLook, NoonTuner), et Dial/DialDesign.swift (le catalogue).
+>
+> Principe à respecter : une variante est une autre valeur de données (métriques, look, jeux d’aiguilles), sans nouveau code de dessin si possible. Une variante claire ou foncée, avec ou sans chiffres, est un design distinct du catalogue, pas un réglage. Les variantes de mise en page (12 h ou 24 h, une ou deux aiguilles, position du zéro) restent internes au design.
+>
+> Donne-moi d’abord tes réflexions (ergonomie, HIG, règles de l’art, économie de ressources) et dis-moi si la variante est un nouveau design de la même famille (même dessin, autre teinte : attention à la règle « même famille et même teinte : jamais le même type d’heure », qui est testée) ou une famille à part, et ce qu’il en résulte pour le repli du type d’heure. Propose des étapes petites et testables : d’abord un aperçu dans le tuner, puis la ligne de catalogue, puis les tests (ordre du menu, ensemble des familles, designs proposés par type d’heure).
+>
+> Règles : scripts Python (fichiers), dépôt propre, ancres comptées ; pas de migration ; identifiants stables ; les snapshots légaux restent inchangés ; le texte de « Copy Swift code » se colle dans le bloc du même nom, pas ailleurs. Ne modifie aucun fichier avant mon feu vert ; une étape à la fois ; message de commit à la fin de chaque étape validée.
+
+#### Ajouter un jeu d’aiguilles à un design
+
+> Reprends le chantier « Ajouter un jeu d’aiguilles à un design » du projet Horloge solaire.
+> Nous travaillons sur la branche v2 du dépôt.
+>
+> Le design concerné : [classic00, classic01, classiclatin00, classiclatin01, noon00, noonglass00 ou autre].
+> Le jeu voulu : [forme, proportions, inspiration].
+>
+> Lis CHANTIERS.md (socle commun et fiche 1, « Designs : suite »), Architecture/outils-de-design.md (la recette « Ajouter un jeu d’aiguilles à Classic », le geste de réglage, les garde-fous), Architecture/drawing.md (paragraphe « Aiguilles » : handsID, handSets, resolvedHandsID, ClassicHandSet), puis le code : pour Classic, ClassicHandSet, ClassicHandShape, HandPainter et ClassicTuner (« Copy hands code ») ; pour Noon, NoonMetrics (regularHands, longHands : les deux jeux sont des champs fixes, donc un troisième jeu demande de changer la structure, à proposer à part avant de l’écrire) et NoonTuner.
+>
+> Donne-moi d’abord tes réflexions (lisibilité de l’heure, élégance, HIG, économie de ressources) et dis-moi si la forme existe déjà (Dauphine, Breguet, cerf-volant de Noon) ou demande un nouveau cas de ClassicHandShape et un nouveau tracé dans HandPainter. Propose des étapes petites et testables : le réglage à l’œil dans le tuner d’abord, puis la ligne de données (identifiant, titre, forme, géométrie), puis les tests (jeux uniques et défaut, identifiant connu conservé, inconnu résolu au défaut, ordre des jeux du menu).
+>
+> Règles : l’identifiant du jeu est celui de ClockSlot.handsID, stable à vie et jamais réutilisé ; le premier jeu d’un design est son défaut (à ne changer qu’en le disant) ; le titre du jeu est une chaîne de l’interface à traduire (« Hands style ») ; si un test dit « Dauphine puis Breguet » pour tous les designs Classic, il faut le mettre à jour. Scripts Python (fichiers), dépôt propre, ancres comptées ; les snapshots légaux restent inchangés ; pas de migration. Ne modifie aucun fichier avant mon feu vert ; une étape à la fois ; message de commit à la fin de chaque étape validée.
+
 ## Ordre conseillé
 
 1. Designs : suite (fiche 1) : le réglage de Noon Glass et de Noon, puis les aiguilles et les variantes de Classic.
