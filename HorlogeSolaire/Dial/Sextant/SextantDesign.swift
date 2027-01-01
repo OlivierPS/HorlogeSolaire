@@ -14,8 +14,8 @@ import SolarCore
 /// en capsule qui porte l’insert lumineux. 12 h seulement, tous les types d’heure sauf Latin. La variante nuit a des points et
 /// des inserts « phosphorescents ».
 ///
-/// Faits : lunette, fond, graduations, aiguilles, moyeu, anneau du ciel (liseré) et symbole jour/nuit. À venir : la date à
-/// segments, la trotteuse.
+/// Faits : lunette, fond, graduations, aiguilles, moyeu, anneau du ciel (liseré), symbole jour/nuit et date à segments
+/// (`SegmentGlyphs`). À venir : la trotteuse.
 ///
 /// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `SextantMetrics`, les couleurs dans
 /// `SextantLook`.
@@ -42,13 +42,13 @@ nonisolated struct SextantDesign: DialDesign {
         }
     }
 
-    /// Pas encore de trotteuse ni de fenêtres de date (étapes suivantes).
+    /// Pas encore de trotteuse (étape suivante). `hasDateWindows` est l’interrupteur de la date : ici, des segments.
     let capabilities = DialCapabilities(
         timeTypes: Set(TimeType.allCases).subtracting([.latin]),
         cycles: [.twelve],
         hasNightVariant: true,
         hasSecondHand: false,
-        hasDateWindows: false)
+        hasDateWindows: true)
 
     let handSets = [DialHandSet(id: "syringe", title: "Syringe")]
 
@@ -70,6 +70,7 @@ nonisolated struct SextantDesign: DialDesign {
         if model.dayNight == .symbol, let isDay = model.isDaytime {
             drawSymbol(&context, isDay: isDay)
         }
+        drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth)
         drawHands(&context, angles: model.state.hands, look: look)
     }
 
@@ -186,6 +187,64 @@ nonisolated struct SextantDesign: DialDesign {
             c.stroke(rays, with: .color(SextantLook.sun), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         } else {
             c.fill(ClassicDesign.moonPath(), with: .color(SextantLook.moon))
+        }
+    }
+
+    // MARK: - Date à segments
+
+    /// Le jour de la semaine (deux lettres) et le quantième (deux chiffres), en segments, comme sur un LCD : chaque bloc est
+    /// centré sur le rayon de sa minute (`weekdayMinute`, `dateMinute`), à `dateRadius` du pivot, et tourné pour que l’axe
+    /// vertical de ses caractères soit ce rayon (le haut vers le centre).
+    private func drawDate(_ context: inout GraphicsContext, look: SextantLook, weekday: Int?, dayOfMonth: Int?) {
+        if let weekday {
+            let letters = DialDateText.shortWeekday(weekday).prefix(2)
+                .folding(options: .diacriticInsensitive, locale: nil).uppercased()
+            drawBlock(&context, text: letters, minute: metrics.weekdayMinute, look: look)
+        }
+        if let dayOfMonth {
+            drawBlock(&context, text: dateText(dayOfMonth), minute: metrics.dateMinute, look: look)
+        }
+    }
+
+    /// Le texte du quantième sur deux cellules ; une cellule vide est un espace (segments éteints).
+    private func dateText(_ day: Int) -> String {
+        guard day < 10 else { return String(day) }
+        switch metrics.dateDigits {
+        case .leftAligned: return "\(day) "
+        case .rightAligned: return " \(day)"
+        case .zeroPadded: return "0\(day)"
+        }
+    }
+
+    private func drawBlock(_ context: inout GraphicsContext, text: String, minute: Double, look: SextantLook) {
+        let m = metrics
+        let geometry = SegmentGeometry(height: m.dateSize, widthRatio: m.dateWidthRatio,
+                                       thicknessRatio: m.dateThicknessRatio, gapRatio: m.dateGapRatio)
+        let spacing = m.dateSpacingRatio * m.dateSize
+        let count = Double(text.count)
+        let total = count * geometry.width + (count - 1) * spacing
+        let degrees = minute * 6
+        let a = degrees * .pi / 180
+        var c = context
+        c.translateBy(x: m.dateRadius * sin(a), y: -m.dateRadius * cos(a))
+        c.rotate(by: .degrees(degrees - 180))
+        var x = -total / 2
+        for character in text {
+            var cell = c
+            cell.translateBy(x: x, y: -geometry.height / 2)
+            if SegmentGlyphs.supports(character) {
+                let paths = SegmentGlyphs.paths(for: character, geometry: geometry, skew: m.dateSkew)
+                if m.dateGhostOpacity > 0 {
+                    cell.fill(paths.unlit, with: .color(look.segment.opacity(m.dateGhostOpacity)))
+                }
+                cell.fill(paths.lit, with: .color(look.segment))
+            } else {
+                // Caractère hors du jeu de segments (autre langue) : un texte épais, à la place.
+                cell.draw(Text(String(character)).font(.system(size: geometry.height * 0.75, weight: .heavy))
+                            .foregroundStyle(look.segment),
+                          at: CGPoint(x: geometry.width / 2, y: geometry.height / 2), anchor: .center)
+            }
+            x += geometry.width + spacing
         }
     }
 

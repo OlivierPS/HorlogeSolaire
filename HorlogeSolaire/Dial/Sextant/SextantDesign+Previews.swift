@@ -19,7 +19,7 @@ private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant
     let ring = SkyRingCalculator.ring(for: state, input: input,
                                       config: SkyRingConfig(visibility: .always), isExploring: false)
     let model = DialRenderModel(state: state, ring: ring, dayNight: .symbol, isDaytime: variant == .day,
-                                variant: variant, dayOfMonth: nil, weekday: nil, handsID: nil, separators: false)
+                                variant: variant, dayOfMonth: 28, weekday: 4, handsID: nil, separators: false)
     let design = SextantDesign(bezel: bezel)
     return Canvas { context, size in
         let scale = min(size.width, size.height) / 400

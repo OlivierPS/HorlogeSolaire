@@ -22,6 +22,8 @@ nonisolated struct SextantLook: Sendable {
     let dotEdge: Color
     let dotRim: Color
     let tick: Color
+    /// Les segments de la date (les segments éteints en sont une version très transparente).
+    let segment: Color
     /// Le moyeu (un dégradé ; uni la nuit) et l’axe.
     let hub: Gradient
     let pin: Color
@@ -72,7 +74,7 @@ nonisolated struct SextantLook: Sendable {
         face: faceColor, handBody: Color.oklch(0.737, 0.101, 83), handEdge: edgeColor, lume: Color.oklch(0.924, 0.041, 93),
         dot: Color.oklch(0.789, 0.103, 84), dotHigh: Color.oklch(0.900, 0.085, 92),
         dotEdge: Color.oklch(0.660, 0.105, 78), dotRim: Color.oklch(0.450, 0.080, 72),
-        tick: Color.oklch(0.685, 0.004, 107),
+        tick: Color.oklch(0.685, 0.004, 107), segment: Color.oklch(0.827, 0.078, 91),
         hub: gold, pin: pinColor, glow: nil)
 
     /// Nuit : corps des aiguilles presque noir, inserts et points « phosphorescents » (vert très pâle) avec halo.
@@ -82,7 +84,7 @@ nonisolated struct SextantLook: Sendable {
             face: faceColor, handBody: Color.oklch(0.297, 0.009, 89), handEdge: edgeColor, lume: Color.oklch(0.934, 0.069, 151),
             dot: Color.oklch(0.907, 0.090, 152), dotHigh: Color.oklch(0.975, 0.050, 152),
             dotEdge: Color.oklch(0.780, 0.090, 152), dotRim: Color.oklch(0.400, 0.060, 152),
-            tick: Color.oklch(0.604, 0.009, 157),
+            tick: Color.oklch(0.604, 0.009, 157), segment: Color.oklch(0.707, 0.073, 151),
             hub: Gradient(colors: [hub, hub]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
     }()
 

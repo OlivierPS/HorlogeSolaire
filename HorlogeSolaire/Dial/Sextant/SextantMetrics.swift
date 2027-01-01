@@ -61,6 +61,30 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var dotHighlightY = -0.35
     var dotRimWidth = 0.6
 
+    // MARK: - Date à segments
+
+    /// La date en segments, comme sur un LCD : le jour de la semaine (2 lettres) et le quantième (2 chiffres), chacun dans un
+    /// bloc posé sur le rayon d’une minute du cadran (6° par minute : 35 = 7 h, 25 = 5 h ; les valeurs fractionnaires sont
+    /// admises), à `dateRadius` du pivot (le centre du bloc), le haut des caractères vers le centre.
+    var weekdayMinute = 34.5
+    var dateMinute = 25.5
+    var dateRadius = 125.0
+    /// La hauteur d’un caractère, et les proportions qui en découlent : largeur, épaisseur des segments, espace entre segments
+    /// et espace entre caractères (en fraction de la hauteur). `dateSkew` incline les segments (0 : droits).
+    var dateSize = 34.0
+    var dateWidthRatio = 0.647
+    var dateThicknessRatio = 0.135
+    var dateGapRatio = 0.026
+    var dateSpacingRatio = 0.147
+    var dateSkew = 0.0
+    /// L’opacité des segments éteints (0 : invisibles).
+    var dateGhostOpacity = 0.0 //0.09
+
+    /// Un quantième à un chiffre : dans la cellule de gauche (la plus proche du milieu du cadran), dans celle de droite
+    /// (comme sur la montre d’origine), ou précédé d’un zéro.
+    enum DateDigits: Equatable, Sendable { case leftAligned, rightAligned, zeroPadded }
+    var dateDigits = DateDigits.leftAligned
+
     // MARK: - Anneau du ciel et symbole
 
     /// L’anneau du ciel : un liseré fin (rayon, épaisseur), dont l’opacité est multipliée par `nightRingDimming` la nuit.
@@ -70,7 +94,7 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var nightRingDimming = 0.5
     var ringSeparatorHalfLength = 5.0
     /// Le symbole jour/nuit : son centre est à cette hauteur sous le pivot.
-    var symbolY = 112.0
+    var symbolY = 125.0 // 112.0
 
     // MARK: - Nuit
 
