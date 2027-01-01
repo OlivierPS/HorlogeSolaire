@@ -83,7 +83,16 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     /// Un quantième à un chiffre : dans la cellule de gauche (la plus proche du milieu du cadran), dans celle de droite
     /// (comme sur la montre d’origine), ou précédé d’un zéro.
     enum DateDigits: Equatable, Sendable { case leftAligned, rightAligned, zeroPadded }
-    var dateDigits = DateDigits.leftAligned
+    var dateDigits = DateDigits.rightAligned
+
+    // MARK: - Trotteuse
+
+    /// La trotteuse (une vue à part, dessinée d’après `SextantDesign.secondHandShape`) : un trait fin, droit, sans contrepoids,
+    /// avec sa queue derrière le pivot, un capuchon au pivot et l’axe noir (`pinRadius`, comme les aiguilles).
+    var secondTip =         150.0 // 168.0
+    var secondTail =        18.0 //36.0
+    var secondWidth =       1.0
+    var secondCapRadius =   3.2
 
     // MARK: - Anneau du ciel et symbole
 

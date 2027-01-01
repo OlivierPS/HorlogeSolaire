@@ -15,7 +15,7 @@ import SolarCore
 /// des inserts « phosphorescents ».
 ///
 /// Faits : lunette, fond, graduations, aiguilles, moyeu, anneau du ciel (liseré), symbole jour/nuit et date à segments
-/// (`SegmentGlyphs`). À venir : la trotteuse.
+/// (`SegmentGlyphs`) et trotteuse (`SecondHandShape`).
 ///
 /// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `SextantMetrics`, les couleurs dans
 /// `SextantLook`.
@@ -42,12 +42,13 @@ nonisolated struct SextantDesign: DialDesign {
         }
     }
 
-    /// Pas encore de trotteuse (étape suivante). `hasDateWindows` est l’interrupteur de la date : ici, des segments.
+    /// `hasSecondHand` : la trotteuse est une vue à part (`SecondHandView`), dessinée d’après `secondHandShape`.
+    /// `hasDateWindows` est l’interrupteur de la date : ici, des segments.
     let capabilities = DialCapabilities(
         timeTypes: Set(TimeType.allCases).subtracting([.latin]),
         cycles: [.twelve],
         hasNightVariant: true,
-        hasSecondHand: false,
+        hasSecondHand: true,
         hasDateWindows: true)
 
     let handSets = [DialHandSet(id: "syringe", title: "Syringe")]
@@ -57,8 +58,16 @@ nonisolated struct SextantDesign: DialDesign {
         self.metrics = metrics
     }
 
-    /// Pas de trotteuse pour le moment : cette couleur n’est jamais lue.
-    func secondHandColor(variant: DialVariant) -> Color { .clear }
+    /// La trotteuse est une vue à part (`SecondHandView`) : sa couleur et sa forme viennent d’ici.
+    func secondHandColor(variant: DialVariant) -> Color { SextantLook.resolve(variant).secondHand }
+
+    func secondHandShape(variant: DialVariant) -> SecondHandShape {
+        let m = metrics
+        return SecondHandShape(tip: m.secondTip, tail: m.secondTail, width: m.secondWidth, roundCaps: false,
+                               counterweightRadius: 0, counterweightY: 0,
+                               capRadius: m.secondCapRadius, pinRadius: m.pinRadius, pinColor: SextantLook.pinColor,
+                               shadowOpacity: 0.4, shadowRadius: 2.5, shadowOffset: CGSize(width: 1, height: 2))
+    }
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
         let look = SextantLook.resolve(model.variant)

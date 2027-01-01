@@ -36,6 +36,7 @@ struct DialView: View {
             dayOfMonth: dayOfMonth, weekday: weekday, handsID: handsID,
             separators: differentiateWithoutColor)
         let secondHandColor = design.secondHandColor(variant: variant)
+        let secondHandShape = design.secondHandShape(variant: variant)
         ZStack {
             Canvas { context, size in
                 let scale = min(size.width, size.height) / 400
@@ -45,8 +46,8 @@ struct DialView: View {
             }
             switch secondHand {
             case .hidden: EmptyView()
-            case .frozen: SecondHandView(date: nil, color: secondHandColor)
-            case let .live(date): SecondHandView(date: date, color: secondHandColor)
+            case .frozen: SecondHandView(date: nil, color: secondHandColor, shape: secondHandShape)
+            case let .live(date): SecondHandView(date: date, color: secondHandColor, shape: secondHandShape)
             }
         }
         .aspectRatio(1, contentMode: .fit)

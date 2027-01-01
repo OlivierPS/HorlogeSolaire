@@ -47,10 +47,14 @@ nonisolated protocol DialDesign: Sendable {
     var handSets: [DialHandSet] { get }
     /// La couleur de la trotteuse pour la variante dessinée (lue seulement si `capabilities.hasSecondHand`).
     func secondHandColor(variant: DialVariant) -> Color
+    /// La forme de la trotteuse (lue seulement si `capabilities.hasSecondHand`) : `SecondHandShape.standard` par défaut.
+    func secondHandShape(variant: DialVariant) -> SecondHandShape
     func draw(into context: inout GraphicsContext, model: DialRenderModel)
 }
 
 nonisolated extension DialDesign {
+    func secondHandShape(variant: DialVariant) -> SecondHandShape { .standard }
+
     /// Le jeu d’aiguilles par défaut : le premier.
     var defaultHandsID: String { handSets.first?.id ?? "" }
 

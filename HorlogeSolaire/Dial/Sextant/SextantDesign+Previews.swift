@@ -21,11 +21,16 @@ private func sextantPreview(_ bezel: SextantDesign.Bezel, _ variant: DialVariant
     let model = DialRenderModel(state: state, ring: ring, dayNight: .symbol, isDaytime: variant == .day,
                                 variant: variant, dayOfMonth: 28, weekday: 4, handsID: nil, separators: false)
     let design = SextantDesign(bezel: bezel)
-    return Canvas { context, size in
-        let scale = min(size.width, size.height) / 400
-        context.translateBy(x: size.width / 2, y: size.height / 2)
-        context.scaleBy(x: scale, y: scale)
-        design.draw(into: &context, model: model)
+    // La trotteuse est une vue à part ; à 32 secondes (192°).
+    return ZStack {
+        Canvas { context, size in
+            let scale = min(size.width, size.height) / 400
+            context.translateBy(x: size.width / 2, y: size.height / 2)
+            context.scaleBy(x: scale, y: scale)
+            design.draw(into: &context, model: model)
+        }
+        SecondHandView(date: Date(timeIntervalSince1970: 32), color: design.secondHandColor(variant: variant),
+                       shape: design.secondHandShape(variant: variant))
     }
     .aspectRatio(1, contentMode: .fit)
     .padding(24)

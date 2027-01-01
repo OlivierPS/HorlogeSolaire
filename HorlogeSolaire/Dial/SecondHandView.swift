@@ -24,6 +24,8 @@ struct SecondHandView: View {
     let date: Date?
     /// Couleur de l’aiguille, fournie par le thème du cadran (acier bleui, plus clair sur fond sombre).
     let color: Color
+    /// La forme de l’aiguille, donnée par le design.
+    var shape: SecondHandShape = .standard
 
     private var degrees: Double {
         guard let date else { return 0 }
@@ -36,27 +38,31 @@ struct SecondHandView: View {
             let scale = min(size.width, size.height) / 400
             context.translateBy(x: size.width / 2, y: size.height / 2)
             context.scaleBy(x: scale, y: scale)
-            SecondHandPainter.draw(into: &context, color: color)
+            SecondHandPainter.draw(into: &context, color: color, shape: shape)
         }
         .rotationEffect(.degrees(degrees))
         .animation(nil, value: degrees)
-        .shadow(color: Palette.shadow.opacity(0.5), radius: 4, x: 2, y: 3)
+        .shadow(color: Palette.shadow.opacity(shape.shadowOpacity), radius: shape.shadowRadius,
+                x: shape.shadowOffset.width, y: shape.shadowOffset.height)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
 private enum SecondHandPainter {
-    /// Aiguille pointée vers le haut, en unités du cadran (pivot en 0, 0).
-    static func draw(into context: inout GraphicsContext, color: Color) {
+    /// Aiguille pointée vers le haut, en unités du cadran (pivot en 0, 0), d’après la forme que donne le design.
+    static func draw(into context: inout GraphicsContext, color: Color, shape: SecondHandShape) {
         var stem = Path()
-        stem.move(to: CGPoint(x: 0, y: 38))
-        stem.addLine(to: CGPoint(x: 0, y: -170))
+        stem.move(to: CGPoint(x: 0, y: shape.tail))
+        stem.addLine(to: CGPoint(x: 0, y: -shape.tip))
         context.stroke(stem, with: .color(color),
-                       style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-        context.fill(circle(at: CGPoint(x: 0, y: 30), radius: 4.5), with: .color(color))
-        context.fill(circle(at: .zero, radius: 4.5), with: .color(color))
-        context.fill(circle(at: .zero, radius: 1.8), with: .color(Palette.dialLow))
+                       style: StrokeStyle(lineWidth: shape.width, lineCap: shape.roundCaps ? .round : .butt))
+        if shape.counterweightRadius > 0 {
+            context.fill(circle(at: CGPoint(x: 0, y: shape.counterweightY), radius: shape.counterweightRadius),
+                         with: .color(color))
+        }
+        context.fill(circle(at: .zero, radius: shape.capRadius), with: .color(color))
+        context.fill(circle(at: .zero, radius: shape.pinRadius), with: .color(shape.pinColor))
     }
 
     private static func circle(at center: CGPoint, radius: Double) -> Path {

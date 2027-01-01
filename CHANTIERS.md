@@ -138,6 +138,7 @@ Chaque seconde, `ClockScreen` recalcule état, anneau, bande et condition du cie
 
 ## 7. Évolutions notées
 
+- Sextant (`Dial/Sextant/`) : à vérifier sur la montre d’origine, la place d’un quantième à un chiffre. Réglage `SextantMetrics.dateDigits` : `.leftAligned` (défaut : le chiffre dans la cellule de gauche, la plus proche du milieu du cadran, plus équilibré), `.rightAligned` (comme la montre d’origine) ou `.zeroPadded` (« 01 »). Les autres réglages de la date (`dateSize`, `dateRadius`, `weekdayMinute`, `dateMinute`, proportions, `dateSkew`, `dateGhostOpacity`) se règlent de la même façon, dans l’aperçu de `SextantDesign+Previews.swift`. Quand Sextant est terminé : le décrire dans `Architecture/drawing.md` et `Architecture/design-decisions.md`, et mettre à jour l’état de la fiche 1 (le catalogue compte alors huit designs).
 - Valeurs définitives de `ClassicMetrics` (largeur des repères de 5 minutes, longueur des repères de demi-heure, etc.) : à régler avec l’outil de réglage de Classic (étape 13c).
 - Une courte légende sous « Zero position » quand « Switching » est choisi, puisque l’étiquette seule n’explique pas son effet.
 - Éditeur de nom des slots (`SlotsSheet`) : vérifier la fermeture du clavier sur iPhone, comme dans la zone de saisie des lieux.
