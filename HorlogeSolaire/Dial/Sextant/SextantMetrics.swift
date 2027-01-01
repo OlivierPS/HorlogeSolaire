@@ -51,9 +51,23 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     /// partent de `tickOuterRadius`, les minutes 2 et 3 de `shortTickOuterRadius`. Les points des 5 minutes occupent
     /// exactement la bande des minutes 1 et 4.
     var tickOuterRadius = 172.0
-    var shortTickOuterRadius = 166.0
-    var tickInnerRadius = 160.0
+    var shortTickOuterRadius = 172.0
+    var tickInnerRadius = 158.0
     var tickWidth = 1.2
+
+    /// Le relief des points des 5 minutes : le foyer du reflet (décalage en fraction du rayon, vers le haut à gauche) et
+    /// l’épaisseur du liseré sombre (0 : pas de liseré).
+    var dotHighlightX = -0.3
+    var dotHighlightY = -0.35
+    var dotRimWidth = 0.6
+
+    // MARK: - Nuit
+
+    /// Le halo des deux inserts lumineux des aiguilles : de combien il déborde de l’insert (unités du cadran), sa force
+    /// (0 à 1, à l’insert) et son nombre de paliers. Les points n’ont pas de halo.
+    var lumeGlowSpread = 4.0
+    var lumeGlowOpacity = 0.45
+    var lumeGlowSteps = 4
 
     var dotRadius: Double { (tickOuterRadius - tickInnerRadius) / 2 }
     var dotCenterRadius: Double { (tickOuterRadius + tickInnerRadius) / 2 }

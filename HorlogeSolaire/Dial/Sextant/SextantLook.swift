@@ -17,11 +17,15 @@ nonisolated struct SextantLook: Sendable {
     let lume: Color
     /// Les points des 5 minutes et les repères des minutes.
     let dot: Color
+    /// Le reflet (au foyer), le bord plus sombre et le liseré des points.
+    let dotHigh: Color
+    let dotEdge: Color
+    let dotRim: Color
     let tick: Color
     /// Le moyeu (un dégradé ; uni la nuit) et l’axe.
     let hub: Gradient
     let pin: Color
-    /// Halo des parties phosphorescentes ; nil le jour (ombre portée ordinaire).
+    /// Halo des deux inserts lumineux des aiguilles (la nuit) ; nil le jour (ombre portée ordinaire).
     let glow: Color?
 
     // MARK: - Lunette
@@ -66,7 +70,9 @@ nonisolated struct SextantLook: Sendable {
     /// Jour : aiguilles et points dorés, insert crème.
     static let day = SextantLook(
         face: faceColor, handBody: Color.oklch(0.737, 0.101, 83), handEdge: edgeColor, lume: Color.oklch(0.924, 0.041, 93),
-        dot: Color.oklch(0.789, 0.103, 84), tick: Color.oklch(0.685, 0.004, 107),
+        dot: Color.oklch(0.789, 0.103, 84), dotHigh: Color.oklch(0.900, 0.085, 92),
+        dotEdge: Color.oklch(0.660, 0.105, 78), dotRim: Color.oklch(0.450, 0.080, 72),
+        tick: Color.oklch(0.685, 0.004, 107),
         hub: gold, pin: pinColor, glow: nil)
 
     /// Nuit : corps des aiguilles presque noir, inserts et points « phosphorescents » (vert très pâle) avec halo.
@@ -74,7 +80,9 @@ nonisolated struct SextantLook: Sendable {
         let hub = Color.oklch(0.568, 0.076, 87)
         return SextantLook(
             face: faceColor, handBody: Color.oklch(0.297, 0.009, 89), handEdge: edgeColor, lume: Color.oklch(0.934, 0.069, 151),
-            dot: Color.oklch(0.907, 0.090, 152), tick: Color.oklch(0.604, 0.009, 157),
+            dot: Color.oklch(0.907, 0.090, 152), dotHigh: Color.oklch(0.975, 0.050, 152),
+            dotEdge: Color.oklch(0.780, 0.090, 152), dotRim: Color.oklch(0.400, 0.060, 152),
+            tick: Color.oklch(0.604, 0.009, 157),
             hub: Gradient(colors: [hub, hub]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
     }()
 

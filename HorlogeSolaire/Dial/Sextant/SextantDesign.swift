@@ -92,18 +92,29 @@ nonisolated struct SextantDesign: DialDesign {
 
     // MARK: - Graduations
 
-    /// Douze points (toutes les 5 minutes) et quarante-huit repères. Un seul tracé pour tous les repères, un seul pour tous les points.
+    /// Douze points (toutes les 5 minutes) et quarante-huit repères. Un seul tracé pour tous les repères. Chaque point a son
+    /// relief : un reflet décalé vers le haut à gauche, un bord plus sombre et un liseré fin. Aucun halo, même la nuit.
     private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook) {
         let m = metrics
+        let r = m.dotRadius
+        let shading = Gradient(stops: [
+            .init(color: look.dotHigh, location: 0),
+            .init(color: look.dot, location: 0.55),
+            .init(color: look.dotEdge, location: 1)
+        ])
         var ticks = Path()
-        var dots = Path()
         for i in 0..<60 {
             let a = Double(i) * .pi / 30
             let s = sin(a), c = -cos(a)
             if i % 5 == 0 {
                 let center = CGPoint(x: m.dotCenterRadius * s, y: m.dotCenterRadius * c)
-                dots.addEllipse(in: CGRect(x: center.x - m.dotRadius, y: center.y - m.dotRadius,
-                                           width: 2 * m.dotRadius, height: 2 * m.dotRadius))
+                let dot = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
+                context.fill(dot, with: .radialGradient(
+                    shading, center: CGPoint(x: center.x + m.dotHighlightX * r, y: center.y + m.dotHighlightY * r),
+                    startRadius: 0, endRadius: 1.5 * r))
+                if m.dotRimWidth > 0 {
+                    context.stroke(dot, with: .color(look.dotRim), lineWidth: m.dotRimWidth)
+                }
             } else {
                 let outer = (i % 5 == 1 || i % 5 == 4) ? m.tickOuterRadius : m.shortTickOuterRadius
                 ticks.move(to: CGPoint(x: outer * s, y: outer * c))
@@ -111,53 +122,77 @@ nonisolated struct SextantDesign: DialDesign {
             }
         }
         context.stroke(ticks, with: .color(look.tick), style: StrokeStyle(lineWidth: m.tickWidth, lineCap: .butt))
-        if let glow = look.glow {
-            context.drawLayer { layer in
-                layer.addFilter(.shadow(color: glow.opacity(0.55), radius: 3, x: 0, y: 0))
-                layer.fill(dots, with: .color(look.dot))
-            }
-        } else {
-            context.fill(dots, with: .color(look.dot))
-        }
     }
 
     // MARK: - Aiguilles
 
+    /// Le jour : une seule couche (aiguilles, inserts, moyeu) avec l’ombre portée. La nuit : pas d’ombre, et seuls les deux
+    /// inserts lumineux ont un halo (`lumeGlowSpread`, `lumeGlowOpacity`, `lumeGlowSteps`), dessiné après les aiguilles.
     private func drawHands(_ context: inout GraphicsContext, angles: HandAngles, look: SextantLook) {
         let m = metrics
+        let isNight = look.glow != nil
         context.drawLayer { layer in
-            if let glow = look.glow {
-                layer.addFilter(.shadow(color: glow.opacity(0.5), radius: 4, x: 0, y: 0))
-            } else {
+            if !isNight {
                 layer.addFilter(.shadow(color: Palette.shadow.opacity(0.55), radius: 5, x: 2, y: 4))
             }
             if let hour = angles.hourDeg {
-                drawHand(layer, degrees: hour, hand: m.hour, look: look)
+                drawHand(layer, degrees: hour, hand: m.hour, look: look, withLume: !isNight)
             }
-            drawHand(layer, degrees: angles.minuteDeg, hand: m.minute, look: look)
+            drawHand(layer, degrees: angles.minuteDeg, hand: m.minute, look: look, withLume: !isNight)
             let r = m.hubRadius
             layer.fill(Self.circle(r),
                        with: .linearGradient(look.hub, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
             layer.fill(Self.circle(m.pinRadius), with: .color(look.pin))
         }
+        guard let glow = look.glow else { return }
+        if let hour = angles.hourDeg {
+            drawLume(context, degrees: hour, hand: m.hour, look: look, glow: glow)
+        }
+        drawLume(context, degrees: angles.minuteDeg, hand: m.minute, look: look, glow: glow)
     }
 
-    /// Une « seringue à l’envers » : la tige fine près du moyeu, puis l’index en capsule, avec son insert lumineux.
-    private func drawHand(_ layer: GraphicsContext, degrees: Double, hand: SextantMetrics.Hand, look: SextantLook) {
+    /// Une « seringue à l’envers » : la tige fine près du moyeu, puis l’index en capsule, avec (ou sans) son insert lumineux.
+    private func drawHand(_ layer: GraphicsContext, degrees: Double, hand: SextantMetrics.Hand, look: SextantLook,
+                          withLume: Bool) {
         let m = metrics
         var c = layer
         c.rotate(by: .degrees(degrees))
         let w = m.indexWidth
-        let top = -hand.length
         let stem = Path(CGRect(x: -m.stemWidth / 2, y: -hand.stemLength - 1, width: m.stemWidth, height: hand.stemLength + 1))
-        let index = Path(roundedRect: CGRect(x: -w / 2, y: top, width: w, height: hand.indexLength), cornerRadius: w / 2)
-        let lumeWidth = w - 2 * m.lumeSideInset
-        let lume = Path(roundedRect: CGRect(x: -lumeWidth / 2, y: top + m.lumeEndInset, width: lumeWidth,
-                                            height: hand.indexLength - 2 * m.lumeEndInset),
-                        cornerRadius: lumeWidth / 2)
+        let index = Path(roundedRect: CGRect(x: -w / 2, y: -hand.length, width: w, height: hand.indexLength), cornerRadius: w / 2)
         c.fill(stem, with: .color(look.handBody))
         c.fill(index, with: .color(look.handBody))
         c.stroke(index, with: .color(look.handEdge), lineWidth: 0.5)
-        c.fill(lume, with: .color(look.lume))
+        if withLume {
+            c.fill(lumePath(for: hand), with: .color(look.lume))
+        }
+    }
+
+    /// L’insert lumineux seul. La nuit (`glow` non nil), il est précédé de son halo : quelques capsules plus larges, de plus en
+    /// plus étendues et transparentes (`lumeGlowSpread`, `lumeGlowOpacity`, `lumeGlowSteps`). Pas de filtre de flou : le rendu
+    /// est net, réglable et léger.
+    private func drawLume(_ layer: GraphicsContext, degrees: Double, hand: SextantMetrics.Hand, look: SextantLook,
+                          glow: Color? = nil) {
+        let m = metrics
+        var c = layer
+        c.rotate(by: .degrees(degrees))
+        if let glow {
+            let steps = max(m.lumeGlowSteps, 1)
+            for k in stride(from: steps, through: 1, by: -1) {
+                let spread = m.lumeGlowSpread * Double(k) / Double(steps)
+                c.fill(lumePath(for: hand, expandedBy: spread),
+                       with: .color(glow.opacity(m.lumeGlowOpacity / Double(steps))))
+            }
+        }
+        c.fill(lumePath(for: hand), with: .color(look.lume))
+    }
+
+    private func lumePath(for hand: SextantMetrics.Hand, expandedBy spread: Double = 0) -> Path {
+        let m = metrics
+        let width = m.indexWidth - 2 * m.lumeSideInset
+        return Path(roundedRect: CGRect(x: -width / 2 - spread, y: -hand.length + m.lumeEndInset - spread,
+                                        width: width + 2 * spread,
+                                        height: hand.indexLength - 2 * m.lumeEndInset + 2 * spread),
+                    cornerRadius: width / 2 + spread)
     }
 }
