@@ -20,11 +20,15 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
         var stemLength: Double
         /// Longueur de l’index (la pointe est à `stemLength + indexLength` du pivot).
         var indexLength: Double
+        /// Facteur de largeur propre à cette aiguille (tige, corps et insert).
+        var widthScale: Double = 1
+        /// Longueur du raccord progressif entre la tige et le corps.
+        var shoulderLength: Double = 3
 
         var length: Double { stemLength + indexLength }
     }
 
-    var hour = Hand(stemLength: 32, indexLength: 64.1)
+    var hour = Hand(stemLength: 32, indexLength: 64.1, widthScale: 1.15)
     var minute = Hand(stemLength: 35, indexLength: 109.9)
     /// Largeur de la tige et de l’index (les rayons des coins en découlent : la demi-largeur).
     var stemWidth = 3.6
@@ -162,9 +166,17 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
 
     static let standard: SextantMetrics = {
         var m = SextantMetrics()
+        m.hour = Hand(stemLength: 21.5, indexLength: 68.5, widthScale: 1.1, shoulderLength: 5.5)
+        m.minute = Hand(stemLength: 21, indexLength: 134.5, widthScale: 1, shoulderLength: 5.5)
+        m.indexWidth = 11
+        m.lumeEndInset = 3.8
+        m.lumeSideInset = 2.3
         m.goldDotRimWidth = 1.15
         m.goldDotDayRelief = 0.35
         m.goldTickWidth = 1.2
+        m.secondTip = 157.5
+        m.secondTail = 0
+        m.secondWidth = 1.3
         m.ringRadius = 191.5
         m.ringWidth = 3.8
         return m

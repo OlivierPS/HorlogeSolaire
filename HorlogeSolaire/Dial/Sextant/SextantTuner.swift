@@ -74,7 +74,7 @@ private struct SextantTuner: View {
                 .pickerStyle(.segmented)
             Toggle(isOn: $night) { Text(verbatim: "Night") }
             Toggle(isOn: Binding(get: { bezel == .gold }, set: { bezel = $0 ? .gold : .steel })) {
-                Text(verbatim: "Gold bezel")
+                Text(verbatim: "Gold metal")
             }
             Toggle(isOn: $showsSecondHand) { Text(verbatim: "Second hand (Date scene)") }
 
@@ -107,9 +107,13 @@ private struct SextantTuner: View {
             TunerHeader("Hour hand")
             slider("Stem length", $metrics.hour.stemLength, 10...70, step: 0.5)
             slider("Index length", $metrics.hour.indexLength, 30...120, step: 0.5)
+            slider("Width scale", $metrics.hour.widthScale, 0.6...1.8, step: 0.01)
+            slider("Shoulder length", $metrics.hour.shoulderLength, 0...12, step: 0.25)
             TunerHeader("Minute hand")
             slider("Stem length", $metrics.minute.stemLength, 10...70, step: 0.5)
             slider("Index length", $metrics.minute.indexLength, 50...150, step: 0.5)
+            slider("Width scale", $metrics.minute.widthScale, 0.6...1.8, step: 0.01)
+            slider("Shoulder length", $metrics.minute.shoulderLength, 0...12, step: 0.25)
             TunerHeader("Hands (both)")
             slider("Stem width", $metrics.stemWidth, 1...8, step: 0.1)
             slider("Index width", $metrics.indexWidth, 4...16, step: 0.1)
@@ -123,21 +127,21 @@ private struct SextantTuner: View {
             slider("Tail", $metrics.secondTail, 0...60, step: 0.5)
             slider("Width", $metrics.secondWidth, 0.3...3, step: 0.1)
             slider("Cap radius", $metrics.secondCapRadius, 1...8, step: 0.1)
-            TunerHeader("Gold graduations")
+            TunerHeader("Graduations (both metals)")
             slider("Dot center radius", $metrics.goldDotCenterRadius, 165...190, step: 0.25)
             slider("Dot radius", $metrics.goldDotRadius, 2...10, step: 0.1)
-            slider("Gold dot rim width", $metrics.goldDotRimWidth, 0...2, step: 0.05)
+            slider("Dot rim width", $metrics.goldDotRimWidth, 0...2, step: 0.05)
             slider("Paint inset ratio", $metrics.goldDotPaintInsetRatio, 0...0.35, step: 0.01)
             slider("Night dot metal opacity", $metrics.goldDotNightMetalOpacity, 0...0.3, step: 0.01)
             slider("Day dot relief", $metrics.goldDotDayRelief, 0...0.35, step: 0.01)
             slider("Night dot relief", $metrics.goldDotNightRelief, 0...0.15, step: 0.005)
             slider("Dot light X", $metrics.goldDotLightX, -0.7...0.7, step: 0.05)
             slider("Dot light Y", $metrics.goldDotLightY, -0.7...0.7, step: 0.05)
-            slider("Gold tick outer radius", $metrics.goldTickOuterRadius, 165...194, step: 0.25)
-            slider("Gold short tick outer radius", $metrics.goldShortTickOuterRadius, 165...194, step: 0.25)
-            slider("Gold tick inner radius", $metrics.goldTickInnerRadius, 155...188, step: 0.25)
-            slider("Gold tick width", $metrics.goldTickWidth, 0.3...2.5, step: 0.05)
-            if bezel == .gold {
+            slider("Tick outer radius", $metrics.goldTickOuterRadius, 165...194, step: 0.25)
+            slider("Short tick outer radius", $metrics.goldShortTickOuterRadius, 165...194, step: 0.25)
+            slider("Tick inner radius", $metrics.goldTickInnerRadius, 155...188, step: 0.25)
+            slider("Tick width", $metrics.goldTickWidth, 0.3...2.5, step: 0.05)
+            Group {
                 let pointInner = metrics.goldDotCenterRadius - metrics.goldDotRadius - metrics.goldDotRimWidth / 2
                 let pointOuter = metrics.goldDotCenterRadius + metrics.goldDotRadius + metrics.goldDotRimWidth / 2
                 let tickMin = min(metrics.goldTickOuterRadius, metrics.goldShortTickOuterRadius)
@@ -146,36 +150,22 @@ private struct SextantTuner: View {
                     || metrics.goldTickInnerRadius < metrics.goldFaceRadius || tickMax > metrics.goldTrackOuterRadius
                     || metrics.goldTickInnerRadius > tickMin || metrics.goldFaceRadius >= metrics.goldTrackOuterRadius
                     || metrics.goldTrackOuterRadius > metrics.goldOuterRadius {
-                    Text(verbatim: "Gold geometry: marks outside the track, or radii out of order.")
+                    Text(verbatim: "Geometry: marks outside the track, or radii out of order.")
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }
             }
-            TunerHeader("Steel graduations")
-            slider("Outer radius", $metrics.tickOuterRadius, 150...180, step: 0.5)
-            slider("Short tick outer radius", $metrics.shortTickOuterRadius, 150...180, step: 0.5)
-            slider("Inner radius", $metrics.tickInnerRadius, 140...175, step: 0.5)
-            slider("Tick width", $metrics.tickWidth, 0.5...5, step: 0.1)
-            slider("Dot highlight X", $metrics.dotHighlightX, -0.6...0.6, step: 0.02)
-            slider("Dot highlight Y", $metrics.dotHighlightY, -0.6...0.6, step: 0.02)
-            slider("Dot rim width", $metrics.dotRimWidth, 0...2, step: 0.1)
             TunerHeader("Ring and symbol")
             slider("Ring radius", $metrics.ringRadius, 120...195, step: 0.5)
             slider("Ring width", $metrics.ringWidth, 0.5...6, step: 0.1)
             slider("Night ring dimming", $metrics.nightRingDimming, 0...1, step: 0.05)
             slider("Separator half length", $metrics.ringSeparatorHalfLength, 2...10, step: 0.5)
             slider("Symbol Y", $metrics.symbolY, 60...170, step: 0.5)
-            TunerHeader("Gold surfaces")
-            slider("Gold outer radius", $metrics.goldOuterRadius, 190...200, step: 0.5)
+            TunerHeader("Surfaces (both metals)")
+            slider("Outer radius", $metrics.goldOuterRadius, 190...200, step: 0.5)
             slider("Track outer radius", $metrics.goldTrackOuterRadius, 180...199, step: 0.5)
-            slider("Gold face radius", $metrics.goldFaceRadius, 150...188, step: 0.5)
+            slider("Face radius", $metrics.goldFaceRadius, 150...188, step: 0.5)
             slider("Night bezel opacity", $metrics.goldNightBezelOpacity, 0...0.3, step: 0.01)
-            TunerHeader("Steel bezel and face")
-            slider("Outer radius", $metrics.outerRadius, 190...200, step: 0.5)
-            slider("Separator radius", $metrics.separatorRadius, 176...199, step: 0.5)
-            slider("Inner ring radius", $metrics.innerRingRadius, 170...195, step: 0.5)
-            slider("Inner ring width", $metrics.innerRingWidth, 1...14, step: 0.5)
-            slider("Face radius", $metrics.faceRadius, 165...195, step: 0.5)
             TunerHeader("Night glow (lume)")
             slider("Spread", $metrics.lumeGlowSpread, 0...8, step: 0.1)
             slider("Opacity", $metrics.lumeGlowOpacity, 0...1, step: 0.05)
@@ -210,10 +200,11 @@ private extension SextantMetrics {
             if abs(value - base[keyPath: path]) > 1e-9 { lines.append("        m.\(name) = \(tunerNumber(value))") }
         }
         func hand(_ name: String, _ value: Hand, _ reference: Hand) {
-            guard abs(value.stemLength - reference.stemLength) > 1e-9 || abs(value.indexLength - reference.indexLength) > 1e-9
-            else { return }
+            guard value != reference else { return }
             lines.append("        m.\(name) = Hand(stemLength: \(tunerNumber(value.stemLength)), "
-                         + "indexLength: \(tunerNumber(value.indexLength)))")
+                         + "indexLength: \(tunerNumber(value.indexLength)), "
+                         + "widthScale: \(tunerNumber(value.widthScale)), "
+                         + "shoulderLength: \(tunerNumber(value.shoulderLength)))")
         }
         hand("hour", hour, base.hour)
         hand("minute", minute, base.minute)

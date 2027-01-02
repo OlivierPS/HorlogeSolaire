@@ -20,7 +20,7 @@ import SolarCore
 /// Ce fichier ne contient que l’ordre et la manière de dessiner : la géométrie est dans `SextantMetrics`, les couleurs dans
 /// `SextantLook`.
 nonisolated struct SextantDesign: DialDesign {
-    /// `steel` : lunette acier. `gold` : disque extérieur doré, cercle intérieur acier.
+    /// Même géométrie ; seul le métal de la lunette, des aiguilles et des sertissages change.
     enum Bezel: Sendable { case steel, gold }
 
     /// Les angles des aiguilles après le pas du mouvement (`HandAngles` ne se construit que dans SolarCore).
@@ -67,7 +67,7 @@ nonisolated struct SextantDesign: DialDesign {
     }
 
     /// La trotteuse est une vue à part (`SecondHandView`) : sa couleur et sa forme viennent d’ici.
-    func secondHandColor(variant: DialVariant) -> Color { SextantLook.resolve(variant).secondHand }
+    func secondHandColor(variant: DialVariant) -> Color { SextantLook.resolve(variant, bezel: bezel).secondHand }
 
     func secondHandShape(variant: DialVariant) -> SecondHandShape {
         let m = metrics
@@ -78,17 +78,13 @@ nonisolated struct SextantDesign: DialDesign {
     }
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
-        let look = SextantLook.resolve(model.variant)
+        let look = SextantLook.resolve(model.variant, bezel: bezel)
         drawBezel(&context, variant: model.variant)
-        if bezel == .gold {
-            let night = model.variant == .night
-            context.fill(Self.circle(metrics.goldTrackOuterRadius),
-                         with: .color(night ? SextantLook.goldNightTrack : SextantLook.goldDayTrack))
-            context.fill(Self.circle(metrics.goldFaceRadius),
-                         with: .color(night ? SextantLook.goldNightFace : SextantLook.goldDayFace))
-        } else {
-            context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
-        }
+        let night = model.variant == .night
+        context.fill(Self.circle(metrics.goldTrackOuterRadius),
+                     with: .color(night ? SextantLook.goldNightTrack : SextantLook.goldDayTrack))
+        context.fill(Self.circle(metrics.goldFaceRadius),
+                     with: .color(night ? SextantLook.goldNightFace : SextantLook.goldDayFace))
         drawGraduations(&context, look: look, variant: model.variant)
         drawRing(&context, ring: model.ring, separators: model.separators,
                  dimming: model.variant == .night ? metrics.nightRingDimming : 1)
@@ -116,45 +112,26 @@ nonisolated struct SextantDesign: DialDesign {
     /// Le disque extérieur, son filet, puis le cercle intérieur. Les dégradés vont du haut à gauche vers le bas à droite
     /// (celui du cercle intérieur est inversé pour l’acier).
     private func drawBezel(_ context: inout GraphicsContext, variant: DialVariant) {
-        let m = metrics
-        if bezel == .gold {
-            var metalLayer = context
-            if variant == .night { metalLayer.opacity *= m.goldNightBezelOpacity }
-            let r = m.goldOuterRadius
-            metalLayer.fill(Self.circle(r), with: .linearGradient(
-                SextantLook.satinGold, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
-            return
-        }
-        let metal = SextantLook.bezelMetal(bezel)
-        let r = m.outerRadius
-        context.fill(Self.circle(r),
-                     with: .linearGradient(metal.outer, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
-        context.stroke(Self.circle(m.separatorRadius), with: .color(metal.separator), lineWidth: 0.8)
-        let c = m.innerRingRadius
-        let start = metal.innerReversed ? CGPoint(x: c, y: c) : CGPoint(x: -c, y: -c)
-        let end = metal.innerReversed ? CGPoint(x: -c, y: -c) : CGPoint(x: c, y: c)
-        context.stroke(Self.circle(c), with: .linearGradient(metal.inner, startPoint: start, endPoint: end),
-                       lineWidth: m.innerRingWidth)
+        var metalLayer = context
+        if variant == .night { metalLayer.opacity *= metrics.goldNightBezelOpacity }
+        let color = bezel == .gold ? SextantLook.handGold : SextantLook.handSteel
+        metalLayer.fill(Self.circle(metrics.goldOuterRadius), with: .color(color))
     }
 
     // MARK: - Graduations
 
-    /// Douze points et quarante-huit repères. Gold : cœur peint en aplat et sertissage discret ; Steel conserve son relief.
+    /// Douze points peints et quarante-huit repères, de géométrie identique pour Gold et Steel.
     /// Les points restent sans halo, même la nuit.
     private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook, variant: DialVariant) {
         let m = metrics
-        let r = bezel == .gold ? m.goldDotRadius : m.dotRadius
-        let dotCenter = bezel == .gold ? m.goldDotCenterRadius : m.dotCenterRadius
-        let dotRim = bezel == .gold ? m.goldDotRimWidth : m.dotRimWidth
-        let tickOuter = bezel == .gold ? m.goldTickOuterRadius : m.tickOuterRadius
-        let shortOuter = bezel == .gold ? m.goldShortTickOuterRadius : m.shortTickOuterRadius
-        let tickInner = bezel == .gold ? m.goldTickInnerRadius : m.tickInnerRadius
-        let tickWidth = bezel == .gold ? m.goldTickWidth : m.tickWidth
-        let shading = Gradient(stops: [
-            .init(color: look.dotHigh, location: 0),
-            .init(color: look.dot, location: 0.55),
-            .init(color: look.dotEdge, location: 1)
-        ])
+        // Les métriques historiquement nommées gold sont communes aux deux métaux.
+        let r = m.goldDotRadius
+        let dotCenter = m.goldDotCenterRadius
+        let dotRim = m.goldDotRimWidth
+        let tickOuter = m.goldTickOuterRadius
+        let shortOuter = m.goldShortTickOuterRadius
+        let tickInner = m.goldTickInnerRadius
+        let tickWidth = m.goldTickWidth
         var ticks = Path()
         for i in 0..<60 {
             let a = Double(i) * .pi / 30
@@ -162,36 +139,27 @@ nonisolated struct SextantDesign: DialDesign {
             if i % 5 == 0 {
                 let center = CGPoint(x: dotCenter * s, y: dotCenter * c)
                 let dot = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
-                if bezel == .gold {
-                    let metalOpacity = variant == .night ? m.goldDotNightMetalOpacity : 1
-                    context.fill(dot, with: .color(look.handBody.opacity(metalOpacity)))
-                    let insetRatio = min(max(m.goldDotPaintInsetRatio, 0), 1)
-                    let paintRadius = r * (1 - insetRatio)
-                    let paint = Path(ellipseIn: CGRect(x: center.x - paintRadius, y: center.y - paintRadius,
-                                                      width: 2 * paintRadius, height: 2 * paintRadius))
-                    context.fill(paint, with: .color(look.lume))
-                    let relief = min(max(variant == .night ? m.goldDotNightRelief : m.goldDotDayRelief, 0), 1)
-                    if relief > 0 && paintRadius > 0 {
-                        let surface = Gradient(stops: [
-                            .init(color: Color.white.opacity(relief * 0.6), location: 0),
-                            .init(color: Color.clear, location: 0.45),
-                            .init(color: Color.black.opacity(relief), location: 1)
-                        ])
-                        context.fill(paint, with: .radialGradient(
-                            surface, center: CGPoint(x: center.x + m.goldDotLightX * paintRadius,
-                                                     y: center.y + m.goldDotLightY * paintRadius),
-                            startRadius: 0, endRadius: 1.5 * paintRadius))
-                    }
-                    if dotRim > 0 {
-                        context.stroke(dot, with: .color(look.dotRim.opacity(metalOpacity)), lineWidth: dotRim)
-                    }
-                } else {
-                    context.fill(dot, with: .radialGradient(
-                        shading, center: CGPoint(x: center.x + m.dotHighlightX * r, y: center.y + m.dotHighlightY * r),
-                        startRadius: 0, endRadius: 1.5 * r))
-                    if dotRim > 0 {
-                        context.stroke(dot, with: .color(look.dotRim), lineWidth: dotRim)
-                    }
+                let metalOpacity = variant == .night ? m.goldDotNightMetalOpacity : 1
+                context.fill(dot, with: .color(look.handBody.opacity(metalOpacity)))
+                let insetRatio = min(max(m.goldDotPaintInsetRatio, 0), 1)
+                let paintRadius = r * (1 - insetRatio)
+                let paint = Path(ellipseIn: CGRect(x: center.x - paintRadius, y: center.y - paintRadius,
+                                                  width: 2 * paintRadius, height: 2 * paintRadius))
+                context.fill(paint, with: .color(look.lume))
+                let relief = min(max(variant == .night ? m.goldDotNightRelief : m.goldDotDayRelief, 0), 1)
+                if relief > 0 && paintRadius > 0 {
+                    let surface = Gradient(stops: [
+                        .init(color: Color.white.opacity(relief * 0.6), location: 0),
+                        .init(color: Color.clear, location: 0.45),
+                        .init(color: Color.black.opacity(relief), location: 1)
+                    ])
+                    context.fill(paint, with: .radialGradient(
+                        surface, center: CGPoint(x: center.x + m.goldDotLightX * paintRadius,
+                                                 y: center.y + m.goldDotLightY * paintRadius),
+                        startRadius: 0, endRadius: 1.5 * paintRadius))
+                }
+                if dotRim > 0 {
+                    context.stroke(dot, with: .color(look.dotRim.opacity(metalOpacity)), lineWidth: dotRim)
                 }
             } else {
                 let outer = (i % 5 == 1 || i % 5 == 4) ? tickOuter : shortOuter
@@ -391,10 +359,7 @@ nonisolated struct SextantDesign: DialDesign {
             if let hour = angles.hourDeg {
                 drawHand(layer, degrees: hour, hand: m.hour, look: look, withLume: !isNight)
             }
-            drawHand(layer, degrees: angles.minuteDeg, hand: m.minute, look: look, withLume: !isNight)
-            let r = m.hubRadius
-            layer.fill(Self.circle(r),
-                       with: .linearGradient(look.hub, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
+            drawHand(layer, degrees: angles.minuteDeg, hand: m.minute, look: look, withLume: !isNight, withHub: true)
             layer.fill(Self.circle(m.pinRadius), with: .color(look.pin))
         }
         guard let glow = look.glow else { return }
@@ -404,18 +369,38 @@ nonisolated struct SextantDesign: DialDesign {
         drawLume(context, degrees: angles.minuteDeg, hand: m.minute, look: look, glow: glow)
     }
 
-    /// Une « seringue à l’envers » : la tige fine près du moyeu, puis l’index en capsule, avec (ou sans) son insert lumineux.
+    /// Une silhouette continue : tige, épaule douce et corps à bout arrondi, avec ou sans insert lumineux.
     private func drawHand(_ layer: GraphicsContext, degrees: Double, hand: SextantMetrics.Hand, look: SextantLook,
-                          withLume: Bool) {
+                          withLume: Bool, withHub: Bool = false) {
         let m = metrics
         var c = layer
         c.rotate(by: .degrees(degrees))
-        let w = m.indexWidth
-        let stem = Path(CGRect(x: -m.stemWidth / 2, y: -hand.stemLength - 1, width: m.stemWidth, height: hand.stemLength + 1))
-        let index = Path(roundedRect: CGRect(x: -w / 2, y: -hand.length, width: w, height: hand.indexLength), cornerRadius: w / 2)
-        c.fill(stem, with: .color(look.handBody))
-        c.fill(index, with: .color(look.handBody))
-        c.stroke(index, with: .color(look.handEdge), lineWidth: 0.5)
+        let halfWidth = m.indexWidth * hand.widthScale / 2
+        let halfStem = min(m.stemWidth * hand.widthScale / 2, halfWidth)
+        let shoulder = min(max(hand.shoulderLength, 0), max(hand.indexLength - 2 * halfWidth, 0))
+        let baseY = -hand.stemLength
+        let shoulderY = baseY - shoulder
+        let tipY = -hand.length
+        var body = Path()
+        body.move(to: CGPoint(x: -halfStem, y: 0))
+        body.addLine(to: CGPoint(x: halfStem, y: 0))
+        body.addLine(to: CGPoint(x: halfStem, y: baseY))
+        body.addCurve(to: CGPoint(x: halfWidth, y: shoulderY),
+                      control1: CGPoint(x: halfStem, y: baseY - shoulder / 2),
+                      control2: CGPoint(x: halfWidth, y: shoulderY + shoulder / 2))
+        body.addLine(to: CGPoint(x: halfWidth, y: tipY + halfWidth))
+        body.addQuadCurve(to: CGPoint(x: 0, y: tipY), control: CGPoint(x: halfWidth, y: tipY))
+        body.addQuadCurve(to: CGPoint(x: -halfWidth, y: tipY + halfWidth), control: CGPoint(x: -halfWidth, y: tipY))
+        body.addLine(to: CGPoint(x: -halfWidth, y: shoulderY))
+        body.addCurve(to: CGPoint(x: -halfStem, y: baseY),
+                      control1: CGPoint(x: -halfWidth, y: shoulderY + shoulder / 2),
+                      control2: CGPoint(x: -halfStem, y: baseY - shoulder / 2))
+        body.closeSubpath()
+        if withHub {
+            body = body.union(Self.circle(m.hubRadius))
+        }
+        c.fill(body, with: .color(look.handBody))
+        c.stroke(body, with: .color(look.handEdge), lineWidth: 0.5)
         if withLume {
             c.fill(lumePath(for: hand), with: .color(look.lume))
         }
@@ -442,10 +427,14 @@ nonisolated struct SextantDesign: DialDesign {
 
     private func lumePath(for hand: SextantMetrics.Hand, expandedBy spread: Double = 0) -> Path {
         let m = metrics
-        let width = m.indexWidth - 2 * m.lumeSideInset
+        let bodyWidth = m.indexWidth * hand.widthScale
+        let width = max((m.indexWidth - 2 * m.lumeSideInset) * hand.widthScale, 0)
+        let shoulder = min(max(hand.shoulderLength, 0), max(hand.indexLength - bodyWidth, 0))
+        let bottomInset = max(m.lumeEndInset, shoulder + m.lumeSideInset * hand.widthScale)
+        let height = max(hand.indexLength - m.lumeEndInset - bottomInset, 0)
+        guard width > 0 && height > 0 else { return Path() }
         return Path(roundedRect: CGRect(x: -width / 2 - spread, y: -hand.length + m.lumeEndInset - spread,
-                                        width: width + 2 * spread,
-                                        height: hand.indexLength - 2 * m.lumeEndInset + 2 * spread),
+                                        width: width + 2 * spread, height: height + 2 * spread),
                     cornerRadius: width / 2 + spread)
     }
 }
