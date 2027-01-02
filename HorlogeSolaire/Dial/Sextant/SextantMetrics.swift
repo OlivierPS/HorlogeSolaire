@@ -51,6 +51,15 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var goldFaceRadius = 178.0
     var goldNightBezelOpacity = 0.08
 
+    // Gold : les points sont indépendants de la longueur des traits.
+    var goldDotCenterRadius = 186.0
+    var goldDotRadius = 4.0
+    var goldDotRimWidth = 0.5
+    var goldTickOuterRadius = 190.0
+    var goldShortTickOuterRadius = 188.0
+    var goldTickInnerRadius = 180.0
+    var goldTickWidth = 0.8
+
     // MARK: - Graduations
 
     /// Les repères des minutes vont tous jusqu’à `tickInnerRadius` ; les minutes 1 et 4 de chaque intervalle de 5 minutes

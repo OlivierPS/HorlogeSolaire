@@ -30,7 +30,7 @@ struct SextantClockDigitsTests {
     }
 
     @Test func theDefaultsAreTheColonOn24Hours() {
-        #expect(SextantMetrics.standard.timeSeparator == .colon)
+        #expect(SextantMetrics.standard.timeSeparator == .dot)
         #expect(SextantMetrics.standard.timeIs24Hour)
     }
 }

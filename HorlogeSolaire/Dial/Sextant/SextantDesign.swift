@@ -143,7 +143,13 @@ nonisolated struct SextantDesign: DialDesign {
     /// relief : un reflet décalé vers le haut à gauche, un bord plus sombre et un liseré fin. Aucun halo, même la nuit.
     private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook) {
         let m = metrics
-        let r = m.dotRadius
+        let r = bezel == .gold ? m.goldDotRadius : m.dotRadius
+        let dotCenter = bezel == .gold ? m.goldDotCenterRadius : m.dotCenterRadius
+        let dotRim = bezel == .gold ? m.goldDotRimWidth : m.dotRimWidth
+        let tickOuter = bezel == .gold ? m.goldTickOuterRadius : m.tickOuterRadius
+        let shortOuter = bezel == .gold ? m.goldShortTickOuterRadius : m.shortTickOuterRadius
+        let tickInner = bezel == .gold ? m.goldTickInnerRadius : m.tickInnerRadius
+        let tickWidth = bezel == .gold ? m.goldTickWidth : m.tickWidth
         let shading = Gradient(stops: [
             .init(color: look.dotHigh, location: 0),
             .init(color: look.dot, location: 0.55),
@@ -154,21 +160,21 @@ nonisolated struct SextantDesign: DialDesign {
             let a = Double(i) * .pi / 30
             let s = sin(a), c = -cos(a)
             if i % 5 == 0 {
-                let center = CGPoint(x: m.dotCenterRadius * s, y: m.dotCenterRadius * c)
+                let center = CGPoint(x: dotCenter * s, y: dotCenter * c)
                 let dot = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
                 context.fill(dot, with: .radialGradient(
                     shading, center: CGPoint(x: center.x + m.dotHighlightX * r, y: center.y + m.dotHighlightY * r),
                     startRadius: 0, endRadius: 1.5 * r))
-                if m.dotRimWidth > 0 {
-                    context.stroke(dot, with: .color(look.dotRim), lineWidth: m.dotRimWidth)
+                if dotRim > 0 {
+                    context.stroke(dot, with: .color(look.dotRim), lineWidth: dotRim)
                 }
             } else {
-                let outer = (i % 5 == 1 || i % 5 == 4) ? m.tickOuterRadius : m.shortTickOuterRadius
+                let outer = (i % 5 == 1 || i % 5 == 4) ? tickOuter : shortOuter
                 ticks.move(to: CGPoint(x: outer * s, y: outer * c))
-                ticks.addLine(to: CGPoint(x: m.tickInnerRadius * s, y: m.tickInnerRadius * c))
+                ticks.addLine(to: CGPoint(x: tickInner * s, y: tickInner * c))
             }
         }
-        context.stroke(ticks, with: .color(look.tick), style: StrokeStyle(lineWidth: m.tickWidth, lineCap: .butt))
+        context.stroke(ticks, with: .color(look.tick), style: StrokeStyle(lineWidth: tickWidth, lineCap: .butt))
     }
 
     // MARK: - Anneau du ciel et symbole
