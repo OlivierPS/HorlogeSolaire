@@ -69,3 +69,9 @@ instant + lieu (PlaceRecord) + slot affiché (ClockSlot) et ses réglages (UserD
 | [Décisions de conception](Architecture/design-decisions.md) | Les décisions de conception, et pourquoi |
 | [Outils de design](Architecture/outils-de-design.md) | Mode d’emploi, à l’usage du développeur, des outils qui servent à régler et à créer des designs de cadran. |
 | [Lexique](Architecture/glossary.md) | Le lexique : Dial, Time type, Slot, etc. |
+
+## Sextant : état au 2 janvier 2027
+
+Sextant Steel (`sextantsteel00`) et Sextant Gold (`sextantgold00`) portent le catalogue à huit designs. Leur fonctionnement est retenu ; leur esthétique reste à affiner. Géométrie, couleurs et tuner : `HorlogeSolaire/Dial/Sextant/`.
+
+Voir [Le dessin — Sextant](Architecture/drawing.md#sextant-dessin-et-affichages), [Sextant, tuner](Architecture/outils-de-design.md#sextant-tuner) et [les décisions du 2 janvier](Architecture/design-decisions.md#sextant-decisions-du-2-janvier-2027). Le guide utilisateur comporte une section Sextant dans [Dials](docs/dials.md#sextant).

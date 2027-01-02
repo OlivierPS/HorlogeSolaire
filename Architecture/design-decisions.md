@@ -82,3 +82,15 @@
 - **Les variantes sont des données** : métriques, look, jeux d’aiguilles. Un nouveau design ne demande du code que pour un nouvel ordre de dessin. Les outils de réglage copient du code Swift à coller, et le texte collé est la seule source de vérité.
 - **Noon Glass** : verre parfaitement plat et non bombé, sans lunette ; un liseré argent très fin au bord du disque imite la lumière rasante ; le point de midi et les aiguilles gardent le bronze doré de Noon.
 - **Identifiants** (`designID`, `handsID`) : stables à vie, jamais renommés ni réutilisés. Les noms propres des designs (« Noon », « Noon Glass », « Classic Latin ») ne sont pas traduits.
+
+## Sextant : décisions du 2 janvier 2027
+
+- Fonctionnement validé à l’usage par Olivier ; design encore ouvert. Cette étape documentaire ne vaut pas validation automatique des tests ni gel esthétique.
+- Deux lunettes, acier et dorée, avec des métriques communes ; deux familles distinctes afin de respecter l’unicité famille/teinte/type d’heure.
+- Mouvement par pas de 30 secondes, limité aux aiguilles des heures et des minutes de Sextant. SolarCore conserve ses calculs ; les autres designs ne changent pas de mouvement.
+- Un choix de secondes Off, Numeric ou Hand en heure légale. Pas de secondes sur les heures solaires. Les secondes du texte sous le cadran restent un réglage distinct.
+- Le jour suit Date ; le choix Weekday stocké est conservé sans gouverner Sextant. Avec date, Numeric remplace le jour ; sans date, Numeric montre l’heure complète en trois groupes.
+- Minutes numériques fixes à 6 h ; heures/jour et secondes/quantième partagent les repères latéraux. Avec date et Numeric, les secondes remplacent le jour au repère gauche : exception explicitée dans le manuel du tuner.
+- Une seule position du symbole, `symbolY`, dans tous les modes ; aucune suppression spéciale ni seconde position pour l’heure complète. Le symbole suit la couleur des segments.
+- Caractères nocturnes bronze pour distinguer l’aspect LCD des inserts lumineux ; corps des aiguilles et moyeu anthracite. Les points n’ont pas de halo ; seuls les inserts en ont un. Les proportions et teintes restent à affiner.
+- Tuner en débogage uniquement, scène fixe et export de métriques ; couleurs dans Look. Aucun nouveau contrôle utilisateur n’est ajouté par la documentation.

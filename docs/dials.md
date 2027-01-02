@@ -181,3 +181,32 @@ On the 12-hour dials, the ring shows the half of the day you are in.
 When the Sun neither rises nor sets, there is nothing to mark, and the ring stays empty.
 
 With **Differentiate Without Color** switched on, thin lines mark the boundaries between the zones of the ring.
+
+## Sextant
+
+Sextant Steel and Sextant Gold are watch-inspired designs with a black face, twelve dots, syringe-shaped hands and LCD-style segmented characters. Steel has a steel bezel; Gold combines a gold outer bezel with a steel inner ring. Both use a 12-hour analog layout and support true solar, mean solar and legal time, but not Latin hours.
+
+The hour and minute hands advance in 30-second steps of the displayed time. This movement also applies to solar time; it does not change the underlying time calculation.
+
+### Date and seconds on the dial
+
+The following choices concern the indications inside the dial, not the separate time readout or date line below it. In Look, the Dial section offers Date and, for legal time, Seconds (Off, Numeric or Hand).
+
+| Date | Seconds | Indication inside Sextant |
+| --- | --- | --- |
+| On | Off | Two weekday letters on the left and the day of the month on the right |
+| On | Numeric | Two second digits on the left, replacing the weekday; the day of the month stays on the right |
+| On | Hand | Weekday and day of the month, with a second hand |
+| Off | Off | No date or numeric time groups |
+| Off | Numeric | Hours on the left, minutes at 6 o’clock and seconds on the right |
+| Off | Hand | A second hand, without date groups |
+
+The weekday follows Date: there is no separate Weekday switch for Sextant. Numeric seconds and the second hand are available only for legal time. With solar time, Date shows the weekday and day of the month without seconds.
+
+In the current design, the complete numeric time uses 24-hour hours without a leading zero, two-digit minutes and seconds, and a dot after the hours: for example, `1.02 03`. The analog face remains a 12-hour face.
+
+### Day and night
+
+When the day/night symbol is selected, it stays at the same position in every numeric display mode and uses the same colour as the characters. In the night variant, the characters are bronze, the hand bodies and hub are anthracite, and the hand inserts and hour dots are pale green. Only the hand inserts have a glow.
+
+These colours and proportions are still being refined; the display behaviour is the current functional reference.

@@ -96,3 +96,41 @@ Un test qui échoue après un réglage dit presque toujours quelque chose de vra
 ## Sobriété
 
 Un dessin est refait une fois par seconde au plus. Les designs n’utilisent ni flou ni ombres lourdes ; les dégradés (coniques, radiaux) et les tracés fins sont peu coûteux. Un nouveau design reste dans cette mesure : un trait de plus coûte peu, une couche de flou se paie à chaque rafraîchissement.
+
+## Sextant, tuner
+
+Fichier : `HorlogeSolaire/Dial/Sextant/SextantTuner.swift`. Aperçu Xcode : « Sextant, tuner ». Il réutilise `TunerScaffold`, `TunerSlider` et `TunerPasteboard` ; tout le fichier est sous `#if DEBUG`.
+
+### Scènes et positions
+
+Le sélecteur Shown propose Date, Seconds et Time digits. La scène est fixe : Greenwich, heure légale, 21 juin 2026 à 10:09:36. Les chiffres ne défilent pas : cet aperçu sert à régler leur dessin, pas à vérifier le passage des secondes. Night montre la palette nuit ; Gold bezel change le métal, sans changer les métriques. La trotteuse facultative n’est montrée que dans Date.
+
+| Contrôle | Fonction |
+| --- | --- |
+| Weekday, hours | `weekdayMinute` : jour de semaine en Date, secondes en Seconds, heures en Time digits |
+| Date, seconds | `dateMinute` : quantième en Date et Seconds, secondes en Time digits |
+| Aucun curseur pour les minutes | Groupe central fixé à 6 h en Time digits |
+| Digits (all groups) | Rayon commun, hauteur, proportions, espacement, inclinaison, segments éteints |
+| Single digit | Alignement du seul quantième à un chiffre : Left, Right, Zero |
+| Hours separator | Point ou deux points après le groupe des heures |
+| 24-hour time digits | Format de l’heure complète numérique, sans changer le tour analogique |
+| Symbol Y | Position unique du symbole dans toutes les scènes |
+
+Les positions sont en minutes de cadran : 35 = 7 h, 25 = 5 h ; les fractions sont acceptées. Chaque curseur dispose d’un champ de saisie. Les autres sections règlent aiguilles, moyeu, trotteuse, graduations, anneau, lunette et halo des inserts.
+
+### Conserver un réglage
+
+« Copy Swift code » copie la déclaration complète de `SextantMetrics.standard`. Remplacer tout le bloc `static let standard …` existant, pas seulement une ligne : le bloc peut déjà être une fermeture contenant des surcharges. L’export ne liste que les différences par rapport à `SextantMetrics()` ; l’absence d’un champ signifie que sa valeur déclarée sera utilisée.
+
+Reset recharge `.standard`, c’est-à-dire les réglages enregistrés dans le code, et non nécessairement `SextantMetrics()`. Rien n’est écrit dans les fichiers par les curseurs. Copier et coller avant de recharger l’aperçu, puis reconstruire et vérifier les scènes, de jour et de nuit.
+
+### Changer les couleurs
+
+Les couleurs ne sont pas dans les curseurs : modifier `SextantLook.swift`, dans `day` ou `night`.
+
+- `segment` : tous les caractères numériques, le jour de semaine et le symbole soleil/lune.
+- `handBody` : corps des aiguilles ; la constante locale anthracite de `night` sert également au moyeu.
+- `hub` et `pin` : moyeu et axe ; `secondHand` règle séparément la trotteuse et son capuchon.
+- `lume` et `glow` : inserts ; `dot`, `dotHigh`, `dotEdge`, `dotRim` : points, sans halo.
+
+Contrôler la lisibilité à taille réelle en plus du zoom. Le rendu bronze des caractères nocturnes est un choix esthétique de simulation LCD, pas une mesure de contraste ni une simulation physique d’éclairage.

@@ -23,3 +23,33 @@ Les couleurs viennent du design, d’après la variante (`DialVariant.resolve` :
 **Couleurs de Classic.** `ClassicLook` (`Dial/Classic/ClassicLook.swift`) rassemble toutes les couleurs de Classic, en littéraux OKLCH rangés par rôle : `ClassicLook.light` et `ClassicLook.dark`, avec les couleurs communes (lunette, liseré, axe du pivot, séparateurs de l’anneau, teinte des index sur le ciel). Pour changer une couleur, on modifie sa valeur dans ce fichier ; une variante est un autre `ClassicLook`, donné au design (`ClassicDesign.look` et `nightLook`, à défaut ceux du style). `Palette` garde les couleurs de l’interface et des zones du ciel ; celles de Noon sont dans `NoonLook`. `PaletteSwatches.swift` donne un nuancier de l’interface et un nuancier du cadran (clair et foncé).
 
 **Design Noon.** `NoonDesign` (`noon00`) : disque noir sans repère, point à midi, lunette étagée à dégradé conique (or le jour, bronze noirci la nuit), aiguilles effilées en deux jeux (`regular`, `long`), anneau du ciel en liseré fin (rayon 155) qui n’atteint pas le point, symbole jour/nuit en bas. 12 h seulement, tous les types d’heure sauf Latin, sans trotteuse ni fenêtres de date. Variante nuit : aiguilles « phosphorescentes » (vert très pâle, halo). Un bord de verre facultatif (`NoonMetrics.glassEdge`, nil pour la lunette) remplace la lunette par un liseré argent très fin au bord du disque : verre plat, bord à bord, aiguilles et point de midi inchangés ; c’est le design « Noon Glass » (`noonglass00`, une famille à lui, `noonglass`), dont les réglages sont `NoonMetrics.glass` : même dessin, mêmes capacités, mêmes jeux d’aiguilles que Noon. Tous les nombres du dessin sont dans `NoonMetrics` (fichier à part), les couleurs dans `NoonLook`, l’ordre de dessin dans `NoonDesign`, le tout dans `Dial/Noon/`. L’aperçu « Noon, tuner » (`NoonTuner.swift`, débogage) règle les valeurs à l’œil et copie le nouveau `NoonMetrics.standard`. L’aperçu « Classic, tuner » (`ClassicTuner.swift`) fait de même pour `ClassicMetrics` (un aperçu par mise en page : solaire 12 h, solaire 24 h à une et à deux aiguilles, latin 12 h et 24 h ; les aperçus ne partagent pas leurs réglages : on copie le code, on le colle, et les autres le voient) et pour la géométrie des jeux d’aiguilles (« Copy metrics code », « Copy hands code »). Les deux outils partagent `Dial/Tuning/TunerKit.swift` (cadran zoomable, curseurs avec champ de saisie, copie du code) ; ils sont réservés à `#if DEBUG`.
+
+## Sextant : dessin et affichages
+
+État fonctionnel retenu le 2 janvier 2027 ; esthétique encore à affiner. Code : `HorlogeSolaire/Dial/Sextant/`.
+
+- `SextantDesign` dessine les deux lunettes : `sextantsteel00` et `sextantgold00`. Elles appartiennent à deux familles distinctes (`DialFamily.sextantSteel`, `DialFamily.sextantGold`), toutes deux de teinte foncée. Capacités : 12 h, solaire vrai, solaire moyen et légal ; pas de latin ; variante nuit, trotteuse, date et secondes numériques.
+- `SextantMetrics` porte la géométrie et les options de dessin ; `standard` surcharge les valeurs déclarées. Les deux lunettes partagent ces métriques. `SextantLook` porte les couleurs jour/nuit et les métaux. `SegmentGlyphs` fournit les tracés des caractères segmentés.
+- Ordre de dessin : lunette, fond, graduations, anneau, symbole, groupes numériques, aiguilles et moyeu. La trotteuse reste une vue superposée, `SecondHandView`, dont la forme vient de `secondHandShape(variant:)`.
+
+### Date, secondes et heure complète
+
+`hasNumericSeconds` et `weekdayFollowsDate` déclarent les particularités de Sextant. Le jour suit la date, sans interrupteur Weekday distinct ; le choix Weekday stocké reste conservé pour les autres designs.
+
+Avec date, le groupe gauche (`weekdayMinute`) montre deux lettres du jour, ou les secondes numériques si elles sont actives. Le groupe droit (`dateMinute`) montre le quantième. Sans date, `numericSeconds` active trois groupes : heures à `weekdayMinute`, minutes à `clockMinutesMinute` (30, soit 6 h, fixe), secondes à `dateMinute`. Sans date ni secondes numériques, aucun de ces groupes n’est dessiné. L’interface réserve les secondes à l’heure légale.
+
+Attention : les secondes sont donc à gauche avec la date et à droite dans l’heure complète. Le dessin ne déplace pas les minutes quand les deux groupes latéraux sont ajustés.
+
+Les groupes partagent `dateRadius`, `dateSize`, les proportions des segments, l’espacement, `dateSkew` et `dateGhostOpacity`. Leur centre est posé sur le rayon du repère (6° par minute de cadran) ; le haut des caractères est orienté vers le centre. Le quantième à un chiffre suit `dateDigits` ; la valeur actuellement retenue est `.rightAligned`. L’heure complète suit `timeIs24Hour` (actuellement vrai) et `timeSeparator` (actuellement `.dot`). Les heures n’ont pas de zéro initial ; minutes et secondes ont deux chiffres.
+
+### Symbole et couleurs
+
+Le soleil ou la lune n’est dessiné que si l’indicateur choisi est `.symbol` et que la phase est connue. Il utilise toujours `symbolY`, sans position particulière à l’heure numérique, et la couleur `look.segment`. Les groupes numériques et les aiguilles sont dessinés après lui : leur recouvrement reste possible selon les métriques.
+
+De nuit, `segment` est bronze, `handBody` et le moyeu partagent l’anthracite ; la trotteuse garde sa couleur distincte. Les points ont un relief, mais pas de halo. Seuls les inserts des deux aiguilles ont un halo, construit par quelques capsules superposées, sans filtre de flou. La lunette ne change pas de métal entre jour et nuit. La sélection de la variante reste celle de `DialView`/`DialVariant`, non une décision locale de Sextant.
+
+### Pas des aiguilles
+
+`steppedAngles` applique `snapped` aux angles déjà calculés par SolarCore, sans modifier l’état temporel. `handStepSeconds` vaut actuellement 30 : les aiguilles des heures et des minutes avancent par demi-minute de l’heure affichée, y compris solaire. Une valeur inférieure ou égale à 1 désactive cet arrondi. Ce traitement reste dans Sextant et ne règle ni la trotteuse ni la cadence générale de rafraîchissement.
+
+Le tuner est décrit dans [Les outils de design](outils-de-design.md#sextant-tuner).
