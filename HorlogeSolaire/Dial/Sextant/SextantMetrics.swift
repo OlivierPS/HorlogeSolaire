@@ -45,6 +45,12 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var innerRingWidth = 7.0
     var faceRadius = 177.0
 
+    // Gold : surfaces indépendantes de la lunette Steel historique.
+    var goldOuterRadius = 200.0
+    var goldTrackOuterRadius = 194.0
+    var goldFaceRadius = 178.0
+    var goldNightBezelOpacity = 0.08
+
     // MARK: - Graduations
 
     /// Les repères des minutes vont tous jusqu’à `tickInnerRadius` ; les minutes 1 et 4 de chaque intervalle de 5 minutes

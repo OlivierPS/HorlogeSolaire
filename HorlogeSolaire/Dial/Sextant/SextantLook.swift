@@ -67,6 +67,17 @@ nonisolated struct SextantLook: Sendable {
 
     // MARK: - Variantes
 
+    // Gold : métal satiné, indépendant de l’or du moyeu et des aiguilles.
+    static let satinGold = Gradient(stops: [
+        .init(color: Color.oklch(0.735, 0.065, 86), location: 0),
+        .init(color: Color.oklch(0.690, 0.060, 83), location: 0.5),
+        .init(color: Color.oklch(0.720, 0.063, 86), location: 1)
+    ])
+    static let goldDayFace = Color.oklch(0.220, 0.004, 90)
+    static let goldDayTrack = Color.oklch(0.280, 0.004, 90)
+    static let goldNightFace = Color.oklch(0.110, 0.002, 90)
+    static let goldNightTrack = Color.oklch(0.145, 0.002, 90)
+
     static let faceColor = Color.oklch(0.097, 0, 90)
     static let edgeColor = Color.oklch(0.190, 0.004, 107)
     static let pinColor = Color.oklch(0.178, 0, 90)

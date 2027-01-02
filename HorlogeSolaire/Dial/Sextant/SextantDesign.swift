@@ -79,8 +79,16 @@ nonisolated struct SextantDesign: DialDesign {
 
     func draw(into context: inout GraphicsContext, model: DialRenderModel) {
         let look = SextantLook.resolve(model.variant)
-        drawBezel(&context)
-        context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
+        drawBezel(&context, variant: model.variant)
+        if bezel == .gold {
+            let night = model.variant == .night
+            context.fill(Self.circle(metrics.goldTrackOuterRadius),
+                         with: .color(night ? SextantLook.goldNightTrack : SextantLook.goldDayTrack))
+            context.fill(Self.circle(metrics.goldFaceRadius),
+                         with: .color(night ? SextantLook.goldNightFace : SextantLook.goldDayFace))
+        } else {
+            context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
+        }
         drawGraduations(&context, look: look)
         drawRing(&context, ring: model.ring, separators: model.separators,
                  dimming: model.variant == .night ? metrics.nightRingDimming : 1)
@@ -107,8 +115,16 @@ nonisolated struct SextantDesign: DialDesign {
 
     /// Le disque extérieur, son filet, puis le cercle intérieur. Les dégradés vont du haut à gauche vers le bas à droite
     /// (celui du cercle intérieur est inversé pour l’acier).
-    private func drawBezel(_ context: inout GraphicsContext) {
+    private func drawBezel(_ context: inout GraphicsContext, variant: DialVariant) {
         let m = metrics
+        if bezel == .gold {
+            var metalLayer = context
+            if variant == .night { metalLayer.opacity *= m.goldNightBezelOpacity }
+            let r = m.goldOuterRadius
+            metalLayer.fill(Self.circle(r), with: .linearGradient(
+                SextantLook.satinGold, startPoint: CGPoint(x: -r, y: -r), endPoint: CGPoint(x: r, y: r)))
+            return
+        }
         let metal = SextantLook.bezelMetal(bezel)
         let r = m.outerRadius
         context.fill(Self.circle(r),

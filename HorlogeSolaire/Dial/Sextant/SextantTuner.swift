@@ -23,7 +23,7 @@ private struct SextantTuner: View {
 
     @State private var metrics = SextantMetrics.standard
     @State private var night = false
-    @State private var bezel = SextantDesign.Bezel.steel
+    @State private var bezel = SextantDesign.Bezel.gold
     @State private var scene = Shown.date
     @State private var showsSecondHand = true
 
@@ -137,7 +137,12 @@ private struct SextantTuner: View {
             slider("Night ring dimming", $metrics.nightRingDimming, 0...1, step: 0.05)
             slider("Separator half length", $metrics.ringSeparatorHalfLength, 2...10, step: 0.5)
             slider("Symbol Y", $metrics.symbolY, 60...170, step: 0.5)
-            TunerHeader("Bezel and face")
+            TunerHeader("Gold surfaces")
+            slider("Gold outer radius", $metrics.goldOuterRadius, 190...200, step: 0.5)
+            slider("Track outer radius", $metrics.goldTrackOuterRadius, 180...199, step: 0.5)
+            slider("Gold face radius", $metrics.goldFaceRadius, 160...190, step: 0.5)
+            slider("Night bezel opacity", $metrics.goldNightBezelOpacity, 0...0.3, step: 0.01)
+            TunerHeader("Steel bezel and face")
             slider("Outer radius", $metrics.outerRadius, 190...200, step: 0.5)
             slider("Separator radius", $metrics.separatorRadius, 176...199, step: 0.5)
             slider("Inner ring radius", $metrics.innerRingRadius, 170...195, step: 0.5)
@@ -190,6 +195,10 @@ private extension SextantMetrics {
         number("outerRadius", \.outerRadius); number("separatorRadius", \.separatorRadius)
         number("innerRingRadius", \.innerRingRadius); number("innerRingWidth", \.innerRingWidth)
         number("faceRadius", \.faceRadius)
+        number("goldOuterRadius", \.goldOuterRadius)
+        number("goldTrackOuterRadius", \.goldTrackOuterRadius)
+        number("goldFaceRadius", \.goldFaceRadius)
+        number("goldNightBezelOpacity", \.goldNightBezelOpacity)
         number("tickOuterRadius", \.tickOuterRadius); number("shortTickOuterRadius", \.shortTickOuterRadius)
         number("tickInnerRadius", \.tickInnerRadius); number("tickWidth", \.tickWidth)
         number("dotHighlightX", \.dotHighlightX); number("dotHighlightY", \.dotHighlightY)
