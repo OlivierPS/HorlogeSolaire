@@ -84,12 +84,18 @@ nonisolated struct SextantDesign: DialDesign {
         drawGraduations(&context, look: look)
         drawRing(&context, ring: model.ring, separators: model.separators,
                  dimming: model.variant == .night ? metrics.nightRingDimming : 1)
+        // Sans date, avec les secondes en chiffres : l’heure en chiffres (le symbole reste à sa place, `symbolY`).
+        let showsClock = model.numericSeconds && model.dayOfMonth == nil
         if model.dayNight == .symbol, let isDay = model.isDaytime {
-            drawSymbol(&context, isDay: isDay)
+            drawSymbol(&context, isDay: isDay, look: look)
         }
-        // Secondes en chiffres (heure légale) : elles prennent la place du jour de la semaine.
-        let seconds = model.numericSeconds ? Int(model.state.quantizedSeconds) % 60 : nil
-        drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth, seconds: seconds)
+        if showsClock {
+            drawClock(&context, look: look, time: Int(model.state.quantizedSeconds))
+        } else {
+            // Secondes en chiffres (heure légale) : elles prennent la place du jour de la semaine.
+            let seconds = model.numericSeconds ? Int(model.state.quantizedSeconds) % 60 : nil
+            drawDate(&context, look: look, weekday: model.weekday, dayOfMonth: model.dayOfMonth, seconds: seconds)
+        }
         drawHands(&context, angles: steppedAngles(model.state.hands), look: look)
     }
 
@@ -192,20 +198,20 @@ nonisolated struct SextantDesign: DialDesign {
     }
 
     /// Soleil ou lune, en bas du disque, entre les deux blocs de la date (à venir).
-    private func drawSymbol(_ context: inout GraphicsContext, isDay: Bool) {
+    private func drawSymbol(_ context: inout GraphicsContext, isDay: Bool, look: SextantLook) {
         var c = context
         c.translateBy(x: 0, y: metrics.symbolY)
         if isDay {
-            c.fill(Self.circle(5.5), with: .color(SextantLook.sun))
+            c.fill(Self.circle(5.5), with: .color(look.segment))
             var rays = Path()
             for k in 0..<8 {
                 let a = Double(k) * .pi / 4
                 rays.move(to: CGPoint(x: 8.5 * sin(a), y: -8.5 * cos(a)))
                 rays.addLine(to: CGPoint(x: 12 * sin(a), y: -12 * cos(a)))
             }
-            c.stroke(rays, with: .color(SextantLook.sun), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            c.stroke(rays, with: .color(look.segment), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         } else {
-            c.fill(ClassicDesign.moonPath(), with: .color(SextantLook.moon))
+            c.fill(ClassicDesign.moonPath(), with: .color(look.segment))
         }
     }
 
@@ -238,7 +244,8 @@ nonisolated struct SextantDesign: DialDesign {
         }
     }
 
-    private func drawBlock(_ context: inout GraphicsContext, text: String, minute: Double, look: SextantLook) {
+    private func drawBlock(_ context: inout GraphicsContext, text: String, minute: Double, look: SextantLook,
+                           separator: SextantMetrics.TimeSeparator? = nil) {
         let m = metrics
         let geometry = SegmentGeometry(height: m.dateSize, widthRatio: m.dateWidthRatio,
                                        thicknessRatio: m.dateThicknessRatio, gapRatio: m.dateGapRatio)
@@ -268,6 +275,42 @@ nonisolated struct SextantDesign: DialDesign {
             }
             x += geometry.width + spacing
         }
+        if let separator {
+            // Le séparateur, à droite du groupe : un point en bas, ou deux points (un par demi-hauteur).
+            let size = geometry.thickness
+            let sx = total / 2 + 0.2 * geometry.height
+            let rows: [Double] = separator == .colon
+                ? [-0.25 * geometry.height, 0.25 * geometry.height]
+                : [geometry.height / 2 - size / 2]
+            var marks = Path()
+            for cy in rows {
+                marks.addRect(CGRect(x: sx - size / 2, y: cy - size / 2, width: size, height: size))
+            }
+            c.fill(marks, with: .color(look.segment))
+        }
+    }
+
+    /// Le groupe des minutes de l’heure en chiffres est fixe : au repère de 6 h (30 minutes).
+    static let clockMinutesMinute = 30.0
+
+    /// Les textes de l’heure en chiffres : heures (sur deux cellules, sans zéro en tête), minutes et secondes, pour
+    /// `time` secondes depuis minuit.
+    static func clockTexts(time: Int, use24Hour: Bool) -> (hours: String, minutes: String, seconds: String) {
+        let hour = (time / 3600) % 24
+        let shown = use24Hour ? hour : (hour % 12 == 0 ? 12 : hour % 12)
+        return (shown < 10 ? " \(shown)" : "\(shown)",
+                String(format: "%02d", (time / 60) % 60),
+                String(format: "%02d", time % 60))
+    }
+
+    /// Sans date, avec les secondes en chiffres : trois groupes de deux chiffres, les heures à la place du jour (7 h), les
+    /// minutes au milieu (6 h), les secondes à la place du quantième (5 h).
+    private func drawClock(_ context: inout GraphicsContext, look: SextantLook, time: Int) {
+        let m = metrics
+        let texts = Self.clockTexts(time: time, use24Hour: m.timeIs24Hour)
+        drawBlock(&context, text: texts.hours, minute: m.weekdayMinute, look: look, separator: m.timeSeparator)
+        drawBlock(&context, text: texts.minutes, minute: Self.clockMinutesMinute, look: look)
+        drawBlock(&context, text: texts.seconds, minute: m.dateMinute, look: look)
     }
 
     // MARK: - Mouvement

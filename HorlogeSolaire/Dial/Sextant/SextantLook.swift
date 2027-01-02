@@ -79,21 +79,20 @@ nonisolated struct SextantLook: Sendable {
         tick: Color.oklch(0.685, 0.004, 107), segment: Color.oklch(0.827, 0.078, 91), secondHand: Color.oklch(0.737, 0.101, 83),
         hub: gold, pin: pinColor, glow: nil)
 
-    /// Nuit : corps des aiguilles presque noir, inserts et points « phosphorescents » (vert très pâle) avec halo.
+    /// Nuit : le corps des aiguilles et le moyeu en anthracite ; inserts et points « phosphorescents » (vert très pâle) avec
+    /// halo ; les segments de la date en bronze (un LCD n’est pas une LED : il ne s’allume pas en vert).
     static let night: SextantLook = {
-        let hub = Color.oklch(0.568, 0.076, 87)
+        let anthracite = Color.oklch(0.297, 0.009, 89)
         return SextantLook(
-            face: faceColor, handBody: Color.oklch(0.297, 0.009, 89), handEdge: edgeColor, lume: Color.oklch(0.934, 0.069, 151),
+            face: faceColor, handBody: anthracite, handEdge: edgeColor, lume: Color.oklch(0.934, 0.069, 151),
             dot: Color.oklch(0.907, 0.090, 152), dotHigh: Color.oklch(0.975, 0.050, 152),
             dotEdge: Color.oklch(0.780, 0.090, 152), dotRim: Color.oklch(0.400, 0.060, 152),
-            tick: Color.oklch(0.604, 0.009, 157), segment: Color.oklch(0.707, 0.073, 151), secondHand: Color.oklch(0.568, 0.076, 87),
-            hub: Gradient(colors: [hub, hub]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
+            tick: Color.oklch(0.604, 0.009, 157), segment: Color.oklch(0.568, 0.076, 87), secondHand: Color.oklch(0.568, 0.076, 87),
+            hub: Gradient(colors: [anthracite, anthracite]), pin: pinColor, glow: Color.oklch(0.934, 0.069, 151))
     }()
 
-    /// Le symbole jour/nuit (soleil doré, lune pâle) et les traits des séparateurs de l’anneau : les mêmes dans les deux
-    /// variantes.
-    static let sun = Color.oklch(0.792, 0.086, 84)
-    static let moon = Color.oklch(0.88, 0.03, 255)
+    /// Les traits des séparateurs de l’anneau : les mêmes dans les deux variantes. Le symbole jour/nuit a la couleur des
+    /// segments de la date (`segment`).
     static let separatorLine = Color.oklch(0.948, 0.019, 83)
     static let separatorOutline = Color.oklch(0, 0, 0)
 

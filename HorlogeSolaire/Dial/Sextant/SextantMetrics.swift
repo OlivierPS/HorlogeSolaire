@@ -66,8 +66,8 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     /// La date en segments, comme sur un LCD : le jour de la semaine (2 lettres) et le quantième (2 chiffres), chacun dans un
     /// bloc posé sur le rayon d’une minute du cadran (6° par minute : 35 = 7 h, 25 = 5 h ; les valeurs fractionnaires sont
     /// admises), à `dateRadius` du pivot (le centre du bloc), le haut des caractères vers le centre.
-    var weekdayMinute = 34.5
-    var dateMinute = 25.5
+    var weekdayMinute = 37.0
+    var dateMinute = 25.0
     var dateRadius = 125.0
     /// La hauteur d’un caractère, et les proportions qui en découlent : largeur, épaisseur des segments, espace entre segments
     /// et espace entre caractères (en fraction de la hauteur). `dateSkew` incline les segments (0 : droits).
@@ -84,6 +84,16 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     /// (comme sur la montre d’origine), ou précédé d’un zéro.
     enum DateDigits: Equatable, Sendable { case leftAligned, rightAligned, zeroPadded }
     var dateDigits = DateDigits.rightAligned
+
+    // MARK: - Heure en chiffres
+
+    /// Sans date, avec les secondes en chiffres (heure légale) : l’heure s’affiche en trois groupes de deux chiffres, heures,
+    /// minutes et secondes, sur les rayons de `weekdayMinute` (7 h), de 6 h (fixe) et de `dateMinute` (5 h). Le
+    /// séparateur entre les heures et les minutes : deux points ou, comme sur la montre d’origine, un point. Les heures sont
+    /// sur 24 h (sinon sur 12 h), sans zéro en tête.
+    enum TimeSeparator: Equatable, Sendable { case colon, dot }
+    var timeSeparator = TimeSeparator.colon
+    var timeIs24Hour = true
 
     // MARK: - Mouvement
 
@@ -123,5 +133,13 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var dotRadius: Double { (tickOuterRadius - tickInnerRadius) / 2 }
     var dotCenterRadius: Double { (tickOuterRadius + tickInnerRadius) / 2 }
 
-    static let standard = SextantMetrics()
+    static let standard: SextantMetrics = {
+        var m = SextantMetrics()
+        m.outerRadius = 194
+        m.weekdayMinute = 35.35
+        m.dateMinute = 25.4
+        m.timeSeparator = .dot
+        m.symbolY = 82
+        return m
+    }()
 }
