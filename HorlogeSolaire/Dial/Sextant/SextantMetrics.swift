@@ -60,6 +60,18 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var goldTickInnerRadius			= 174.0	// 180.0
     var goldTickWidth				= 0.8
 
+    // Gold : cœur peint en aplat, sertissage discret et presque éteint la nuit.
+    /// Retrait radial de la peinture, en fraction du rayon extérieur du point.
+    var goldDotPaintInsetRatio = 0.14
+    var goldDotNightMetalOpacity = 0.08
+
+    // Gold : relief doux de la peinture, sans halo ni ombre portée.
+    var goldDotDayRelief = 0.12
+    var goldDotNightRelief = 0.02
+    /// Position du foyer lumineux en fraction du rayon peint.
+    var goldDotLightX = -0.3
+    var goldDotLightY = -0.35
+
     // MARK: - Graduations
 
     /// Les repères des minutes vont tous jusqu’à `tickInnerRadius` ; les minutes 1 et 4 de chaque intervalle de 5 minutes
@@ -150,6 +162,11 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
 
     static let standard: SextantMetrics = {
         var m = SextantMetrics()
+        m.goldDotRimWidth = 1.15
+        m.goldDotDayRelief = 0.35
+        m.goldTickWidth = 1.2
+        m.ringRadius = 191.5
+        m.ringWidth = 3.8
         return m
     }()
 }

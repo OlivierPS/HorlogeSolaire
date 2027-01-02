@@ -89,7 +89,7 @@ nonisolated struct SextantDesign: DialDesign {
         } else {
             context.fill(Self.circle(metrics.faceRadius), with: .color(look.face))
         }
-        drawGraduations(&context, look: look)
+        drawGraduations(&context, look: look, variant: model.variant)
         drawRing(&context, ring: model.ring, separators: model.separators,
                  dimming: model.variant == .night ? metrics.nightRingDimming : 1)
         // Sans date, avec les secondes en chiffres : l’heure en chiffres (le symbole reste à sa place, `symbolY`).
@@ -139,9 +139,9 @@ nonisolated struct SextantDesign: DialDesign {
 
     // MARK: - Graduations
 
-    /// Douze points (toutes les 5 minutes) et quarante-huit repères. Un seul tracé pour tous les repères. Chaque point a son
-    /// relief : un reflet décalé vers le haut à gauche, un bord plus sombre et un liseré fin. Aucun halo, même la nuit.
-    private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook) {
+    /// Douze points et quarante-huit repères. Gold : cœur peint en aplat et sertissage discret ; Steel conserve son relief.
+    /// Les points restent sans halo, même la nuit.
+    private func drawGraduations(_ context: inout GraphicsContext, look: SextantLook, variant: DialVariant) {
         let m = metrics
         let r = bezel == .gold ? m.goldDotRadius : m.dotRadius
         let dotCenter = bezel == .gold ? m.goldDotCenterRadius : m.dotCenterRadius
@@ -162,11 +162,36 @@ nonisolated struct SextantDesign: DialDesign {
             if i % 5 == 0 {
                 let center = CGPoint(x: dotCenter * s, y: dotCenter * c)
                 let dot = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
-                context.fill(dot, with: .radialGradient(
-                    shading, center: CGPoint(x: center.x + m.dotHighlightX * r, y: center.y + m.dotHighlightY * r),
-                    startRadius: 0, endRadius: 1.5 * r))
-                if dotRim > 0 {
-                    context.stroke(dot, with: .color(look.dotRim), lineWidth: dotRim)
+                if bezel == .gold {
+                    let metalOpacity = variant == .night ? m.goldDotNightMetalOpacity : 1
+                    context.fill(dot, with: .color(look.handBody.opacity(metalOpacity)))
+                    let insetRatio = min(max(m.goldDotPaintInsetRatio, 0), 1)
+                    let paintRadius = r * (1 - insetRatio)
+                    let paint = Path(ellipseIn: CGRect(x: center.x - paintRadius, y: center.y - paintRadius,
+                                                      width: 2 * paintRadius, height: 2 * paintRadius))
+                    context.fill(paint, with: .color(look.lume))
+                    let relief = min(max(variant == .night ? m.goldDotNightRelief : m.goldDotDayRelief, 0), 1)
+                    if relief > 0 && paintRadius > 0 {
+                        let surface = Gradient(stops: [
+                            .init(color: Color.white.opacity(relief * 0.6), location: 0),
+                            .init(color: Color.clear, location: 0.45),
+                            .init(color: Color.black.opacity(relief), location: 1)
+                        ])
+                        context.fill(paint, with: .radialGradient(
+                            surface, center: CGPoint(x: center.x + m.goldDotLightX * paintRadius,
+                                                     y: center.y + m.goldDotLightY * paintRadius),
+                            startRadius: 0, endRadius: 1.5 * paintRadius))
+                    }
+                    if dotRim > 0 {
+                        context.stroke(dot, with: .color(look.dotRim.opacity(metalOpacity)), lineWidth: dotRim)
+                    }
+                } else {
+                    context.fill(dot, with: .radialGradient(
+                        shading, center: CGPoint(x: center.x + m.dotHighlightX * r, y: center.y + m.dotHighlightY * r),
+                        startRadius: 0, endRadius: 1.5 * r))
+                    if dotRim > 0 {
+                        context.stroke(dot, with: .color(look.dotRim), lineWidth: dotRim)
+                    }
                 }
             } else {
                 let outer = (i % 5 == 1 || i % 5 == 4) ? tickOuter : shortOuter
