@@ -39,26 +39,26 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     // MARK: - Lunette et fond
 
     /// Le disque extérieur (métal de la lunette), son filet de séparation, le cercle intérieur (centre et épaisseur) et le fond.
-    var outerRadius = 200.0
+    var outerRadius		= 194.0 // 200.0
     var separatorRadius = 186.0
-    var innerRingRadius = 180.5
+    var innerRingRadius = 178.0 // 180.5
     var innerRingWidth = 7.0
     var faceRadius = 177.0
 
     // Gold : surfaces indépendantes de la lunette Steel historique.
-    var goldOuterRadius = 200.0
-    var goldTrackOuterRadius = 194.0
-    var goldFaceRadius = 178.0
-    var goldNightBezelOpacity = 0.08
+    var goldOuterRadius			= 200.0
+    var goldTrackOuterRadius	= 194.0
+    var goldFaceRadius			= 170.0	// 178.0
+    var goldNightBezelOpacity	= 0.08
 
     // Gold : les points sont indépendants de la longueur des traits.
-    var goldDotCenterRadius = 186.0
-    var goldDotRadius = 4.0
-    var goldDotRimWidth = 0.5
-    var goldTickOuterRadius = 190.0
-    var goldShortTickOuterRadius = 188.0
-    var goldTickInnerRadius = 180.0
-    var goldTickWidth = 0.8
+    var goldDotCenterRadius			= 181.0
+    var goldDotRadius				= 7.0
+    var goldDotRimWidth				= 1.0
+    var goldTickOuterRadius			= 186.0	// 190.0
+    var goldShortTickOuterRadius	= 186.0	// 188.0
+    var goldTickInnerRadius			= 174.0	// 180.0
+    var goldTickWidth				= 0.8
 
     // MARK: - Graduations
 
@@ -107,7 +107,7 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     /// séparateur entre les heures et les minutes : deux points ou, comme sur la montre d’origine, un point. Les heures sont
     /// sur 24 h (sinon sur 12 h), sans zéro en tête.
     enum TimeSeparator: Equatable, Sendable { case colon, dot }
-    var timeSeparator = TimeSeparator.colon
+    var timeSeparator = TimeSeparator.dot
     var timeIs24Hour = true
 
     // MARK: - Mouvement
@@ -135,7 +135,7 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
     var nightRingDimming = 0.5
     var ringSeparatorHalfLength = 5.0
     /// Le symbole jour/nuit : son centre est à cette hauteur sous le pivot.
-    var symbolY = 80.0 // 112.0
+    var symbolY = 82.0 // 80.0
 
     // MARK: - Nuit
 
@@ -150,11 +150,6 @@ nonisolated struct SextantMetrics: Equatable, Sendable {
 
     static let standard: SextantMetrics = {
         var m = SextantMetrics()
-        m.outerRadius = 194
-        m.weekdayMinute = 35.35
-        m.dateMinute = 25.4
-        m.timeSeparator = .dot
-        m.symbolY = 82
         return m
     }()
 }
